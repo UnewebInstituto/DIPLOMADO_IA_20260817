@@ -1,0 +1,24 @@
+(1)
+Elegimos desarrollar la siguiente iniciativa:
+Implementación de un asistente conversacional conectado a la base de conocimientos de la empresa (catálogos, políticas, preguntas frecuentes) e integrado a WhatsApp, Instagram y web, con capacidad de agendar citas o calificar prospectos en el CRM.
+
+(2)
+De los KPI sugeridos en el punto 2, selecciona 7 que aporten el mayor valor.
+
+(3)
+Crea un conjunto de datos de 6 meses simulados con línea base y metas.
+
+(4)
+Diseña un tablero con:
+1- Tarjetas con los indicadores principales.
+2- Gráficos de tendencia.
+3- Semáforos frente a la meta
+
+(5)
+Diseña y genera un tablero con:
+1- Tarjetas con los indicadores principales.
+2- Gráficos de tendencia.
+3- Semáforos frente a la meta.
+4- Toma como fuente de datos el contenido del archivo anexo.
+5- Incluye funcionalidad que reciba los datos del mes y devuelva una narrativa de tres
+párrafos: qué pasó, por qué y qué decisión se recomienda.

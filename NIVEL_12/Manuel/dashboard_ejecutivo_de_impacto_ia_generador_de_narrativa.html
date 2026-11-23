@@ -1,0 +1,1402 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Dashboard Ejecutivo de Impacto IA &amp; Generador de Narrativa</title>
+  <!-- Tailwind CSS -->
+  <script src="https://cdn.tailwindcss.com"></script>
+  <!-- Chart.js -->
+  <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.1/dist/chart.umd.min.js"></script>
+  <!-- Google Fonts: Inter -->
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
+  <style>
+    body {
+      font-family: 'Inter', sans-serif;
+      background-color: #f8fafc;
+      color: #0f172a;
+    }
+    .card-elevated {
+      box-shadow: 0 1px 2px rgba(15, 23, 42, 0.05), 0 4px 14px rgba(15, 23, 42, 0.03);
+    }
+    .status-pulse {
+      animation: pulseRing 2.4s infinite;
+    }
+    @keyframes pulseRing {
+      0%, 100% { opacity: 1; transform: scale(1); }
+      50% { opacity: 0.65; transform: scale(1.15); }
+    }
+  </style>
+</head>
+<body class="min-h-screen antialiased selection:bg-indigo-600 selection:text-white">
+
+  <!-- ENCABEZADO EJECUTIVO -->
+  <header class="bg-slate-900 text-white border-b border-slate-800 sticky top-0 z-30 shadow-md">
+    <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-4 flex flex-col xl:flex-row xl:items-center xl:justify-between gap-4">
+      <div class="flex items-start sm:items-center gap-3.5">
+        <div class="w-11 h-11 rounded-xl bg-gradient-to-br from-indigo-500 via-indigo-600 to-cyan-500 flex items-center justify-center shrink-0 shadow-lg shadow-indigo-500/25">
+          <svg class="w-6 h-6 text-white" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M3.75 3v11.25A2.25 2.25 0 006 16.5h2.25M3.75 3h-1.5m1.5 0h16.5m0 0h1.5m-1.5 0v11.25A2.25 2.25 0 0118 16.5h-2.25m-7.5 0h7.5m-7.5 0l-1 3m8.5-3l1 3m0 0l.5 1.5m-.5-1.5h-9.5m0 0l-.5 1.5M9 11.25v1.5M12 9v3.75m3-6v6" />
+          </svg>
+        </div>
+        <div>
+          <div class="flex flex-wrap items-center gap-2">
+            <h1 class="text-base sm:text-xl font-bold tracking-tight text-white">Dashboard Ejecutivo de Impacto IA &amp; Generador de Narrativa</h1>
+            <span class="inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full text-[11px] font-semibold bg-emerald-500/15 text-emerald-300 border border-emerald-500/30">
+              <span class="w-1.5 h-1.5 rounded-full bg-emerald-400 status-pulse"></span>
+              RAG + CRM Activo
+            </span>
+          </div>
+          <p class="text-xs sm:text-sm text-slate-300 mt-0.5">
+            Asistente Conversacional Omnicanal (<span class="text-indigo-300 font-medium">WhatsApp · Instagram · Web</span>) conectado a Catálogos/Políticas/FAQs &amp; Agenda
+          </p>
+        </div>
+      </div>
+
+      <!-- Controles Interactivos de Corte y Simulación -->
+      <div class="flex flex-wrap items-center gap-2.5">
+        <div class="bg-slate-800/95 border border-slate-700 rounded-xl px-3 py-2 flex items-center gap-2">
+          <label for="monthSelector" class="text-xs font-semibold uppercase tracking-wider text-slate-400">Corte:</label>
+          <select id="monthSelector" class="bg-transparent text-xs sm:text-sm font-semibold text-white focus:outline-none cursor-pointer pr-1">
+            <option value="0" class="bg-slate-900 text-white">Junio 2026 (Línea Base)</option>
+            <option value="1" class="bg-slate-900 text-white">Julio 2026 (Mes 1)</option>
+            <option value="2" class="bg-slate-900 text-white">Agosto 2026 (Mes 2)</option>
+            <option value="3" class="bg-slate-900 text-white">Septiembre 2026 (Mes 3)</option>
+            <option value="4" class="bg-slate-900 text-white">Octubre 2026 (Mes 4)</option>
+            <option value="5" selected class="bg-slate-900 text-white">Noviembre 2026 (Mes 5 - Cierre)</option>
+          </select>
+        </div>
+
+        <button id="openSimulatorBtn" type="button" class="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-xl text-xs sm:text-sm font-semibold bg-slate-800 hover:bg-slate-700 text-slate-100 border border-slate-600 transition cursor-pointer">
+          <svg class="w-4 h-4 text-amber-400" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M10.5 6h9.75M10.5 6a1.5 1.5 0 11-3 0m3 0a1.5 1.5 0 10-3 0M3.75 6H7.5m3 12h9.75m-9.75 0a1.5 1.5 0 01-3 0m3 0a1.5 1.5 0 00-3 0m-3.75 0H7.5m9-6h3.75m-3.75 0a1.5 1.5 0 01-3 0m3 0a1.5 1.5 0 00-3 0m-9.75 0h9.75" />
+          </svg>
+          <span>Simular / Editar Métricas</span>
+        </button>
+
+        <button id="headerCopyBtn" type="button" class="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-xl text-xs sm:text-sm font-semibold bg-indigo-600 hover:bg-indigo-500 active:bg-indigo-700 text-white transition shadow-sm cursor-pointer">
+          <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M8 16H6a2 2 0 01-2-2V6a2 2 0 012-2h8a2 2 0 012 2v2m-6 12h8a2 2 0 002-2v-8a2 2 0 00-2-2h-8a2 2 0 00-2 2v8a2 2 0 002 2z" />
+          </svg>
+          <span>Copiar Informe</span>
+        </button>
+      </div>
+    </div>
+  </header>
+
+  <!-- MODAL / PANEL DE SIMULACIÓN EN VIVO DE MÉTRICAS -->
+  <div id="simulatorModal" class="fixed inset-0 z-50 hidden items-center justify-center bg-slate-900/60 backdrop-blur-xs p-4">
+    <div class="bg-white rounded-2xl border border-slate-200 shadow-2xl max-w-2xl w-full overflow-hidden">
+      <div class="px-6 py-4 bg-slate-900 text-white flex items-center justify-between">
+        <div>
+          <h3 class="text-base font-bold">Simulador en Vivo de Métricas (<span id="simModalMonthLabel">Noviembre 2026</span>)</h3>
+          <p class="text-xs text-slate-300 mt-0.5">Ajusta los valores del periodo activo para observar el recalculo inmediato de KPIs, semáforos y narrativa.</p>
+        </div>
+        <button id="closeSimulatorBtn" type="button" class="text-slate-400 hover:text-white p-1.5 rounded-lg cursor-pointer" aria-label="Cerrar simulador">
+          <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M6 18L18 6M6 6l12 12" />
+          </svg>
+        </button>
+      </div>
+
+      <form id="simulatorForm" class="p-6 space-y-4 max-h-[75vh] overflow-y-auto">
+        <div class="grid grid-cols-1 sm:grid-cols-2 gap-4 text-sm">
+          <div>
+            <label class="block text-xs font-semibold text-slate-700 mb-1">Conversaciones Totales</label>
+            <input type="number" id="sim_conversaciones" min="0" step="1" class="w-full rounded-xl border border-slate-300 px-3 py-2 focus:outline-none focus:ring-2 focus:ring-indigo-500" required />
+          </div>
+          <div>
+            <label class="block text-xs font-semibold text-slate-700 mb-1">1. Ingresos Atribuidos ($ USD)</label>
+            <input type="number" id="sim_ingresos" min="0" step="50" class="w-full rounded-xl border border-slate-300 px-3 py-2 focus:outline-none focus:ring-2 focus:ring-indigo-500" required />
+          </div>
+          <div>
+            <label class="block text-xs font-semibold text-slate-700 mb-1">2. Leads Calificados (MQLs)</label>
+            <input type="number" id="sim_leads" min="0" step="1" class="w-full rounded-xl border border-slate-300 px-3 py-2 focus:outline-none focus:ring-2 focus:ring-indigo-500" required />
+          </div>
+          <div>
+            <label class="block text-xs font-semibold text-slate-700 mb-1">3. Citas Agendadas Automáticamente</label>
+            <input type="number" id="sim_citas" min="0" step="1" class="w-full rounded-xl border border-slate-300 px-3 py-2 focus:outline-none focus:ring-2 focus:ring-indigo-500" required />
+          </div>
+          <div>
+            <label class="block text-xs font-semibold text-slate-700 mb-1">4. Tasa de Resolución Autónoma (%)</label>
+            <input type="number" id="sim_resolucion" min="0" max="100" step="0.1" class="w-full rounded-xl border border-slate-300 px-3 py-2 focus:outline-none focus:ring-2 focus:ring-indigo-500" required />
+          </div>
+          <div>
+            <label class="block text-xs font-semibold text-slate-700 mb-1">5. Horas-Hombre Ahorradas (hrs)</label>
+            <input type="number" id="sim_horas" min="0" step="1" class="w-full rounded-xl border border-slate-300 px-3 py-2 focus:outline-none focus:ring-2 focus:ring-indigo-500" required />
+          </div>
+          <div>
+            <label class="block text-xs font-semibold text-slate-700 mb-1">6. % Interacciones Fuera de Horario</label>
+            <input type="number" id="sim_fueraHorario" min="0" max="100" step="0.1" class="w-full rounded-xl border border-slate-300 px-3 py-2 focus:outline-none focus:ring-2 focus:ring-indigo-500" required />
+          </div>
+          <div>
+            <label class="block text-xs font-semibold text-slate-700 mb-1">7. Tasa Escalamiento Fallo RAG (%)</label>
+            <input type="number" id="sim_falloRag" min="0" max="100" step="0.1" class="w-full rounded-xl border border-slate-300 px-3 py-2 focus:outline-none focus:ring-2 focus:ring-indigo-500" required />
+          </div>
+        </div>
+
+        <div class="pt-4 border-t border-slate-100 flex flex-wrap items-center justify-between gap-3">
+          <button type="button" id="resetDataBtn" class="px-3.5 py-2 rounded-xl text-xs font-semibold text-rose-600 bg-rose-50 hover:bg-rose-100 border border-rose-200 transition cursor-pointer">
+            Restaurar Dataset Original
+          </button>
+          <div class="flex items-center gap-2.5">
+            <button type="button" id="cancelSimulatorBtn" class="px-4 py-2 rounded-xl text-xs font-semibold text-slate-600 bg-slate-100 hover:bg-slate-200 transition cursor-pointer">
+              Cancelar
+            </button>
+            <button type="submit" class="px-4 py-2 rounded-xl text-xs font-semibold text-white bg-indigo-600 hover:bg-indigo-500 transition shadow-sm cursor-pointer">
+              Aplicar Cambios al Tablero
+            </button>
+          </div>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- NOTIFICACIÓN TOAST -->
+  <div id="toastBanner" class="fixed bottom-5 right-5 z-50 hidden items-center gap-2.5 bg-slate-900 text-white text-xs sm:text-sm font-medium px-4 py-3 rounded-xl shadow-xl border border-slate-700">
+    <span class="w-2.5 h-2.5 rounded-full bg-emerald-400"></span>
+    <span id="toastMessage">Acción completada.</span>
+  </div>
+
+  <!-- CONTENIDO PRINCIPAL -->
+  <main class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-6 space-y-6">
+
+    <!-- Banda Contextual del Periodo -->
+    <div class="bg-white rounded-2xl border border-slate-200/90 card-elevated px-5 py-3.5 flex flex-col sm:flex-row sm:items-center sm:justify-between gap-2">
+      <div class="flex flex-wrap items-center gap-2 text-xs sm:text-sm">
+        <span class="px-2.5 py-1 rounded-lg bg-indigo-50 text-indigo-700 font-bold" id="contextPeriodPill">Noviembre 2026 (Mes 5 - Cierre)</span>
+        <span class="text-slate-500">Volumen omnicanal atendido:</span>
+        <strong class="text-slate-900" id="contextConvCount">1,120 conversaciones</strong>
+        <span class="hidden md:inline text-slate-300">|</span>
+        <span class="text-xs text-slate-500">Distribución canal: <strong class="text-slate-700">WhatsApp 55% · Instagram 28% · Web 17%</strong></span>
+      </div>
+      <span id="customDataBadge" class="hidden text-[11px] font-semibold px-2.5 py-0.5 rounded-full bg-amber-100 text-amber-800 border border-amber-300 self-start sm:self-auto">
+        Valores simulados modificados
+      </span>
+    </div>
+
+    <!-- ======================================================================= -->
+    <!-- SECCIÓN 1: TARJETAS DE LOS 7 INDICADORES PRINCIPALES (KPI CARDS)        -->
+    <!-- ======================================================================= -->
+    <section aria-labelledby="sec-kpis">
+      <div class="flex flex-col sm:flex-row sm:items-end justify-between gap-2 mb-3.5">
+        <div>
+          <h2 id="sec-kpis" class="text-base sm:text-lg font-bold text-slate-900">1. Tarjetas de Indicadores Principales (7 KPIs Estratégicos)</h2>
+          <p class="text-xs sm:text-sm text-slate-500">Impacto comercial, eficiencia operativa y salud del motor RAG en el periodo seleccionado.</p>
+        </div>
+        <span class="text-xs text-slate-400">Línea base comparativa: <strong class="text-slate-600">Junio 2026</strong></span>
+      </div>
+
+      <!-- Fila Superior: 3 KPIs Comerciales -->
+      <div id="kpiRowCommercial" class="grid grid-cols-1 md:grid-cols-3 gap-4 mb-4"></div>
+
+      <!-- Fila Inferior: 4 KPIs Operativos y Salud RAG -->
+      <div id="kpiRowOperational" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4"></div>
+    </section>
+
+    <!-- ======================================================================= -->
+    <!-- SECCIÓN 2: SEMÁFORO FRENTE A LA META + GENERADOR DE NARRATIVA EJECUTIVA -->
+    <!-- ======================================================================= -->
+    <section class="grid grid-cols-1 lg:grid-cols-12 gap-6 items-start">
+
+      <!-- Matriz Ejecutiva de Semáforo frente a la Meta (7 columnas) -->
+      <div class="lg:col-span-7 bg-white rounded-2xl border border-slate-200/90 card-elevated overflow-hidden">
+        <div class="px-5 py-4 border-b border-slate-100 flex flex-col sm:flex-row sm:items-center sm:justify-between gap-2.5 bg-slate-50/70">
+          <div>
+            <h2 class="text-base sm:text-lg font-bold text-slate-900">2. Semáforo frente a la Meta Semestral</h2>
+            <p class="text-xs text-slate-500">Evaluación ejecutiva del avance respecto a los objetivos de cierre (Noviembre 2026).</p>
+          </div>
+          <div class="flex flex-wrap items-center gap-2 text-[11px] font-semibold">
+            <span class="inline-flex items-center gap-1 px-2 py-0.5 rounded-full bg-emerald-50 text-emerald-700 border border-emerald-200">
+              <span class="w-2 h-2 rounded-full bg-emerald-500"></span> Verde (Meta)
+            </span>
+            <span class="inline-flex items-center gap-1 px-2 py-0.5 rounded-full bg-amber-50 text-amber-700 border border-amber-200">
+              <span class="w-2 h-2 rounded-full bg-amber-500"></span> Ámbar (≥80%)
+            </span>
+            <span class="inline-flex items-center gap-1 px-2 py-0.5 rounded-full bg-rose-50 text-rose-700 border border-rose-200">
+              <span class="w-2 h-2 rounded-full bg-rose-500"></span> Rojo (&lt;80%)
+            </span>
+          </div>
+        </div>
+
+        <!-- Barra Resumen Ejecutivo de Semáforos -->
+        <div id="trafficSummaryStrip" class="px-5 py-2.5 bg-slate-900 text-white text-xs flex flex-wrap items-center justify-between gap-2"></div>
+
+        <!-- Filas de los 7 KPIs -->
+        <div id="trafficMatrixBody" class="divide-y divide-slate-100"></div>
+      </div>
+
+      <!-- Panel Interactivo: Generador de Narrativa Ejecutiva Automática (5 columnas) -->
+      <div class="lg:col-span-5 bg-white rounded-2xl border border-slate-200/90 card-elevated overflow-hidden flex flex-col">
+        <div class="px-5 py-4 bg-gradient-to-r from-slate-900 via-indigo-950 to-slate-900 text-white">
+          <div class="flex items-center justify-between gap-2">
+            <div class="flex items-center gap-2.5">
+              <div class="w-8 h-8 rounded-lg bg-indigo-500/25 border border-indigo-400/30 flex items-center justify-center text-indigo-300 shrink-0">
+                <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                  <path stroke-linecap="round" stroke-linejoin="round" d="M9.813 15.904L9 18.75l-.813-2.846a4.5 4.5 0 00-3.09-3.09L2.25 12l2.846-.813a4.5 4.5 0 003.09-3.09L9 5.25l.813 2.846a4.5 4.5 0 003.09 3.09L15.75 12l-2.846.813a4.5 4.5 0 00-3.09 3.09zM18.259 8.715L18 9.75l-.259-1.035a3.375 3.375 0 00-2.455-2.456L14.25 6l1.036-.259a3.375 3.375 0 002.455-2.456L18 2.25l.259 1.035a3.375 3.375 0 002.456 2.456L21.75 6l-1.035.259a3.375 3.375 0 00-2.456 2.456z" />
+                </svg>
+              </div>
+              <div>
+                <h2 class="text-base font-bold leading-tight">Generador de Narrativa Ejecutiva</h2>
+                <p class="text-[11px] text-slate-300">Síntesis automática basada en métricas y semáforos</p>
+              </div>
+            </div>
+            <span class="text-[10px] font-bold uppercase tracking-wider px-2 py-0.5 rounded bg-indigo-500/30 text-indigo-200 border border-indigo-400/30">LLM Ready</span>
+          </div>
+
+          <!-- Selector de Enfoque / Tono -->
+          <div class="mt-3.5 pt-3 border-t border-white/10 flex flex-col sm:flex-row sm:items-center justify-between gap-2">
+            <label for="narrativeFocusSelect" class="text-[11px] font-semibold uppercase tracking-wider text-slate-300">Enfoque Ejecutivo:</label>
+            <select id="narrativeFocusSelect" class="bg-slate-800/90 border border-slate-600 rounded-lg px-2.5 py-1.5 text-xs font-semibold text-white focus:outline-none focus:ring-2 focus:ring-indigo-400 cursor-pointer">
+              <option value="direccion">Dirección General / ROI</option>
+              <option value="operaciones">Operaciones &amp; Mejora RAG</option>
+              <option value="comercial">Comercial &amp; Ventas</option>
+            </select>
+          </div>
+        </div>
+
+        <!-- Cuerpo de la Narrativa Generada -->
+        <div id="narrativeOutputBox" class="p-5 space-y-3.5 text-sm text-slate-700 leading-relaxed"></div>
+
+        <!-- Barra de Acciones de la Narrativa -->
+        <div class="px-5 py-3.5 bg-slate-50 border-t border-slate-100 flex flex-wrap items-center justify-between gap-2">
+          <div class="flex items-center gap-2">
+            <button id="regenerateNarrativeBtn" type="button" class="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg text-xs font-semibold bg-white hover:bg-slate-100 text-slate-700 border border-slate-300 transition cursor-pointer">
+              <svg class="w-3.5 h-3.5 text-indigo-600" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                <path stroke-linecap="round" stroke-linejoin="round" d="M16.023 9.348h4.992v-.001M2.985 19.644v-4.992m0 0h4.992m-4.993 0l3.181 3.183a8.25 8.25 0 0013.803-3.7M4.031 9.865a8.25 8.25 0 0113.803-3.7l3.181 3.182m0-4.991v4.99" />
+              </svg>
+              <span>Regenerar Narrativa</span>
+            </button>
+
+            <button id="toggleJsonBtn" type="button" class="inline-flex items-center gap-1 px-2.5 py-1.5 rounded-lg text-xs font-semibold bg-slate-200/70 hover:bg-slate-200 text-slate-700 transition cursor-pointer">
+              <span>{ } Ver JSON</span>
+            </button>
+          </div>
+
+          <button id="copyNarrativeBtn" type="button" class="inline-flex items-center gap-1.5 px-3.5 py-1.5 rounded-lg text-xs font-semibold bg-indigo-600 hover:bg-indigo-500 text-white transition shadow-xs cursor-pointer">
+            <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+              <path stroke-linecap="round" stroke-linejoin="round" d="M15.666 3.888A2.25 2.25 0 0013.5 2.25h-3c-1.03 0-1.9.693-2.166 1.638m7.332 0c.055.194.084.4.084.612v0a.75.75 0 01-.75.75H9a.75.75 0 01-.75-.75v0c0-.212.03-.418.084-.612m7.332 0c.646.049 1.288.11 1.927.184 1.1.128 1.907 1.077 1.907 2.185V19.5a2.25 2.25 0 01-2.25 2.25H6.75A2.25 2.25 0 014.5 19.5V6.257c0-1.108.806-2.057 1.907-2.185a48.208 48.208 0 011.927-.184" />
+            </svg>
+            <span>Copiar Informe Ejecutivo</span>
+          </button>
+        </div>
+
+        <!-- Visor Colapsable del JSON que alimenta al LLM -->
+        <div id="jsonDrawer" class="hidden border-t border-slate-200 bg-slate-950 text-emerald-300 p-4">
+          <div class="flex items-center justify-between mb-2">
+            <span class="text-[11px] font-mono uppercase tracking-wider text-slate-400">Payload JSON enviado al generador de narrativa</span>
+            <button id="copyJsonBtn" type="button" class="text-[11px] font-semibold text-indigo-300 hover:text-indigo-200 cursor-pointer">Copiar JSON</button>
+          </div>
+          <pre id="jsonPreviewContent" class="text-[11px] font-mono overflow-x-auto max-h-56 leading-relaxed"></pre>
+        </div>
+      </div>
+    </section>
+
+    <!-- ======================================================================= -->
+    <!-- SECCIÓN 3: GRÁFICOS DE TENDENCIA INTERACTIVOS (CHART.JS)                -->
+    <!-- ======================================================================= -->
+    <section aria-labelledby="sec-charts" class="space-y-6">
+      <div class="flex flex-col sm:flex-row sm:items-end justify-between gap-2">
+        <div>
+          <h2 id="sec-charts" class="text-base sm:text-lg font-bold text-slate-900">3. Gráficos de Tendencia Semestral (Junio – Noviembre 2026)</h2>
+          <p class="text-xs sm:text-sm text-slate-500">Haz clic sobre cualquier mes en los gráficos para cambiar el periodo de corte del tablero.</p>
+        </div>
+        <span class="text-xs font-medium text-indigo-700 bg-indigo-50 border border-indigo-100 px-3 py-1 rounded-lg self-start sm:self-auto">
+          Interacción activa: clic en barras o puntos
+        </span>
+      </div>
+
+      <!-- Gráfico 1: Evolución Comercial -->
+      <div class="bg-white rounded-2xl border border-slate-200/90 card-elevated p-5">
+        <div class="flex flex-col lg:flex-row lg:items-center lg:justify-between gap-3 mb-4">
+          <div>
+            <h3 class="text-sm sm:text-base font-bold text-slate-900">1) Evolución Comercial: Ingresos Atribuidos ($ USD) vs. Meta ($8,000)</h3>
+            <p class="text-xs text-slate-500">Barras de ingresos atribuidos, umbral objetivo de $8,000 y superposición conmutable de Citas Agendadas o Leads Calificados.</p>
+          </div>
+          <div class="flex flex-wrap items-center gap-3">
+            <div class="inline-flex rounded-xl bg-slate-100 p-1 border border-slate-200 text-xs font-semibold" role="group" aria-label="Alternar métrica comercial secundaria">
+              <button type="button" id="btnOverlayCitas" class="px-3 py-1 rounded-lg bg-white text-indigo-700 shadow-xs transition cursor-pointer">
+                Citas Agendadas
+              </button>
+              <button type="button" id="btnOverlayLeads" class="px-3 py-1 rounded-lg text-slate-600 hover:text-slate-900 transition cursor-pointer">
+                Leads Calificados (MQLs)
+              </button>
+            </div>
+            <div class="flex flex-wrap items-center gap-3 text-xs font-medium text-slate-600">
+              <span class="inline-flex items-center gap-1.5"><span class="w-3 h-3 rounded-xs bg-indigo-600"></span>Ingresos ($)</span>
+              <span class="inline-flex items-center gap-1.5"><span class="w-3 h-0.5 border-t-2 border-dashed border-rose-500"></span>Meta ($8,000)</span>
+              <span class="inline-flex items-center gap-1.5"><span id="overlayLegendDot" class="w-3 h-3 rounded-full bg-emerald-500"></span><span id="overlayLegendText">Citas</span></span>
+            </div>
+          </div>
+        </div>
+        <div class="relative w-full h-72 sm:h-80">
+          <canvas id="chartCommercial"></canvas>
+        </div>
+      </div>
+
+      <!-- Fila Inferior: Gráfico 2 y Gráfico 3 -->
+      <div class="grid grid-cols-1 lg:grid-cols-2 gap-6">
+        <!-- Gráfico 2: Calidad del RAG y Autonomía -->
+        <div class="bg-white rounded-2xl border border-slate-200/90 card-elevated p-5">
+          <div class="mb-4">
+            <h3 class="text-sm sm:text-base font-bold text-slate-900">2) Calidad del RAG, Autonomía y Cobertura 24/7 (%)</h3>
+            <p class="text-xs text-slate-500">Resolución Autónoma (%) y Cobertura Fuera de Horario (%) vs. caída de Escalamiento por Fallo RAG (%).</p>
+          </div>
+          <div class="relative w-full h-72">
+            <canvas id="chartQualityRag"></canvas>
+          </div>
+        </div>
+
+        <!-- Gráfico 3: Eficiencia Operativa -->
+        <div class="bg-white rounded-2xl border border-slate-200/90 card-elevated p-5">
+          <div class="mb-4">
+            <h3 class="text-sm sm:text-base font-bold text-slate-900">3) Eficiencia Operativa: Horas Ahorradas vs. Meta (130 hrs) y Conversaciones</h3>
+            <p class="text-xs text-slate-500">Horas-hombre liberadas por mes frente a la meta de 130 hrs y volumen total de conversaciones atendidas.</p>
+          </div>
+          <div class="relative w-full h-72">
+            <canvas id="chartEfficiency"></canvas>
+          </div>
+        </div>
+      </div>
+    </section>
+
+  </main>
+
+  <footer class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-6 border-t border-slate-200 mt-8 text-xs text-slate-500 flex flex-col sm:flex-row items-center justify-between gap-2">
+    <span>Dashboard Ejecutivo de Impacto IA &amp; Generador de Narrativa · Caso Pyme Omnicanal (WhatsApp, IG, Web + RAG/CRM)</span>
+    <span>Serie Temporal Junio – Noviembre 2026</span>
+  </footer>
+
+  <script>
+    // =========================================================================
+    // 1. DATOS EXACTOS DE LA SERIE TEMPORAL (JUNIO A NOVIEMBRE 2026) Y METAS
+    // =========================================================================
+    const initialDataset = [
+      {
+        index: 0,
+        mes: "Jun 2026",
+        etiqueta: "Junio 2026 (Línea Base)",
+        corta: "Jun (Base)",
+        conversaciones_totales: 420,
+        ingresos_atribuidos: 1800,
+        leads_calificados: 28,
+        citas_agendadas: 6,
+        resolucion_autonoma_pct: 35.0,
+        horas_ahorradas: 22,
+        fuera_de_horario_pct: 24.0,
+        fallo_rag_pct: 28.5,
+        brecha_rag: "Catálogo base incompleto, políticas de envío y preguntas frecuentes sin indexar."
+      },
+      {
+        index: 1,
+        mes: "Jul 2026",
+        etiqueta: "Julio 2026 (Mes 1)",
+        corta: "Jul",
+        conversaciones_totales: 540,
+        ingresos_atribuidos: 2450,
+        leads_calificados: 42,
+        citas_agendadas: 10,
+        resolucion_autonoma_pct: 46.5,
+        horas_ahorradas: 38,
+        fuera_de_horario_pct: 28.5,
+        fallo_rag_pct: 22.0,
+        brecha_rag: "Tiempos de entrega por zona y condiciones de pago en cuotas."
+      },
+      {
+        index: 2,
+        mes: "Ago 2026",
+        etiqueta: "Agosto 2026 (Mes 2)",
+        corta: "Ago",
+        conversaciones_totales: 710,
+        ingresos_atribuidos: 3600,
+        leads_calificados: 64,
+        citas_agendadas: 16,
+        resolucion_autonoma_pct: 55.0,
+        horas_ahorradas: 61,
+        fuera_de_horario_pct: 32.0,
+        fallo_rag: 17.5,
+        fallo_rag_pct: 17.5,
+        brecha_rag: "Disponibilidad de stock por sucursal y alcance de garantías."
+      },
+      {
+        index: 3,
+        mes: "Sep 2026",
+        etiqueta: "Septiembre 2026 (Mes 3)",
+        corta: "Sep",
+        conversaciones_totales: 860,
+        ingresos_atribuidos: 5100,
+        leads_calificados: 89,
+        citas_agendadas: 23,
+        resolucion_autonoma_pct: 62.8,
+        horas_ahorradas: 89,
+        fuera_de_horario_pct: 35.4,
+        fallo_rag_pct: 13.8,
+        brecha_rag: "Políticas de cambios/devoluciones y requisitos de compras corporativas."
+      },
+      {
+        index: 4,
+        mes: "Oct 2026",
+        etiqueta: "Octubre 2026 (Mes 4)",
+        corta: "Oct",
+        conversaciones_totales: 990,
+        ingresos_atribuidos: 6850,
+        leads_calificados: 118,
+        citas_agendadas: 30,
+        resolucion_autonoma_pct: 68.0,
+        horas_ahorradas: 114,
+        fuera_de_horario_pct: 38.8,
+        fallo_rag_pct: 10.4,
+        brecha_rag: "Política de envíos internacionales y descuentos por volumen mayorista."
+      },
+      {
+        index: 5,
+        mes: "Nov 2026",
+        etiqueta: "Noviembre 2026 (Mes 5 - Cierre)",
+        corta: "Nov",
+        conversaciones_totales: 1120,
+        ingresos_atribuidos: 8400,
+        leads_calificados: 145,
+        citas_agendadas: 38,
+        resolucion_autonoma_pct: 74.2,
+        horas_ahorradas: 138,
+        fuera_de_horario_pct: 41.5,
+        fallo_rag_pct: 8.0,
+        brecha_rag: "Casos excepcionales de facturación especial y pedidos personalizados."
+      }
+    ];
+
+    // Copia editable en memoria para permitir simulación en vivo
+    let seriesData = JSON.parse(JSON.stringify(initialDataset));
+    let isModified = false;
+
+    const metasSemestre = {
+      ingresos_atribuidos: 8000,
+      leads_calificados: 140,
+      citas_agendadas: 35,
+      resolucion_autonoma_pct: 72.0,
+      horas_ahorradas: 130,
+      fuera_de_horario_pct: 40.0,
+      fallo_rag_pct: 10.0 // Menor o igual a 10.0% es Verde
+    };
+
+    const kpiSpecs = [
+      {
+        key: "ingresos_atribuidos",
+        grupo: "comercial",
+        titulo: "1. Ingresos Atribuidos",
+        subtitulo: "Pipeline y ventas atribuidas a IA",
+        meta: metasSemestre.ingresos_atribuidos,
+        inverso: false,
+        fmt: (v) => `$${Number(v).toLocaleString("en-US")}`,
+        fmtMeta: (m) => `$${m.toLocaleString("en-US")} USD`,
+        fmtDelta: (d) => `${d >= 0 ? "+" : "-"}$${Math.abs(Math.round(d)).toLocaleString("en-US")}`,
+        iconBg: "bg-indigo-50 text-indigo-600",
+        icon: `<svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M12 6v12m-3-2.818l.879.659c1.171.879 3.07.879 4.242 0 1.172-.879 1.172-2.303 0-3.182C13.536 12.219 12.768 12 12 12c-.725 0-1.45-.22-2.003-.659-1.106-.879-1.106-2.303 0-3.182s2.9-.879 4.006 0l.415.33M21 12a9 9 0 11-18 0 9 9 0 0118 0z"/></svg>`
+      },
+      {
+        key: "leads_calificados",
+        grupo: "comercial",
+        titulo: "2. Leads Calificados (MQLs)",
+        subtitulo: "Prospectos capturados en CRM",
+        meta: metasSemestre.leads_calificados,
+        inverso: false,
+        fmt: (v) => `${v}`,
+        fmtMeta: (m) => `${m} MQLs`,
+        fmtDelta: (d) => `${d >= 0 ? "+" : ""}${Math.round(d)}`,
+        iconBg: "bg-cyan-50 text-cyan-600",
+        icon: `<svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M18 18.72a9.094 9.094 0 003.741-.479 3 3 0 00-4.682-2.72m.94 3.198l.001.031c0 .225-.012.447-.037.666A11.944 11.944 0 0112 21c-2.17 0-4.207-.576-5.963-1.584A6.062 6.062 0 016 18.719m12 0a5.971 5.971 0 00-.941-3.197m0 0A5.995 5.995 0 0012 12.75a5.995 5.995 0 00-5.058 2.772m0 0a3 3 0 00-4.681 2.72 8.986 8.986 0 003.74.477m.94-3.197a5.971 5.971 0 00-.94 3.197M15 6.75a3 3 0 11-6 0 3 3 0 016 0z"/></svg>`
+      },
+      {
+        key: "citas_agendadas",
+        grupo: "comercial",
+        titulo: "3. Citas Agendadas",
+        subtitulo: "Reuniones confirmadas sin fricción",
+        meta: metasSemestre.citas_agendadas,
+        inverso: false,
+        fmt: (v) => `${v}`,
+        fmtMeta: (m) => `${m} citas`,
+        fmtDelta: (d) => `${d >= 0 ? "+" : ""}${Math.round(d)}`,
+        iconBg: "bg-emerald-50 text-emerald-600",
+        icon: `<svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M6.75 3v2.25M17.25 3v2.25M3 18.75V7.5a2.25 2.25 0 012.25-2.25h13.5A2.25 2.25 0 0121 7.5v11.25m-18 0A2.25 2.25 0 005.25 21h13.5A2.25 2.25 0 0021 18.75m-18 0v-7.5A2.25 2.25 0 015.25 9h13.5A2.25 2.25 0 0121 11.25v7.5"/></svg>`
+      },
+      {
+        key: "resolucion_autonoma_pct",
+        grupo: "operativo",
+        titulo: "4. Resolución Autónoma",
+        subtitulo: "Consultas cerradas sin humano",
+        meta: metasSemestre.resolucion_autonoma_pct,
+        inverso: false,
+        fmt: (v) => `${Number(v).toFixed(1)}%`,
+        fmtMeta: (m) => `${m.toFixed(1)}%`,
+        fmtDelta: (d) => `${d >= 0 ? "+" : ""}${d.toFixed(1)} pp`,
+        iconBg: "bg-blue-50 text-blue-600",
+        icon: `<svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M9 12.75L11.25 15 15 9.75M21 12a9 9 0 11-18 0 9 9 0 0118 0z"/></svg>`
+      },
+      {
+        key: "horas_ahorradas",
+        grupo: "operativo",
+        titulo: "5. Horas-Hombre Ahorradas",
+        subtitulo: "Capacidad operativa liberada",
+        meta: metasSemestre.horas_ahorradas,
+        inverso: false,
+        fmt: (v) => `${v} hrs`,
+        fmtMeta: (m) => `${m} hrs`,
+        fmtDelta: (d) => `${d >= 0 ? "+" : ""}${Math.round(d)} hrs`,
+        iconBg: "bg-violet-50 text-violet-600",
+        icon: `<svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M12 6v6h4.5m4.5 0a9 9 0 11-18 0 9 9 0 0118 0z"/></svg>`
+      },
+      {
+        key: "fuera_de_horario_pct",
+        grupo: "operativo",
+        titulo: "6. Interacciones Fuera de Horario",
+        subtitulo: "Cobertura comercial 24/7",
+        meta: metasSemestre.fuera_de_horario_pct,
+        inverso: false,
+        fmt: (v) => `${Number(v).toFixed(1)}%`,
+        fmtMeta: (m) => `${m.toFixed(1)}%`,
+        fmtDelta: (d) => `${d >= 0 ? "+" : ""}${d.toFixed(1)} pp`,
+        iconBg: "bg-amber-50 text-amber-600",
+        icon: `<svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M21.752 15.002A9.718 9.718 0 0118 15.75c-5.385 0-9.75-4.365-9.75-9.75 0-1.33.266-2.597.748-3.752A9.753 9.753 0 003 11.25C3 16.635 7.365 21 12.75 21a9.753 9.753 0 009.002-5.998z"/></svg>`
+      },
+      {
+        key: "fallo_rag_pct",
+        grupo: "operativo",
+        titulo: "7. Escalamiento por Fallo RAG",
+        subtitulo: "Objetivo: ≤ 10.0% (menor es mejor)",
+        meta: metasSemestre.fallo_rag_pct,
+        inverso: true,
+        fmt: (v) => `${Number(v).toFixed(1)}%`,
+        fmtMeta: (m) => `< ${m.toFixed(1)}%`,
+        fmtDelta: (d) => `${d >= 0 ? "+" : ""}${d.toFixed(1)} pp`,
+        iconBg: "bg-rose-50 text-rose-600",
+        icon: `<svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M12 9v3.75m-9.303 3.376c-.866 1.5.217 3.374 1.948 3.374h14.71c1.73 0 2.813-1.874 1.948-3.374L13.949 3.378c-.866-1.5-3.032-1.5-3.898 0L2.697 16.126zM12 15.75h.007v.008H12v-.008z"/></svg>`
+      }
+    ];
+
+    // =========================================================================
+    // 2. EVALUACIÓN DE SEMÁFOROS FRENTE A LA META
+    // =========================================================================
+    function getTrafficStatus(kpi, value) {
+      if (!kpi.inverso) {
+        const pct = (value / kpi.meta) * 100;
+        const diff = value - kpi.meta;
+        const formatGap = (num) => {
+          if (kpi.key === "ingresos_atribuidos") return `$${Math.abs(Math.round(num)).toLocaleString("en-US")}`;
+          return Number.isInteger(num) ? `${Math.abs(num)}` : `${Math.abs(num).toFixed(1)}`;
+        };
+
+        if (value >= kpi.meta) {
+          return {
+            code: "green",
+            label: "Meta Cumplida",
+            barPct: Math.min(100, Math.round(pct)),
+            realPct: Math.round(pct),
+            gapDetail: diff === 0 ? "En meta exacta (100%)" : `+${formatGap(diff)} sobre meta (${Math.round(pct)}%)`,
+            dotClass: "bg-emerald-500 shadow-xs shadow-emerald-500/50",
+            pillClass: "bg-emerald-50 text-emerald-700 border-emerald-200",
+            barClass: "bg-emerald-500"
+          };
+        } else if (pct >= 80) {
+          return {
+            code: "amber",
+            label: "En Progreso",
+            barPct: Math.round(pct),
+            realPct: Math.round(pct),
+            gapDetail: `Brecha: -${formatGap(diff)} para meta (${Math.round(pct)}%)`,
+            dotClass: "bg-amber-500 shadow-xs shadow-amber-500/50",
+            pillClass: "bg-amber-50 text-amber-700 border-amber-200",
+            barClass: "bg-amber-500"
+          };
+        } else {
+          return {
+            code: "red",
+            label: "Bajo Umbral",
+            barPct: Math.max(6, Math.round(pct)),
+            realPct: Math.round(pct),
+            gapDetail: `Brecha: -${formatGap(diff)} para meta (${Math.round(pct)}%)`,
+            dotClass: "bg-rose-500 shadow-xs shadow-rose-500/50",
+            pillClass: "bg-rose-50 text-rose-700 border-rose-200",
+            barClass: "bg-rose-500"
+          };
+        }
+      } else {
+        // Métrica inversa: Fallo RAG (Verde <= 10.0%, progreso medido desde línea base 28.5% hasta 10.0%)
+        const baselineVal = seriesData[0].fallo_rag_pct || 28.5;
+        const targetVal = kpi.meta; // 10.0
+        const denom = Math.max(1, baselineVal - targetVal);
+        const progress = Math.max(6, Math.min(100, Math.round(((baselineVal - value) / denom) * 100)));
+
+        if (value <= targetVal) {
+          const margin = (targetVal - value).toFixed(1);
+          return {
+            code: "green",
+            label: "Meta Cumplida",
+            barPct: 100,
+            realPct: 100,
+            gapDetail: `${margin} pp bajo el límite (≤ 10.0%)`,
+            dotClass: "bg-emerald-500 shadow-xs shadow-emerald-500/50",
+            pillClass: "bg-emerald-50 text-emerald-700 border-emerald-200",
+            barClass: "bg-emerald-500"
+          };
+        } else if (progress >= 80 || value <= 12.5) {
+          return {
+            code: "amber",
+            label: "En Progreso",
+            barPct: progress,
+            realPct: progress,
+            gapDetail: `+${(value - targetVal).toFixed(1)} pp sobre umbral ≤10% (${progress}%)`,
+            dotClass: "bg-amber-500 shadow-xs shadow-amber-500/50",
+            pillClass: "bg-amber-50 text-amber-700 border-amber-200",
+            barClass: "bg-amber-500"
+          };
+        } else {
+          return {
+            code: "red",
+            label: "Bajo Umbral",
+            barPct: progress,
+            realPct: progress,
+            gapDetail: `+${(value - targetVal).toFixed(1)} pp sobre umbral ≤10% (${progress}%)`,
+            dotClass: "bg-rose-500 shadow-xs shadow-rose-500/50",
+            pillClass: "bg-rose-50 text-rose-700 border-rose-200",
+            barClass: "bg-rose-500"
+          };
+        }
+      }
+    }
+
+    // =========================================================================
+    // 3. RENDERIZADO DE TARJETAS KPI
+    // =========================================================================
+    function renderKPICards(activeIdx) {
+      const current = seriesData[activeIdx];
+      const baseline = seriesData[0];
+      const prev = activeIdx > 0 ? seriesData[activeIdx - 1] : null;
+
+      const rowComm = document.getElementById("kpiRowCommercial");
+      const rowOper = document.getElementById("kpiRowOperational");
+      rowComm.innerHTML = "";
+      rowOper.innerHTML = "";
+
+      kpiSpecs.forEach((kpi) => {
+        const val = current[kpi.key];
+        const baseVal = baseline[kpi.key];
+        const diffBase = val - baseVal;
+        const pctBase = baseVal !== 0 ? ((diffBase / baseVal) * 100).toFixed(0) : "0";
+        const isBaseFavorable = kpi.inverso ? diffBase <= 0 : diffBase >= 0;
+
+        const baseChipClass = activeIdx === 0
+          ? "bg-slate-100 text-slate-600"
+          : isBaseFavorable
+            ? "bg-emerald-50 text-emerald-700"
+            : "bg-rose-50 text-rose-700";
+
+        let prevComparisonHTML = `<span class="text-slate-400">Línea base inicial</span>`;
+        if (prev) {
+          const diffPrev = val - prev[kpi.key];
+          const isPrevFavorable = kpi.inverso ? diffPrev <= 0 : diffPrev >= 0;
+          const prevTextColor = isPrevFavorable ? "text-emerald-600 font-semibold" : "text-rose-600 font-semibold";
+          prevComparisonHTML = `<span class="${prevTextColor}">${kpi.fmtDelta(diffPrev)}</span> <span class="text-slate-400">vs ${prev.mes}</span>`;
+        }
+
+        const status = getTrafficStatus(kpi, val);
+
+        const card = document.createElement("article");
+        card.className = "bg-white rounded-2xl border border-slate-200/90 card-elevated p-4 sm:p-5 flex flex-col justify-between transition hover:border-indigo-300";
+        card.innerHTML = `
+          <div>
+            <div class="flex items-start justify-between gap-2">
+              <div class="w-9 h-9 rounded-xl ${kpi.iconBg} flex items-center justify-center shrink-0">
+                ${kpi.icon}
+              </div>
+              <span class="inline-flex items-center gap-1.5 text-[11px] font-semibold px-2.5 py-0.5 rounded-full border ${status.pillClass}">
+                <span class="w-1.5 h-1.5 rounded-full ${status.dotClass}"></span>
+                ${status.label}
+              </span>
+            </div>
+
+            <h3 class="text-xs sm:text-sm font-bold text-slate-800 mt-3 leading-snug">${kpi.titulo}</h3>
+            <p class="text-[11px] text-slate-400 mt-0.5">${kpi.subtitulo}</p>
+
+            <div class="mt-3 flex items-baseline justify-between gap-2">
+              <span class="text-2xl sm:text-3xl font-extrabold tracking-tight text-slate-900">${kpi.fmt(val)}</span>
+              <span class="text-[11px] font-medium text-slate-400">Meta: ${kpi.fmtMeta(kpi.meta)}</span>
+            </div>
+          </div>
+
+          <div class="mt-4 pt-3 border-t border-slate-100 space-y-1.5 text-xs">
+            <div class="flex items-center justify-between gap-1">
+              <span class="text-slate-500">vs. Base (Jun):</span>
+              <span class="px-2 py-0.5 rounded-md font-semibold ${baseChipClass}">
+                ${activeIdx === 0 ? "0% (Base)" : `${kpi.fmtDelta(diffBase)} (${diffBase >= 0 ? "+" : ""}${pctBase}%)`}
+              </span>
+            </div>
+            <div class="flex items-center justify-between gap-1">
+              <span class="text-slate-500">vs. Mes anterior:</span>
+              <span>${prevComparisonHTML}</span>
+            </div>
+          </div>
+        `;
+
+        if (kpi.grupo === "comercial") {
+          rowComm.appendChild(card);
+        } else {
+          rowOper.appendChild(card);
+        }
+      });
+    }
+
+    // =========================================================================
+    // 4. RENDERIZADO DE SEMÁFOROS FRENTE A LA META
+    // =========================================================================
+    function renderTrafficMatrix(activeIdx) {
+      const current = seriesData[activeIdx];
+      const matrixBody = document.getElementById("trafficMatrixBody");
+      const summaryStrip = document.getElementById("trafficSummaryStrip");
+      matrixBody.innerHTML = "";
+
+      const counters = { green: 0, amber: 0, red: 0 };
+
+      kpiSpecs.forEach((kpi) => {
+        const val = current[kpi.key];
+        const st = getTrafficStatus(kpi, val);
+        counters[st.code]++;
+
+        const row = document.createElement("div");
+        row.className = "px-5 py-3.5 hover:bg-slate-50/90 transition flex flex-col sm:flex-row sm:items-center justify-between gap-3";
+        row.innerHTML = `
+          <div class="flex items-center gap-3 sm:w-5/12 min-w-0">
+            <span class="w-3.5 h-3.5 rounded-full shrink-0 ${st.dotClass}" title="${st.label}"></span>
+            <div class="min-w-0">
+              <p class="text-xs sm:text-sm font-semibold text-slate-800 truncate">${kpi.titulo}</p>
+              <p class="text-[11px] text-slate-500">Actual: <strong class="text-slate-900">${kpi.fmt(val)}</strong> · Meta: <strong>${kpi.fmtMeta(kpi.meta)}</strong></p>
+            </div>
+          </div>
+
+          <div class="sm:w-4/12">
+            <div class="flex items-center justify-between text-[11px] mb-1">
+              <span class="font-medium text-slate-600">${st.gapDetail}</span>
+              <span class="font-bold text-slate-800">${st.barPct}%</span>
+            </div>
+            <div class="w-full h-2 bg-slate-100 rounded-full overflow-hidden">
+              <div class="h-full rounded-full transition-all duration-500 ${st.barClass}" style="width: ${st.barPct}%"></div>
+            </div>
+          </div>
+
+          <div class="sm:w-3/12 flex sm:justify-end">
+            <span class="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full text-xs font-semibold border ${st.pillClass}">
+              <span class="w-1.5 h-1.5 rounded-full ${st.dotClass}"></span>
+              ${st.label}
+            </span>
+          </div>
+        `;
+        matrixBody.appendChild(row);
+      });
+
+      summaryStrip.innerHTML = `
+        <span>Resumen Ejecutivo de Metas (<strong>${current.mes}</strong>):</span>
+        <div class="flex flex-wrap items-center gap-3">
+          <span class="text-emerald-400 font-semibold">● ${counters.green} Verde</span>
+          <span class="text-amber-300 font-semibold">● ${counters.amber} Ámbar</span>
+          <span class="text-rose-400 font-semibold">● ${counters.red} Rojo</span>
+        </div>
+      `;
+    }
+
+    // =========================================================================
+    // 5. GENERADOR DE NARRATIVA EJECUTIVA AUTOMÁTICA + PAYLOAD JSON
+    // =========================================================================
+    function buildLLMPayload(activeIdx) {
+      const current = seriesData[activeIdx];
+      const baseline = seriesData[0];
+      const prev = activeIdx > 0 ? seriesData[activeIdx - 1] : null;
+      const focus = document.getElementById("narrativeFocusSelect").value;
+
+      const semaforos = {};
+      kpiSpecs.forEach((kpi) => {
+        const st = getTrafficStatus(kpi, current[kpi.key]);
+        semaforos[kpi.key] = {
+          valor: current[kpi.key],
+          meta: kpi.meta,
+          estado: st.code,
+          avance_pct: st.realPct
+        };
+      });
+
+      return {
+        iniciativa: "Asistente Conversacional Omnicanal (WhatsApp, Instagram, Web + RAG/CRM/Agenda)",
+        enfoque_narrativa: focus,
+        periodo_corte: current.etiqueta,
+        metricas_actuales: {
+          conversaciones_totales: current.conversaciones_totales,
+          ingresos_atribuidos_usd: current.ingresos_atribuidos,
+          leads_calificados_mql: current.leads_calificados,
+          citas_agendadas: current.citas_agendadas,
+          resolucion_autonoma_pct: current.resolucion_autonoma_pct,
+          horas_ahorradas: current.horas_ahorradas,
+          fuera_de_horario_pct: current.fuera_de_horario_pct,
+          fallo_rag_pct: current.fallo_rag_pct
+        },
+        variacion_vs_linea_base: {
+          ingresos_delta_usd: current.ingresos_atribuidos - baseline.ingresos_atribuidos,
+          resolucion_delta_pp: Number((current.resolucion_autonoma_pct - baseline.resolucion_autonoma_pct).toFixed(1)),
+          fallo_rag_delta_pp: Number((current.fallo_rag_pct - baseline.fallo_rag_pct).toFixed(1))
+        },
+        variacion_vs_mes_anterior: prev
+          ? {
+              mes_anterior: prev.mes,
+              ingresos_delta_usd: current.ingresos_atribuidos - prev.ingresos_atribuidos,
+              citas_delta: current.citas_agendadas - prev.citas_agendadas
+            }
+          : null,
+        evaluacion_semaforos: semaforos,
+        brecha_conocimiento_detectada: current.brecha_rag
+      };
+    }
+
+    function renderNarrative(activeIdx, animate = false) {
+      const current = seriesData[activeIdx];
+      const baseline = seriesData[0];
+      const prev = activeIdx > 0 ? seriesData[activeIdx - 1] : null;
+      const focus = document.getElementById("narrativeFocusSelect").value;
+
+      const sliceAcc = seriesData.slice(0, activeIdx + 1);
+      const accIngresos = sliceAcc.reduce((s, item) => s + Number(item.ingresos_atribuidos), 0);
+      const accHoras = sliceAcc.reduce((s, item) => s + Number(item.horas_ahorradas), 0);
+      const accCitas = sliceAcc.reduce((s, item) => s + Number(item.citas_agendadas), 0);
+
+      let greens = [], ambers = [], reds = [];
+      kpiSpecs.forEach((kpi) => {
+        const st = getTrafficStatus(kpi, current[kpi.key]);
+        const cleanName = kpi.titulo.replace(/^\d+\.\s*/, "");
+        if (st.code === "green") greens.push(cleanName);
+        else if (st.code === "amber") ambers.push(cleanName);
+        else reds.push(cleanName);
+      });
+
+      const pctIngresosBase = baseline.ingresos_atribuidos > 0
+        ? (((current.ingresos_atribuidos - baseline.ingresos_atribuidos) / baseline.ingresos_atribuidos) * 100).toFixed(0)
+        : "0";
+      const diffResBase = (current.resolucion_autonoma_pct - baseline.resolucion_autonoma_pct).toFixed(1);
+      const diffRagBase = (baseline.fallo_rag_pct - current.fallo_rag_pct).toFixed(1);
+      const convToLeadRate = current.conversaciones_totales > 0
+        ? ((current.leads_calificados / current.conversaciones_totales) * 100).toFixed(1)
+        : "0.0";
+      const leadToCitaRate = current.leads_calificados > 0
+        ? ((current.citas_agendadas / current.leads_calificados) * 100).toFixed(1)
+        : "0.0";
+
+      let block1 = "", block2 = "", block3 = "";
+
+      if (focus === "direccion") {
+        block1 = activeIdx === 0
+          ? `<strong>1. Línea Base Ejecutiva (${current.mes}):</strong> Con <strong>${current.conversaciones_totales} conversaciones</strong> iniciales en WhatsApp, Instagram y Web, el asistente generó <strong>$${current.ingresos_atribuidos.toLocaleString("en-US")}</strong> en ingresos atribuidos, <strong>${current.leads_calificados} MQLs</strong> y <strong>${current.citas_agendadas} citas</strong>, partiendo con una autonomía del <strong>${current.resolucion_autonoma_pct.toFixed(1)}%</strong>.`
+          : `<strong>1. Impacto Financiero y ROI (${current.mes}):</strong> El asistente gestionó <strong>${current.conversaciones_totales.toLocaleString("en-US")} conversaciones</strong> y atribuyó <strong>$${current.ingresos_atribuidos.toLocaleString("en-US")} USD</strong> (<strong>+${pctIngresosBase}%</strong> frente a la línea base de junio), superando la meta mensual de $8,000 en un ${((current.ingresos_atribuidos / metasSemestre.ingresos_atribuidos) * 100).toFixed(0)}%. En el acumulado del semestre alcanza <strong>$${accIngresos.toLocaleString("en-US")} USD</strong> y <strong>${accHoras} horas</strong> operativas liberadas.`;
+
+        block2 = greens.length === 7
+          ? `<strong>2. Estado de Semáforos (7/7 en Verde):</strong> Todos los indicadores estratégicos cumplieron o superaron la meta semestral. Destaca la resolución autónoma en <strong>${current.resolucion_autonoma_pct.toFixed(1)}%</strong> (+${diffResBase} pp vs. junio), captura 24/7 fuera de horario en <strong>${current.fuera_de_horario_pct.toFixed(1)}%</strong> y fallo RAG controlado en <strong>${current.fallo_rag_pct.toFixed(1)}%</strong> (meta ≤10.0%).`
+          : `<strong>2. Diagnóstico de Semáforos frente a Meta:</strong> El tablero registra <strong>${greens.length} KPIs en verde</strong>, <strong>${ambers.length} en ámbar</strong> y <strong>${reds.length} en rojo</strong>. La eficiencia operativa crece <strong>+${diffResBase} pp</strong> desde junio hasta ubicarse en <strong>${current.resolucion_autonoma_pct.toFixed(1)}%</strong>, liberando <strong>${current.horas_ahorradas} horas</strong> este mes.`;
+
+        block3 = `<strong>3. Decisión Estratégica Recomendada:</strong> ${current.fallo_rag_pct <= 10 ? "Escalar el asistente hacia seguimiento post-cotización en WhatsApp y mantener la actualización semanal de catálogos para sostener el margen de autoservicio." : `Priorizar la indexación en el RAG de: <em>${current.brecha_rag}</em> para llevar los indicadores en ámbar/rojo a zona verde.`}`;
+      } else if (focus === "operaciones") {
+        block1 = `<strong>1. Desempeño Operativo y Deflection (${current.mes}):</strong> De <strong>${current.conversaciones_totales.toLocaleString("en-US")} conversaciones</strong> entrantes, el motor conversacional resolvió autónomamente el <strong>${current.resolucion_autonoma_pct.toFixed(1)}%</strong>, evitando carga manual equivalente a <strong>${current.horas_ahorradas} horas-hombre</strong> en el mes (<strong>${accHoras} hrs</strong> acumuladas en el semestre).`;
+        block2 = `<strong>2. Salud del Motor RAG y Cobertura 24/7:</strong> La tasa de escalamiento por fallo documental bajó <strong>${diffRagBase} pp</strong> frente a junio, situándose en <strong>${current.fallo_rag_pct.toFixed(1)}%</strong> (umbral objetivo ≤10.0%). Asimismo, el <strong>${current.fuera_de_horario_pct.toFixed(1)}%</strong> de las consultas se atendieron fuera del horario laboral tradicional sin tiempos de espera.`;
+        block3 = `<strong>3. Plan de Curaduría Documental (RAG):</strong> Los registros de escalamiento señalan como foco principal: <em>${current.brecha_rag}</em> Incorporar estos documentos en formato estructurado reducirá aún más las transferencias a agentes humanos.`;
+      } else {
+        block1 = `<strong>1. Conversión Comercial Omnicanal (${current.mes}):</strong> El embudo automatizado transformó <strong>${current.conversaciones_totales.toLocaleString("en-US")} conversaciones</strong> en <strong>${current.leads_calificados} leads calificados (MQLs)</strong> (tasa de calificación del <strong>${convToLeadRate}%</strong>) y <strong>${current.citas_agendadas} citas agendadas</strong> directamente en CRM (conversión lead-a-cita del <strong>${leadToCitaRate}%</strong>).`;
+        block2 = prev
+          ? `<strong>2. Tracción de Pipeline vs. Mes Anterior:</strong> Frente a ${prev.mes}, los ingresos atribuidos crecieron en <strong>$${(current.ingresos_atribuidos - prev.ingresos_atribuidos).toLocaleString("en-US")}</strong> hasta llegar a <strong>$${current.ingresos_atribuidos.toLocaleString("en-US")}</strong>, acumulando <strong>${accCitas} reuniones comerciales</strong> generadas sin fricción en los últimos ${activeIdx + 1} meses.`
+          : `<strong>2. Punto de Partida del Embudo Comercial:</strong> En junio se establecieron las métricas base con <strong>${current.leads_calificados} MQLs</strong> y <strong>${current.citas_agendadas} citas</strong> agendadas, equivalentes a <strong>$${current.ingresos_atribuidos.toLocaleString("en-US")}</strong> en pipeline inicial.`;
+        block3 = `<strong>3. Acción Comercial Recomendada:</strong> Aprovechar que el <strong>${current.fuera_de_horario_pct.toFixed(1)}%</strong> de los prospectos interactúan fuera de horario activando recordatorios automáticos de cita por WhatsApp 2 horas antes de cada reunión.`;
+      }
+
+      const container = document.getElementById("narrativeOutputBox");
+      container.innerHTML = `
+        <div class="p-3.5 rounded-xl bg-slate-50 border border-slate-200/80 transition ${animate ? "ring-2 ring-indigo-300" : ""}">
+          <p>${block1}</p>
+        </div>
+        <div class="p-3.5 rounded-xl bg-indigo-50/60 border border-indigo-100 transition ${animate ? "ring-2 ring-indigo-300" : ""}">
+          <p>${block2}</p>
+        </div>
+        <div class="p-3.5 rounded-xl bg-emerald-50/60 border border-emerald-100 transition ${animate ? "ring-2 ring-indigo-300" : ""}">
+          <p>${block3}</p>
+        </div>
+      `;
+
+      // Actualizar visor JSON
+      const payload = buildLLMPayload(activeIdx);
+      document.getElementById("jsonPreviewContent").textContent = JSON.stringify(payload, null, 2);
+    }
+
+    // =========================================================================
+    // 6. GRÁFICOS DE TENDENCIA CON CHART.JS
+    // =========================================================================
+    let chart1 = null, chart2 = null, chart3 = null;
+    let overlayMetric = "citas"; // "citas" | "leads"
+
+    function renderCharts(activeIdx) {
+      const labels = seriesData.map((d) => d.corta);
+
+      // Resaltar barra del mes seleccionado
+      const revenueBarsBg = seriesData.map((_, i) =>
+        i === activeIdx ? "rgba(79, 70, 229, 0.95)" : "rgba(99, 102, 241, 0.42)"
+      );
+      const revenueBarsBorder = seriesData.map((_, i) =>
+        i === activeIdx ? "rgb(55, 48, 163)" : "rgb(99, 102, 241)"
+      );
+
+      const isCitas = overlayMetric === "citas";
+      const overlayLabel = isCitas ? "Citas Agendadas" : "Leads Calificados (MQLs)";
+      const overlayValues = seriesData.map((d) => (isCitas ? d.citas_agendadas : d.leads_calificados));
+      const overlayColor = isCitas ? "#10b981" : "#0891b2";
+      const overlayUnit = isCitas ? "citas" : "MQLs";
+
+      // --- GRÁFICO 1: Evolución Comercial ---
+      const ctx1 = document.getElementById("chartCommercial").getContext("2d");
+      if (chart1) chart1.destroy();
+      chart1 = new Chart(ctx1, {
+        data: {
+          labels,
+          datasets: [
+            {
+              type: "bar",
+              label: "Ingresos Atribuidos ($ USD)",
+              data: seriesData.map((d) => d.ingresos_atribuidos),
+              backgroundColor: revenueBarsBg,
+              borderColor: revenueBarsBorder,
+              borderWidth: 1.5,
+              borderRadius: 8,
+              yAxisID: "y",
+              order: 2
+            },
+            {
+              type: "line",
+              label: "Meta Ingresos ($8,000)",
+              data: seriesData.map(() => metasSemestre.ingresos_atribuidos),
+              borderColor: "#f43f5e",
+              borderWidth: 2,
+              borderDash: [6, 6],
+              pointRadius: 0,
+              fill: false,
+              yAxisID: "y",
+              order: 1
+            },
+            {
+              type: "line",
+              label: overlayLabel,
+              data: overlayValues,
+              borderColor: overlayColor,
+              backgroundColor: overlayColor,
+              borderWidth: 3,
+              pointRadius: seriesData.map((_, i) => (i === activeIdx ? 7 : 4.5)),
+              pointHoverRadius: 8,
+              tension: 0.32,
+              yAxisID: "y1",
+              order: 0
+            }
+          ]
+        },
+        options: {
+          responsive: true,
+          maintainAspectRatio: false,
+          interaction: { mode: "index", intersect: false },
+          onClick: (_, elements) => {
+            if (elements.length > 0) setActiveMonth(elements[0].index);
+          },
+          plugins: {
+            legend: { display: false },
+            tooltip: {
+              backgroundColor: "#0f172a",
+              padding: 12,
+              cornerRadius: 10,
+              callbacks: {
+                label: (ctx) => {
+                  if (ctx.dataset.yAxisID === "y") {
+                    return ` ${ctx.dataset.label}: $${Number(ctx.parsed.y).toLocaleString("en-US")}`;
+                  }
+                  return ` ${ctx.dataset.label}: ${ctx.parsed.y} ${overlayUnit}`;
+                }
+              }
+            }
+          },
+          scales: {
+            x: {
+              grid: { display: false },
+              ticks: { font: { family: "Inter", weight: "600" }, color: "#475569" }
+            },
+            y: {
+              type: "linear",
+              position: "left",
+              beginAtZero: true,
+              suggestedMax: 9500,
+              grid: { color: "#f1f5f9" },
+              ticks: {
+                color: "#64748b",
+                callback: (v) => `$${v.toLocaleString("en-US")}`
+              }
+            },
+            y1: {
+              type: "linear",
+              position: "right",
+              beginAtZero: true,
+              suggestedMax: isCitas ? 45 : 165,
+              grid: { drawOnChartArea: false },
+              ticks: {
+                color: overlayColor,
+                callback: (v) => `${v} ${overlayUnit}`
+              }
+            }
+          }
+        }
+      });
+
+      // --- GRÁFICO 2: Calidad del RAG y Autonomía ---
+      const ctx2 = document.getElementById("chartQualityRag").getContext("2d");
+      if (chart2) chart2.destroy();
+      chart2 = new Chart(ctx2, {
+        type: "line",
+        data: {
+          labels,
+          datasets: [
+            {
+              label: "Resolución Autónoma (%)",
+              data: seriesData.map((d) => d.resolucion_autonoma_pct),
+              borderColor: "#2563eb",
+              backgroundColor: "rgba(37, 99, 235, 0.10)",
+              borderWidth: 3,
+              fill: true,
+              tension: 0.35,
+              pointRadius: seriesData.map((_, i) => (i === activeIdx ? 6.5 : 4))
+            },
+            {
+              label: "Fuera de Horario (%)",
+              data: seriesData.map((d) => d.fuera_de_horario_pct),
+              borderColor: "#f59e0b",
+              backgroundColor: "#f59e0b",
+              borderWidth: 2.5,
+              tension: 0.35,
+              pointRadius: seriesData.map((_, i) => (i === activeIdx ? 6.5 : 4))
+            },
+            {
+              label: "Escalamiento Fallo RAG (%)",
+              data: seriesData.map((d) => d.fallo_rag_pct),
+              borderColor: "#e11d48",
+              backgroundColor: "#e11d48",
+              borderWidth: 2.5,
+              borderDash: [5, 5],
+              tension: 0.35,
+              pointRadius: seriesData.map((_, i) => (i === activeIdx ? 6.5 : 4))
+            }
+          ]
+        },
+        options: {
+          responsive: true,
+          maintainAspectRatio: false,
+          interaction: { mode: "index", intersect: false },
+          onClick: (_, elements) => {
+            if (elements.length > 0) setActiveMonth(elements[0].index);
+          },
+          plugins: {
+            legend: {
+              position: "bottom",
+              labels: { usePointStyle: true, boxWidth: 8, font: { family: "Inter", size: 11 } }
+            },
+            tooltip: {
+              backgroundColor: "#0f172a",
+              padding: 10,
+              cornerRadius: 10,
+              callbacks: {
+                label: (ctx) => ` ${ctx.dataset.label}: ${Number(ctx.parsed.y).toFixed(1)}%`
+              }
+            }
+          },
+          scales: {
+            x: { grid: { display: false }, ticks: { color: "#475569", font: { weight: "600" } } },
+            y: {
+              beginAtZero: true,
+              max: 90,
+              grid: { color: "#f1f5f9" },
+              ticks: { color: "#64748b", callback: (v) => `${v}%` }
+            }
+          }
+        }
+      });
+
+      // --- GRÁFICO 3: Eficiencia Operativa (Horas Ahorradas vs Meta 130 hrs + Conversaciones) ---
+      const ctx3 = document.getElementById("chartEfficiency").getContext("2d");
+      if (chart3) chart3.destroy();
+      chart3 = new Chart(ctx3, {
+        data: {
+          labels,
+          datasets: [
+            {
+              type: "bar",
+              label: "Horas-Hombre Ahorradas",
+              data: seriesData.map((d) => d.horas_ahorradas),
+              backgroundColor: seriesData.map((_, i) =>
+                i === activeIdx ? "#7c3aed" : "rgba(139, 92, 246, 0.50)"
+              ),
+              borderColor: seriesData.map((_, i) =>
+                i === activeIdx ? "#5b21b6" : "#8b5cf6"
+              ),
+              borderWidth: 1.5,
+              borderRadius: 8,
+              yAxisID: "y",
+              order: 2
+            },
+            {
+              type: "line",
+              label: "Meta Horas (130 hrs)",
+              data: seriesData.map(() => metasSemestre.horas_ahorradas),
+              borderColor: "#f43f5e",
+              borderWidth: 2,
+              borderDash: [6, 6],
+              pointRadius: 0,
+              fill: false,
+              yAxisID: "y",
+              order: 1
+            },
+            {
+              type: "line",
+              label: "Conversaciones Totales",
+              data: seriesData.map((d) => d.conversaciones_totales),
+              borderColor: "#0ea5e9",
+              backgroundColor: "#0ea5e9",
+              borderWidth: 2.5,
+              tension: 0.32,
+              pointRadius: seriesData.map((_, i) => (i === activeIdx ? 6.5 : 4)),
+              yAxisID: "y1",
+              order: 0
+            }
+          ]
+        },
+        options: {
+          responsive: true,
+          maintainAspectRatio: false,
+          interaction: { mode: "index", intersect: false },
+          onClick: (_, elements) => {
+            if (elements.length > 0) setActiveMonth(elements[0].index);
+          },
+          plugins: {
+            legend: {
+              position: "bottom",
+              labels: { usePointStyle: true, boxWidth: 8, font: { family: "Inter", size: 11 } }
+            },
+            tooltip: {
+              backgroundColor: "#0f172a",
+              padding: 10,
+              cornerRadius: 10,
+              callbacks: {
+                label: (ctx) => {
+                  if (ctx.dataset.yAxisID === "y") return ` ${ctx.dataset.label}: ${ctx.parsed.y} hrs`;
+                  return ` ${ctx.dataset.label}: ${Number(ctx.parsed.y).toLocaleString("en-US")} conv.`;
+                }
+              }
+            }
+          },
+          scales: {
+            x: { grid: { display: false }, ticks: { color: "#475569", font: { weight: "600" } } },
+            y: {
+              type: "linear",
+              position: "left",
+              beginAtZero: true,
+              suggestedMax: 160,
+              grid: { color: "#f1f5f9" },
+              ticks: { color: "#64748b", callback: (v) => `${v} hrs` }
+            },
+            y1: {
+              type: "linear",
+              position: "right",
+              beginAtZero: true,
+              suggestedMax: 1300,
+              grid: { drawOnChartArea: false },
+              ticks: { color: "#0284c7", callback: (v) => `${v}` }
+            }
+          }
+        }
+      });
+    }
+
+    // =========================================================================
+    // 7. CONTROLADORES DE INTERACCIÓN, SIMULADOR Y PORTAPAPELES
+    // =========================================================================
+    let currentMonthIdx = 5; // Por defecto Noviembre 2026
+
+    function setActiveMonth(idx) {
+      currentMonthIdx = Number(idx);
+      const current = seriesData[currentMonthIdx];
+
+      document.getElementById("monthSelector").value = String(currentMonthIdx);
+      document.getElementById("contextPeriodPill").textContent = current.etiqueta;
+      document.getElementById("contextConvCount").textContent = `${Number(current.conversaciones_totales).toLocaleString("en-US")} conversaciones`;
+
+      const modBadge = document.getElementById("customDataBadge");
+      if (isModified) modBadge.classList.remove("hidden");
+      else modBadge.classList.add("hidden");
+
+      renderKPICards(currentMonthIdx);
+      renderTrafficMatrix(currentMonthIdx);
+      renderNarrative(currentMonthIdx, false);
+      renderCharts(currentMonthIdx);
+    }
+
+    function setOverlayMetric(type) {
+      overlayMetric = type;
+      const btnCitas = document.getElementById("btnOverlayCitas");
+      const btnLeads = document.getElementById("btnOverlayLeads");
+      const dot = document.getElementById("overlayLegendDot");
+      const txt = document.getElementById("overlayLegendText");
+
+      if (type === "citas") {
+        btnCitas.className = "px-3 py-1 rounded-lg bg-white text-indigo-700 shadow-xs transition cursor-pointer";
+        btnLeads.className = "px-3 py-1 rounded-lg text-slate-600 hover:text-slate-900 transition cursor-pointer";
+        dot.className = "w-3 h-3 rounded-full bg-emerald-500";
+        txt.textContent = "Citas";
+      } else {
+        btnLeads.className = "px-3 py-1 rounded-lg bg-white text-indigo-700 shadow-xs transition cursor-pointer";
+        btnCitas.className = "px-3 py-1 rounded-lg text-slate-600 hover:text-slate-900 transition cursor-pointer";
+        dot.className = "w-3 h-3 rounded-full bg-cyan-600";
+        txt.textContent = "Leads (MQLs)";
+      }
+      renderCharts(currentMonthIdx);
+    }
+
+    function showToast(msg) {
+      const banner = document.getElementById("toastBanner");
+      document.getElementById("toastMessage").textContent = msg;
+      banner.classList.remove("hidden");
+      banner.classList.add("flex");
+      clearTimeout(window.__toastTimer);
+      window.__toastTimer = setTimeout(() => {
+        banner.classList.add("hidden");
+        banner.classList.remove("flex");
+      }, 3200);
+    }
+
+    function copyTextFallback(text, successMsg) {
+      const ta = document.createElement("textarea");
+      ta.value = text;
+      ta.style.position = "fixed";
+      ta.style.opacity = "0";
+      document.body.appendChild(ta);
+      ta.select();
+      try {
+        document.execCommand("copy");
+        showToast(successMsg);
+      } catch (e) {
+        showToast("No se pudo copiar al portapapeles.");
+      }
+      document.body.removeChild(ta);
+    }
+
+    function copyExecutiveReport() {
+      const current = seriesData[currentMonthIdx];
+      const focusLabel = document.getElementById("narrativeFocusSelect").selectedOptions[0].text;
+      const narrativeClean = document.getElementById("narrativeOutputBox").innerText.replace(/\n\s*\n/g, "\n\n").trim();
+
+      const report = [
+        `INFORME EJECUTIVO DE IMPACTO IA - ${current.etiqueta.toUpperCase()}`,
+        `Iniciativa: Asistente Conversacional Omnicanal (WhatsApp, Instagram, Web + RAG/CRM/Agenda)`,
+        `Enfoque del Reporte: ${focusLabel}`,
+        `====================================================================`,
+        `INDICADORES CLAVE (${current.mes}):`,
+        `• Conversaciones Totales: ${Number(current.conversaciones_totales).toLocaleString("en-US")}`,
+        `• 1. Ingresos Atribuidos: $${Number(current.ingresos_atribuidos).toLocaleString("en-US")} USD (Meta: $8,000)`,
+        `• 2. Leads Calificados (MQLs): ${current.leads_calificados} (Meta: 140)`,
+        `• 3. Citas Agendadas: ${current.citas_agendadas} (Meta: 35)`,
+        `• 4. Resolución Autónoma: ${Number(current.resolucion_autonoma_pct).toFixed(1)}% (Meta: 72.0%)`,
+        `• 5. Horas-Hombre Ahorradas: ${current.horas_ahorradas} hrs (Meta: 130 hrs)`,
+        `• 6. Interacciones Fuera de Horario: ${Number(current.fuera_de_horario_pct).toFixed(1)}% (Meta: 40.0%)`,
+        `• 7. Escalamiento por Fallo RAG: ${Number(current.fallo_rag_pct).toFixed(1)}% (Meta: < 10.0%)`,
+        `====================================================================`,
+        `NARRATIVA EJECUTIVA AUTOMÁTICA:`,
+        narrativeClean
+      ].join("\n");
+
+      copyTextFallback(report, `Informe ejecutivo de ${current.mes} copiado al portapapeles.`);
+    }
+
+    // Modal Simulador
+    function openSimulatorModal() {
+      const current = seriesData[currentMonthIdx];
+      document.getElementById("simModalMonthLabel").textContent = current.etiqueta;
+      document.getElementById("sim_conversaciones").value = current.conversaciones_totales;
+      document.getElementById("sim_ingresos").value = current.ingresos_atribuidos;
+      document.getElementById("sim_leads").value = current.leads_calificados;
+      document.getElementById("sim_citas").value = current.citas_agendadas;
+      document.getElementById("sim_resolucion").value = current.resolucion_autonoma_pct;
+      document.getElementById("sim_horas").value = current.horas_ahorradas;
+      document.getElementById("sim_fueraHorario").value = current.fuera_de_horario_pct;
+      document.getElementById("sim_falloRag").value = current.fallo_rag_pct;
+
+      const modal = document.getElementById("simulatorModal");
+      modal.classList.remove("hidden");
+      modal.classList.add("flex");
+    }
+
+    function closeSimulatorModal() {
+      const modal = document.getElementById("simulatorModal");
+      modal.classList.add("hidden");
+      modal.classList.remove("flex");
+    }
+
+    window.addEventListener("DOMContentLoaded", () => {
+      document.getElementById("monthSelector").addEventListener("change", (e) => setActiveMonth(e.target.value));
+      document.getElementById("narrativeFocusSelect").addEventListener("change", () => renderNarrative(currentMonthIdx, true));
+      document.getElementById("regenerateNarrativeBtn").addEventListener("click", () => {
+        renderNarrative(currentMonthIdx, true);
+        showToast("Narrativa ejecutiva regenerada con los datos del periodo.");
+      });
+
+      document.getElementById("copyNarrativeBtn").addEventListener("click", copyExecutiveReport);
+      document.getElementById("headerCopyBtn").addEventListener("click", copyExecutiveReport);
+
+      document.getElementById("toggleJsonBtn").addEventListener("click", () => {
+        document.getElementById("jsonDrawer").classList.toggle("hidden");
+      });
+      document.getElementById("copyJsonBtn").addEventListener("click", () => {
+        const jsonTxt = document.getElementById("jsonPreviewContent").textContent;
+        copyTextFallback(jsonTxt, "Payload JSON copiado al portapapeles.");
+      });
+
+      document.getElementById("btnOverlayCitas").addEventListener("click", () => setOverlayMetric("citas"));
+      document.getElementById("btnOverlayLeads").addEventListener("click", () => setOverlayMetric("leads"));
+
+      // Eventos Simulador
+      document.getElementById("openSimulatorBtn").addEventListener("click", openSimulatorModal);
+      document.getElementById("closeSimulatorBtn").addEventListener("click", closeSimulatorModal);
+      document.getElementById("cancelSimulatorBtn").addEventListener("click", closeSimulatorModal);
+
+      document.getElementById("simulatorForm").addEventListener("submit", (e) => {
+        e.preventDefault();
+        const item = seriesData[currentMonthIdx];
+        item.conversaciones_totales = Number(document.getElementById("sim_conversaciones").value);
+        item.ingresos_atribuidos = Number(document.getElementById("sim_ingresos").value);
+        item.leads_calificados = Number(document.getElementById("sim_leads").value);
+        item.citas_agendadas = Number(document.getElementById("sim_citas").value);
+        item.resolucion_autonoma_pct = Number(document.getElementById("sim_resolucion").value);
+        item.horas_ahorradas = Number(document.getElementById("sim_horas").value);
+        item.fuera_de_horario_pct = Number(document.getElementById("sim_fueraHorario").value);
+        item.fallo_rag_pct = Number(document.getElementById("sim_falloRag").value);
+
+        isModified = true;
+        closeSimulatorModal();
+        setActiveMonth(currentMonthIdx);
+        showToast(`Métricas de ${item.mes} actualizadas en vivo.`);
+      });
+
+      document.getElementById("resetDataBtn").addEventListener("click", () => {
+        seriesData = JSON.parse(JSON.stringify(initialDataset));
+        isModified = false;
+        closeSimulatorModal();
+        setActiveMonth(currentMonthIdx);
+        showToast("Dataset original de 6 meses restaurado.");
+      });
+
+      // Inicializar vista en Noviembre 2026 (índice 5)
+      setActiveMonth(5);
+    });
+  </script>
+</body>
+</html>

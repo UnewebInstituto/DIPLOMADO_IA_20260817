@@ -1,0 +1,1613 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Dashboard Ejecutivo de Impacto IA — Asistente Conversacional PYME</title>
+
+  <!-- Google Fonts: Inter -->
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
+
+  <!-- Tailwind CSS CDN -->
+  <script src="https://cdn.tailwindcss.com"></script>
+  <script>
+    tailwind.config = {
+      theme: {
+        extend: {
+          fontFamily: {
+            sans: ['Inter', 'system-ui', '-apple-system', 'sans-serif'],
+          },
+          colors: {
+            navy: {
+              900: '#102340',
+              800: '#1B365D',
+              700: '#244575',
+              50: '#EEF3F9',
+            },
+            execSlate: {
+              800: '#334E68',
+              600: '#486581',
+              100: '#F1F5F9',
+              300: '#CBD5E1',
+            },
+            semGreen: {
+              text: '#166534',
+              bg: '#DCFCE7',
+              bar: '#16A34A',
+            },
+            semYellow: {
+              text: '#92400E',
+              bg: '#FEF3C7',
+              bar: '#D97706',
+            },
+            semRed: {
+              text: '#991B1B',
+              bg: '#FEE2E2',
+              bar: '#DC2626',
+            }
+          }
+        }
+      }
+    };
+  </script>
+
+  <!-- Chart.js CDN -->
+  <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.3/dist/chart.umd.min.js"></script>
+
+  <style>
+    body {
+      font-family: 'Inter', system-ui, -apple-system, sans-serif;
+      background-color: #F1F5F9;
+      color: #1E293B;
+    }
+    .kpi-card {
+      transition: transform 0.18s ease, box-shadow 0.18s ease, border-color 0.18s ease;
+    }
+    .kpi-card:hover {
+      transform: translateY(-2px);
+      box-shadow: 0 10px 24px -6px rgba(27, 54, 93, 0.10), 0 4px 10px -4px rgba(27, 54, 93, 0.05);
+    }
+    .custom-scroll::-webkit-scrollbar {
+      height: 6px;
+      width: 6px;
+    }
+    .custom-scroll::-webkit-scrollbar-track {
+      background: #F1F5F9;
+      border-radius: 9999px;
+    }
+    .custom-scroll::-webkit-scrollbar-thumb {
+      background: #CBD5E1;
+      border-radius: 9999px;
+    }
+    .custom-scroll::-webkit-scrollbar-thumb:hover {
+      background: #94A3B8;
+    }
+  </style>
+</head>
+<body class="min-h-screen antialiased selection:bg-navy-800 selection:text-white">
+
+  <!-- ==================== NOTIFICACIÓN TOAST (SIN ALERT) ==================== -->
+  <div id="toastContainer" class="fixed top-4 right-4 z-50 pointer-events-none flex flex-col gap-2 max-w-sm"></div>
+
+  <!-- ==================== 1. ENCABEZADO EJECUTIVO ==================== -->
+  <header class="bg-[#1B365D] text-white shadow-lg border-b border-[#102340]">
+    <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-5">
+      <div class="flex flex-col lg:flex-row lg:items-center lg:justify-between gap-4">
+
+        <!-- Título del Proyecto + Indicador Conversaciones -->
+        <div class="flex items-start gap-3.5">
+          <div class="shrink-0 w-11 h-11 rounded-xl bg-white/10 border border-white/15 flex items-center justify-center mt-0.5">
+            <svg class="w-6 h-6 text-sky-300" fill="none" stroke="currentColor" stroke-width="1.8" viewBox="0 0 24 24">
+              <path stroke-linecap="round" stroke-linejoin="round" d="M3 13.125C3 12.504 3.504 12 4.125 12h2.25c.621 0 1.125.504 1.125 1.125v6.75C7.5 20.496 6.996 21 6.375 21h-2.25A1.125 1.125 0 0 1 3 19.875v-6.75ZM9.75 8.625c0-.621.504-1.125 1.125-1.125h2.25c.621 0 1.125.504 1.125 1.125v11.25c0 .621-.504 1.125-1.125 1.125h-2.25a1.125 1.125 0 0 1-1.125-1.125V8.625ZM16.5 4.125c0-.621.504-1.125 1.125-1.125h2.25C20.496 3 21 3.504 21 4.125v15.75c0 .621-.504 1.125-1.125 1.125h-2.25a1.125 1.125 0 0 1-1.125-1.125V4.125Z" />
+            </svg>
+          </div>
+          <div>
+            <div class="flex flex-wrap items-center gap-2">
+              <span class="text-[11px] font-bold uppercase tracking-widest text-sky-300">Dashboard Ejecutivo de Impacto IA</span>
+              <span id="dataSourceBadge" class="inline-flex items-center px-2 py-0.5 rounded-full text-[11px] font-semibold bg-white/10 text-slate-200 border border-white/15">
+                Fuente: 6 meses datos simulados.json
+              </span>
+            </div>
+            <h1 id="projectTitle" class="text-lg sm:text-xl lg:text-2xl font-bold tracking-tight text-white mt-0.5">
+              Asistente Conversacional PYME (WhatsApp, IG, Web)
+            </h1>
+            <!-- Indicador de Conversaciones del Mes vs Línea Base -->
+            <div class="mt-2 flex flex-wrap items-center gap-2 text-xs">
+              <span class="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-lg bg-[#334E68]/80 border border-white/15 text-white font-medium">
+                <svg class="w-3.5 h-3.5 text-sky-300" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                  <path stroke-linecap="round" stroke-linejoin="round" d="M8.625 9.75a.375.375 0 1 1-.75 0 .375.375 0 0 1 .75 0Zm0 0H8.25m4.125 0a.375.375 0 1 1-.75 0 .375.375 0 0 1 .75 0Zm0 0H12m4.125 0a.375.375 0 1 1-.75 0 .375.375 0 0 1 .75 0Zm0 0h-.375m-13.5 3.01c0 1.6 1.123 2.994 2.707 3.227 1.087.16 2.185.283 3.293.369V21l4.184-4.183a1.14 1.14 0 0 1 .778-.332 48.294 48.294 0 0 0 5.83-.498c1.585-.233 2.708-1.626 2.708-3.228V6.741c0-1.602-1.123-2.995-2.707-3.228A48.394 48.394 0 0 0 12 3c-2.392 0-4.744.175-7.043.513C3.373 3.746 2.25 5.14 2.25 6.741v6.018Z" />
+                </svg>
+                Conversaciones del mes: <strong id="headerConversations" class="text-white font-bold">--</strong>
+                <span id="headerConvVsBase" class="text-emerald-300 font-semibold">(-- vs. Línea Base)</span>
+              </span>
+              <span id="headerKpiSummary" class="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-lg bg-white/10 border border-white/15 text-slate-200 font-medium">
+                -- de 7 KPIs en Meta
+              </span>
+            </div>
+          </div>
+        </div>
+
+        <!-- Controles: Selector de Mes + Botón Cargar JSON -->
+        <div class="flex flex-col sm:flex-row items-stretch sm:items-center gap-2.5">
+          <div class="flex items-center gap-2 bg-[#102340]/70 px-3 py-2 rounded-xl border border-white/15">
+            <label for="monthSelect" class="text-xs font-semibold uppercase tracking-wider text-slate-300">Período:</label>
+            <select id="monthSelect" aria-label="Seleccionar período mensual"
+              class="bg-white text-slate-900 text-xs sm:text-sm font-semibold rounded-lg px-3 py-1.5 focus:outline-none focus:ring-2 focus:ring-sky-400 cursor-pointer">
+              <!-- Opciones pobladas por JS -->
+            </select>
+          </div>
+
+          <!-- Input oculto + Botón Cargar JSON -->
+          <input type="file" id="jsonFileInput" accept=".json,application/json" class="hidden" />
+          <button type="button" id="loadJsonBtn"
+            class="inline-flex items-center justify-center gap-2 px-4 py-2.5 rounded-xl bg-[#334E68] hover:bg-[#486581] text-white text-xs sm:text-sm font-semibold border border-white/20 transition cursor-pointer shadow-sm">
+            <svg class="w-4 h-4 text-sky-300" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+              <path stroke-linecap="round" stroke-linejoin="round" d="M3 16.5v2.25A2.25 2.25 0 0 0 5.25 21h13.5A2.25 2.25 0 0 0 21 18.75V16.5m-13.5-9L12 3m0 0 4.5 4.5M12 3v13.5" />
+            </svg>
+            Cargar JSON
+          </button>
+
+          <button type="button" id="resetDataBtn" title="Restaurar dataset por defecto"
+            class="hidden inline-flex items-center justify-center px-3 py-2.5 rounded-xl bg-white/10 hover:bg-white/20 text-slate-200 text-xs font-semibold border border-white/15 transition cursor-pointer">
+            Restaurar
+          </button>
+        </div>
+      </div>
+
+      <!-- Barra de Botones Rápidos de Mes + Leyenda de Semáforos -->
+      <div class="mt-4 pt-3.5 border-t border-white/10 flex flex-col md:flex-row md:items-center justify-between gap-3">
+        <div id="quickMonthButtons" class="flex flex-wrap items-center gap-1.5 sm:gap-2" role="tablist" aria-label="Selector rápido de meses">
+          <!-- Botones rápidos Mes 1 a Mes 6 -->
+        </div>
+        <div class="flex flex-wrap items-center gap-3 text-[11px] text-slate-200">
+          <span class="inline-flex items-center gap-1.5 px-2 py-0.5 rounded-md bg-[#DCFCE7] text-[#166534] font-bold">● En Meta</span>
+          <span class="inline-flex items-center gap-1.5 px-2 py-0.5 rounded-md bg-[#FEF3C7] text-[#92400E] font-bold">● En Riesgo</span>
+          <span class="inline-flex items-center gap-1.5 px-2 py-0.5 rounded-md bg-[#FEE2E2] text-[#991B1B] font-bold">● Crítico</span>
+        </div>
+      </div>
+    </div>
+  </header>
+
+  <!-- ==================== CONTENIDO PRINCIPAL ==================== -->
+  <main class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-6 space-y-6">
+
+    <!-- ==================== 2. TARJETAS DE LOS 7 INDICADORES PRINCIPALES ==================== -->
+    <section aria-label="Tarjetas de indicadores principales">
+      <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-2 mb-3">
+        <h2 class="text-sm font-bold uppercase tracking-wider text-[#334E68]">
+          1. Indicadores Principales de Impacto IA (7 KPIs)
+        </h2>
+        <p class="text-xs text-slate-500">
+          <strong class="text-slate-700">Reglas:</strong> Positivos (Verde ≥100% · Amarillo 85%–99.9% · Rojo &lt;85%) · Inverso Escalamiento (Verde ≤15% · Amarillo 15.1%–18.75% · Rojo &gt;18.75%)
+        </p>
+      </div>
+
+      <!-- Fila 1: 4 KPIs Comerciales y de Eficiencia Core -->
+      <div id="kpiGridTop" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4 mb-4"></div>
+
+      <!-- Fila 2: 3 KPIs de Conversión y Calidad IA -->
+      <div id="kpiGridBottom" class="grid grid-cols-1 sm:grid-cols-3 gap-4"></div>
+    </section>
+
+    <!-- ==================== 3. NARRATIVA EJECUTIVA AUTOMÁTICA (3 PÁRRAFOS) ==================== -->
+    <section class="bg-white rounded-2xl border border-[#CBD5E1] shadow-sm overflow-hidden" aria-label="Narrativa ejecutiva automática">
+      <div class="px-5 py-4 bg-gradient-to-r from-[#1B365D] to-[#334E68] text-white flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+        <div class="flex items-center gap-3">
+          <div class="w-9 h-9 rounded-xl bg-white/15 flex items-center justify-center shrink-0">
+            <svg class="w-5 h-5 text-sky-200" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+              <path stroke-linecap="round" stroke-linejoin="round" d="M9.813 15.904 9 18.75l-.813-2.846a4.5 4.5 0 0 0-3.09-3.09L2.25 12l2.846-.813a4.5 4.5 0 0 0 3.09-3.09L9 5.25l.813 2.846a4.5 4.5 0 0 0 3.09 3.09L15.75 12l-2.846.813a4.5 4.5 0 0 0-3.09 3.09ZM18.259 8.715 18 9.75l-.259-1.035a3.375 3.375 0 0 0-2.455-2.456L14.25 6l1.036-.259a3.375 3.375 0 0 0 2.455-2.456L18 2.25l.259 1.035a3.375 3.375 0 0 0 2.456 2.456L21.75 6l-1.035.259a3.375 3.375 0 0 0-2.456 2.456Z" />
+            </svg>
+          </div>
+          <div>
+            <h2 class="text-sm sm:text-base font-bold leading-tight">
+              2. Narrativa Ejecutiva Automática — <span id="narrativePeriodLabel" class="text-sky-200">Mes 6 (2026-11)</span>
+            </h2>
+            <p class="text-xs text-slate-300 mt-0.5">
+              Generada dinámicamente por <code class="px-1.5 py-0.5 rounded bg-black/20 text-sky-200 text-[11px]">generarNarrativaMensual()</code> con los datos del mes
+            </p>
+          </div>
+        </div>
+
+        <!-- Botones de Acción de Narrativa -->
+        <div class="flex flex-wrap items-center gap-2">
+          <button type="button" id="copyNarrativeBtn"
+            class="inline-flex items-center gap-1.5 px-3 py-2 rounded-lg bg-white/10 hover:bg-white/20 border border-white/20 text-xs font-semibold text-white transition cursor-pointer">
+            <svg class="w-4 h-4 text-sky-200" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+              <path stroke-linecap="round" stroke-linejoin="round" d="M15.666 3.888A2.25 2.25 0 0 0 13.5 2.25h-3c-1.03 0-1.9.693-2.166 1.638m7.332 0c.055.194.084.4.084.612v0a.75.75 0 0 1-.75.75H9a.75.75 0 0 1-.75-.75v0c0-.212.03-.418.084-.612m7.332 0c.646.049 1.288.11 1.927.184 1.1.128 1.907 1.077 1.907 2.185V19.5a2.25 2.25 0 0 1-2.25 2.25H6.75A2.25 2.25 0 0 1 4.5 19.5V6.257c0-1.108.806-2.057 1.907-2.185a48.208 48.208 0 0 1 1.927-.184" />
+            </svg>
+            Copiar narrativa
+          </button>
+          <button type="button" id="openSimulatorBtn"
+            class="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-lg bg-white text-[#1B365D] hover:bg-sky-50 text-xs font-bold transition cursor-pointer shadow-sm">
+            <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+              <path stroke-linecap="round" stroke-linejoin="round" d="M10.5 6h9.75M10.5 6a1.5 1.5 0 1 1-3 0m3 0a1.5 1.5 0 1 0-3 0M3.75 6H7.5m3 12h9.75m-9.75 0a1.5 1.5 0 0 1-3 0m3 0a1.5 1.5 0 0 0-3 0m-3.75 0H7.5m9-6h3.75m-3.75 0a1.5 1.5 0 0 1-3 0m3 0a1.5 1.5 0 0 0-3 0m-9.75 0h9.75" />
+            </svg>
+            Simular / Probar con datos personalizados
+          </button>
+        </div>
+      </div>
+
+      <!-- 3 Párrafos diferenciados visualmente -->
+      <div class="p-5 grid grid-cols-1 lg:grid-cols-3 gap-4">
+        <!-- Párrafo 1: Qué pasó -->
+        <article class="rounded-xl bg-[#F8FAFC] border border-[#CBD5E1] p-4 flex flex-col gap-2">
+          <div class="flex items-center justify-between gap-2">
+            <span class="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-md text-xs font-bold bg-[#EEF3F9] text-[#1B365D] border border-[#1B365D]/15">
+              1. Qué pasó
+            </span>
+            <span class="text-[11px] font-semibold text-slate-400">Resumen Cuantitativo</span>
+          </div>
+          <p id="narrativeQuePaso" class="text-sm text-slate-700 leading-relaxed"></p>
+        </article>
+
+        <!-- Párrafo 2: Por qué -->
+        <article class="rounded-xl bg-[#F8FAFC] border border-[#CBD5E1] p-4 flex flex-col gap-2">
+          <div class="flex items-center justify-between gap-2">
+            <span class="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-md text-xs font-bold bg-[#FEF3C7] text-[#92400E] border border-amber-300/60">
+              2. Por qué
+            </span>
+            <span class="text-[11px] font-semibold text-slate-400">Diagnóstico Analítico</span>
+          </div>
+          <p id="narrativePorQue" class="text-sm text-slate-700 leading-relaxed"></p>
+        </article>
+
+        <!-- Párrafo 3: Qué decisión se recomienda -->
+        <article class="rounded-xl bg-[#EEF3F9]/60 border border-[#1B365D]/25 p-4 flex flex-col gap-2">
+          <div class="flex items-center justify-between gap-2">
+            <span class="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-md text-xs font-bold bg-[#DCFCE7] text-[#166534] border border-emerald-300/60">
+              3. Qué decisión se recomienda
+            </span>
+            <span class="text-[11px] font-semibold text-[#334E68]">Acción Prioritaria</span>
+          </div>
+          <p id="narrativeDecision" class="text-sm text-slate-800 font-medium leading-relaxed"></p>
+        </article>
+      </div>
+    </section>
+
+    <!-- ==================== 4. GRÁFICOS DE TENDENCIA (GRILLA 2x2) ==================== -->
+    <section aria-label="Gráficos de tendencia histórica">
+      <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-2 mb-3">
+        <h2 class="text-sm font-bold uppercase tracking-wider text-[#334E68]">
+          3. Gráficos de Tendencia (Pre-IA / Mes 0 → Mes 6) frente a Metas
+        </h2>
+        <span class="text-xs text-slate-500">El período seleccionado aparece resaltado en cada gráfico</span>
+      </div>
+
+      <div class="grid grid-cols-1 lg:grid-cols-2 gap-5">
+        <!-- Gráfico 1: Ahorro Operativo Neto + Conversaciones Totales -->
+        <div class="bg-white rounded-2xl border border-[#CBD5E1] shadow-sm p-5">
+          <div class="flex items-start justify-between gap-2 mb-4">
+            <div>
+              <h3 class="text-sm sm:text-base font-bold text-[#1B365D]">Gráfico 1: Ahorro Operativo Neto vs. Conversaciones</h3>
+              <p class="text-xs text-slate-500 mt-0.5">Ahorro Neto USD (barras) vs. Meta $1,500 y Conversaciones Totales (eje der.)</p>
+            </div>
+            <span class="shrink-0 px-2.5 py-1 rounded-md text-[11px] font-bold bg-[#DCFCE7] text-[#166534]">Meta: ≥ $1,500</span>
+          </div>
+          <div class="relative h-64 sm:h-72 w-full">
+            <canvas id="chartSavingsConv"></canvas>
+          </div>
+        </div>
+
+        <!-- Gráfico 2: Pipeline Generado + Citas Agendadas -->
+        <div class="bg-white rounded-2xl border border-[#CBD5E1] shadow-sm p-5">
+          <div class="flex items-start justify-between gap-2 mb-4">
+            <div>
+              <h3 class="text-sm sm:text-base font-bold text-[#1B365D]">Gráfico 2: Pipeline Generado vs. Citas Agendadas</h3>
+              <p class="text-xs text-slate-500 mt-0.5">Pipeline USD (barras) vs. Meta $15,000 y Citas Agendadas (eje der.)</p>
+            </div>
+            <span class="shrink-0 px-2.5 py-1 rounded-md text-[11px] font-bold bg-[#DCFCE7] text-[#166534]">Meta: ≥ $15,000</span>
+          </div>
+          <div class="relative h-64 sm:h-72 w-full">
+            <canvas id="chartPipelineCitas"></canvas>
+          </div>
+        </div>
+
+        <!-- Gráfico 3: Eficiencia IA — Deflexión y Cobertura RAG -->
+        <div class="bg-white rounded-2xl border border-[#CBD5E1] shadow-sm p-5">
+          <div class="flex items-start justify-between gap-2 mb-4">
+            <div>
+              <h3 class="text-sm sm:text-base font-bold text-[#1B365D]">Gráfico 3: Eficiencia IA — Deflexión y Cobertura RAG</h3>
+              <p class="text-xs text-slate-500 mt-0.5">Tasa de Deflexión (%) vs. Meta 70% y Cobertura RAG (%) vs. Meta 90%</p>
+            </div>
+            <span class="shrink-0 px-2.5 py-1 rounded-md text-[11px] font-bold bg-[#EEF3F9] text-[#1B365D]">Metas: 70% / 90%</span>
+          </div>
+          <div class="relative h-64 sm:h-72 w-full">
+            <canvas id="chartEfficiency"></canvas>
+          </div>
+        </div>
+
+        <!-- Gráfico 4: Calidad y Conversión — Leads y Escalamiento Crítico -->
+        <div class="bg-white rounded-2xl border border-[#CBD5E1] shadow-sm p-5">
+          <div class="flex items-start justify-between gap-2 mb-4">
+            <div>
+              <h3 class="text-sm sm:text-base font-bold text-[#1B365D]">Gráfico 4: Calidad y Conversión — Leads vs. Escalamiento</h3>
+              <p class="text-xs text-slate-500 mt-0.5">Calificación de Leads (%) vs. Meta 18% y Escalamiento Crítico (%) vs. Techo ≤15%</p>
+            </div>
+            <span class="shrink-0 px-2.5 py-1 rounded-md text-[11px] font-bold bg-[#FEF3C7] text-[#92400E]">18% / ≤15%</span>
+          </div>
+          <div class="relative h-64 sm:h-72 w-full">
+            <canvas id="chartQuality"></canvas>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ==================== 5. MATRIZ DE SEMÁFOROS FRENTE A LA META ==================== -->
+    <section class="bg-white rounded-2xl border border-[#CBD5E1] shadow-sm overflow-hidden" aria-label="Matriz de semáforos frente a la meta">
+      <div class="px-5 py-4 border-b border-[#CBD5E1] bg-slate-50 flex flex-col sm:flex-row sm:items-center justify-between gap-2">
+        <div>
+          <h2 class="text-sm sm:text-base font-bold text-[#1B365D]">
+            4. Matriz de Semáforos frente a la Meta (Línea Base + Mes 1 a Mes 6)
+          </h2>
+          <p class="text-xs text-slate-500 mt-0.5">Haz clic en cualquier columna de mes para seleccionarlo en todo el tablero</p>
+        </div>
+        <div class="flex flex-wrap items-center gap-2 text-[11px] font-bold">
+          <span class="px-2.5 py-1 rounded-md bg-[#DCFCE7] text-[#166534]">Verde: En Meta</span>
+          <span class="px-2.5 py-1 rounded-md bg-[#FEF3C7] text-[#92400E]">Amarillo: En Riesgo</span>
+          <span class="px-2.5 py-1 rounded-md bg-[#FEE2E2] text-[#991B1B]">Rojo: Crítico</span>
+        </div>
+      </div>
+
+      <div class="p-4 sm:p-5 overflow-x-auto custom-scroll">
+        <table class="w-full text-left border-collapse min-w-[860px]">
+          <thead id="matrixThead">
+            <!-- Encabezados dinámicos -->
+          </thead>
+          <tbody id="matrixTbody" class="divide-y divide-slate-200 text-sm">
+            <!-- Filas de los 7 KPIs generadas por JS -->
+          </tbody>
+        </table>
+      </div>
+
+      <!-- Pie explicativo de reglas exactas -->
+      <div class="px-5 py-3 bg-[#F8FAFC] border-t border-[#CBD5E1] flex flex-col md:flex-row md:items-center justify-between gap-2 text-xs text-slate-600">
+        <div>
+          <strong class="text-[#1B365D]">KPIs Positivos (Mayor es mejor):</strong>
+          Verde ≥ 100% de la meta · Amarillo 85.0% a 99.9% · Rojo &lt; 85.0%
+        </div>
+        <div>
+          <strong class="text-[#1B365D]">KPI Inverso (Escalamiento Crítico ≤ 15.0%):</strong>
+          Verde ≤ 15.0% · Amarillo 15.1% a 18.75% (hasta 125% del límite) · Rojo &gt; 18.75%
+        </div>
+      </div>
+    </section>
+
+  </main>
+
+  <!-- ==================== MODAL SIMULADOR DE NARRATIVA PERSONALIZADA ==================== -->
+  <div id="simulatorModal" class="fixed inset-0 z-50 hidden items-center justify-center bg-slate-900/60 backdrop-blur-sm p-4" role="dialog" aria-modal="true" aria-labelledby="simModalTitle">
+    <div class="bg-white rounded-2xl shadow-2xl border border-[#CBD5E1] max-w-4xl w-full overflow-hidden flex flex-col max-h-[92vh]">
+      <!-- Header Modal -->
+      <div class="px-5 py-4 bg-[#1B365D] text-white flex items-center justify-between">
+        <div>
+          <h3 id="simModalTitle" class="text-base font-bold">Simulador de Narrativa Ejecutiva en Tiempo Real</h3>
+          <p class="text-xs text-slate-300 mt-0.5">
+            Modifica cualquier KPI y ejecuta <code class="text-sky-200">generarNarrativaMensual()</code> para validar el diagnóstico y recomendación
+          </p>
+        </div>
+        <button type="button" id="closeSimModalBtn" class="p-1.5 rounded-lg hover:bg-white/15 text-slate-200 transition cursor-pointer" aria-label="Cerrar simulador">
+          <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M6 18 18 6M6 6l12 12" />
+          </svg>
+        </button>
+      </div>
+
+      <!-- Cuerpo Modal -->
+      <div class="p-5 overflow-y-auto custom-scroll space-y-5">
+        <!-- Formulario de Inputs -->
+        <div>
+          <div class="flex flex-wrap items-center justify-between gap-2 mb-3">
+            <h4 class="text-xs font-bold uppercase tracking-wider text-[#334E68]">
+              Datos de entrada del mes (<span id="simBasePeriodLabel">--</span>)
+            </h4>
+            <div class="flex items-center gap-2">
+              <button type="button" id="simResetInputsBtn" class="text-xs font-semibold text-[#334E68] hover:text-[#1B365D] underline cursor-pointer">
+                Restaurar valores del mes actual
+              </button>
+            </div>
+          </div>
+
+          <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-3">
+            <label class="block">
+              <span class="text-xs font-semibold text-slate-700">Conversaciones Totales</span>
+              <input type="number" step="1" id="sim_conversaciones_totales" class="mt-1 w-full rounded-lg border border-[#CBD5E1] px-3 py-2 text-sm font-semibold text-slate-900 focus:outline-none focus:ring-2 focus:ring-[#1B365D]" />
+            </label>
+            <label class="block">
+              <span class="text-xs font-semibold text-slate-700">Ahorro Neto (USD)</span>
+              <input type="number" step="1" id="sim_ahorro_operativo_neto_usd" class="mt-1 w-full rounded-lg border border-[#CBD5E1] px-3 py-2 text-sm font-semibold text-slate-900 focus:outline-none focus:ring-2 focus:ring-[#1B365D]" />
+            </label>
+            <label class="block">
+              <span class="text-xs font-semibold text-slate-700">Pipeline Generado (USD)</span>
+              <input type="number" step="10" id="sim_pipeline_generado_usd" class="mt-1 w-full rounded-lg border border-[#CBD5E1] px-3 py-2 text-sm font-semibold text-slate-900 focus:outline-none focus:ring-2 focus:ring-[#1B365D]" />
+            </label>
+            <label class="block">
+              <span class="text-xs font-semibold text-slate-700">Tasa de Deflexión (%)</span>
+              <input type="number" step="0.1" id="sim_tasa_deflexion_pct" class="mt-1 w-full rounded-lg border border-[#CBD5E1] px-3 py-2 text-sm font-semibold text-slate-900 focus:outline-none focus:ring-2 focus:ring-[#1B365D]" />
+            </label>
+            <label class="block">
+              <span class="text-xs font-semibold text-slate-700">Calificación Leads (%)</span>
+              <input type="number" step="0.1" id="sim_tasa_calificacion_leads_pct" class="mt-1 w-full rounded-lg border border-[#CBD5E1] px-3 py-2 text-sm font-semibold text-slate-900 focus:outline-none focus:ring-2 focus:ring-[#1B365D]" />
+            </label>
+            <label class="block">
+              <span class="text-xs font-semibold text-slate-700">Citas Agendadas (#)</span>
+              <input type="number" step="1" id="sim_citas_agendadas" class="mt-1 w-full rounded-lg border border-[#CBD5E1] px-3 py-2 text-sm font-semibold text-slate-900 focus:outline-none focus:ring-2 focus:ring-[#1B365D]" />
+            </label>
+            <label class="block">
+              <span class="text-xs font-semibold text-slate-700">Escalamiento Crítico (%)</span>
+              <input type="number" step="0.1" id="sim_tasa_escalamiento_critico_pct" class="mt-1 w-full rounded-lg border border-[#CBD5E1] px-3 py-2 text-sm font-semibold text-slate-900 focus:outline-none focus:ring-2 focus:ring-[#1B365D]" />
+            </label>
+            <label class="block">
+              <span class="text-xs font-semibold text-slate-700">Cobertura RAG (%)</span>
+              <input type="number" step="0.1" id="sim_cobertura_rag_pct" class="mt-1 w-full rounded-lg border border-[#CBD5E1] px-3 py-2 text-sm font-semibold text-slate-900 focus:outline-none focus:ring-2 focus:ring-[#1B365D]" />
+            </label>
+          </div>
+
+          <div class="mt-4 flex flex-wrap items-center gap-3">
+            <button type="button" id="runSimNarrativeBtn"
+              class="inline-flex items-center gap-2 px-4 py-2.5 rounded-xl bg-[#1B365D] hover:bg-[#244575] text-white text-xs sm:text-sm font-bold transition cursor-pointer shadow-sm">
+              ▶ Ejecutar función de narrativa
+            </button>
+            <button type="button" id="copySimNarrativeBtn"
+              class="inline-flex items-center gap-1.5 px-3.5 py-2.5 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-800 border border-[#CBD5E1] text-xs font-semibold transition cursor-pointer">
+              Copiar narrativa simulada
+            </button>
+          </div>
+        </div>
+
+        <!-- Resultado de los 3 Párrafos Simulados -->
+        <div class="space-y-3 border-t border-[#CBD5E1] pt-4">
+          <div class="flex flex-wrap items-center justify-between gap-2">
+            <h4 class="text-xs font-bold uppercase tracking-wider text-[#1B365D]">Salida de generarNarrativaMensual()</h4>
+            <div id="simBadgesRow" class="flex flex-wrap gap-1.5 text-[11px]"></div>
+          </div>
+          <div class="grid grid-cols-1 md:grid-cols-3 gap-3">
+            <div class="rounded-xl bg-[#F8FAFC] border border-[#CBD5E1] p-3.5">
+              <span class="inline-block px-2 py-0.5 rounded text-[11px] font-bold bg-[#EEF3F9] text-[#1B365D] mb-1.5">1. Qué pasó</span>
+              <p id="simOutQuePaso" class="text-xs sm:text-sm text-slate-700 leading-relaxed"></p>
+            </div>
+            <div class="rounded-xl bg-[#F8FAFC] border border-[#CBD5E1] p-3.5">
+              <span class="inline-block px-2 py-0.5 rounded text-[11px] font-bold bg-[#FEF3C7] text-[#92400E] mb-1.5">2. Por qué</span>
+              <p id="simOutPorQue" class="text-xs sm:text-sm text-slate-700 leading-relaxed"></p>
+            </div>
+            <div class="rounded-xl bg-[#EEF3F9]/60 border border-[#1B365D]/20 p-3.5">
+              <span class="inline-block px-2 py-0.5 rounded text-[11px] font-bold bg-[#DCFCE7] text-[#166534] mb-1.5">3. Qué decisión se recomienda</span>
+              <p id="simOutDecision" class="text-xs sm:text-sm text-slate-800 font-medium leading-relaxed"></p>
+            </div>
+          </div>
+        </div>
+
+        <!-- JSON de entrada generado -->
+        <div class="border-t border-[#CBD5E1] pt-4">
+          <div class="flex items-center justify-between mb-2">
+            <h4 class="text-xs font-bold uppercase tracking-wider text-[#334E68]">JSON de entrada enviado a la función</h4>
+            <button type="button" id="copySimJsonBtn" class="text-xs font-semibold text-[#1B365D] hover:underline cursor-pointer">
+              Copiar JSON
+            </button>
+          </div>
+          <pre id="simJsonOutput" class="rounded-xl bg-slate-900 text-emerald-300 p-4 text-xs font-mono overflow-x-auto custom-scroll max-h-52"></pre>
+        </div>
+      </div>
+
+      <!-- Footer Modal -->
+      <div class="px-5 py-3.5 bg-slate-50 border-t border-[#CBD5E1] flex justify-end">
+        <button type="button" id="closeSimModalFooterBtn"
+          class="px-4 py-2 rounded-lg bg-white hover:bg-slate-100 text-slate-700 border border-[#CBD5E1] text-xs font-semibold transition cursor-pointer">
+          Cerrar simulador
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <!-- ==================== LÓGICA JAVASCRIPT DEL DASHBOARD ==================== -->
+  <script>
+    // =========================================================================
+    // 1. FUENTE DE DATOS EXACTA INCRUSTADA POR DEFECTO
+    // =========================================================================
+    const DEFAULT_DATASET = {
+      "proyecto": "Asistente Conversacional PYME (WhatsApp, IG, Web)",
+      "moneda": "USD",
+      "linea_base": {
+        "periodo": "Pre-IA / Mes 0",
+        "conversaciones_totales": 800,
+        "ahorro_operativo_neto_usd": 0,
+        "pipeline_generado_usd": 0,
+        "tasa_deflexion_pct": 0.0,
+        "tasa_calificacion_leads_pct": 12.0,
+        "citas_agendadas": 18,
+        "tasa_escalamiento_critico_pct": 28.0,
+        "cobertura_rag_pct": null
+      },
+      "metas_objetivo": {
+        "ahorro_operativo_neto_usd_min": 1500,
+        "pipeline_generado_usd_min": 15000,
+        "tasa_deflexion_pct_min": 70.0,
+        "tasa_calificacion_leads_pct_min": 18.0,
+        "citas_agendadas_min": 60,
+        "tasa_escalamiento_critico_pct_max": 15.0,
+        "cobertura_rag_pct_min": 90.0
+      },
+      "serie_mensual": [
+        {"mes": "2026-06", "etiqueta": "Mes 1", "conversaciones_totales": 950, "ahorro_operativo_neto_usd": 201, "pipeline_generado_usd": 6480, "tasa_deflexion_pct": 46.0, "tasa_calificacion_leads_pct": 12.6, "citas_agendadas": 24, "tasa_escalamiento_critico_pct": 24.0, "cobertura_rag_pct": 78.0},
+        {"mes": "2026-07", "etiqueta": "Mes 2", "conversaciones_totales": 1120, "ahorro_operativo_neto_usd": 477, "pipeline_generado_usd": 9180, "tasa_deflexion_pct": 55.0, "tasa_calificacion_leads_pct": 15.2, "citas_agendadas": 33, "tasa_escalamiento_critico_pct": 19.5, "cobertura_rag_pct": 83.5},
+        {"mes": "2026-08", "etiqueta": "Mes 3", "conversaciones_totales": 1300, "ahorro_operativo_neto_usd": 795, "pipeline_generado_usd": 11880, "tasa_deflexion_pct": 62.0, "tasa_calificacion_leads_pct": 16.9, "citas_agendadas": 42, "tasa_escalamiento_critico_pct": 16.2, "cobertura_rag_pct": 87.0},
+        {"mes": "2026-09", "etiqueta": "Mes 4", "conversaciones_totales": 1480, "ahorro_operativo_neto_usd": 1089, "pipeline_generado_usd": 14040, "tasa_deflexion_pct": 67.0, "tasa_calificacion_leads_pct": 17.6, "citas_agendadas": 51, "tasa_escalamiento_critico_pct": 13.8, "cobertura_rag_pct": 89.5},
+        {"mes": "2026-10", "etiqueta": "Mes 5", "conversaciones_totales": 1660, "ahorro_operativo_neto_usd": 1363, "pipeline_generado_usd": 15660, "tasa_deflexion_pct": 70.5, "tasa_calificacion_leads_pct": 17.5, "citas_agendadas": 58, "tasa_escalamiento_critico_pct": 12.1, "cobertura_rag_pct": 91.2},
+        {"mes": "2026-11", "etiqueta": "Mes 6", "conversaciones_totales": 1850, "ahorro_operativo_neto_usd": 1655, "pipeline_generado_usd": 16740, "tasa_deflexion_pct": 72.4, "tasa_calificacion_leads_pct": 16.8, "citas_agendadas": 64, "tasa_escalamiento_critico_pct": 11.0, "cobertura_rag_pct": 92.5}
+      ]
+    };
+
+    // Estado activo de la aplicación
+    let activeData = JSON.parse(JSON.stringify(DEFAULT_DATASET));
+    let selectedMonthIndex = activeData.serie_mensual.length - 1; // Inicia en Mes 6 (índice 5)
+    let lastNarrativeResult = null;
+    let lastSimulatedResult = null;
+    const charts = {};
+
+    // =========================================================================
+    // 2. DEFINICIÓN DE LOS 7 KPIs Y REGLAS DE SEMÁFORO
+    // =========================================================================
+    const KPI_CONFIG = [
+      {
+        key: 'ahorro_operativo_neto_usd',
+        metaKey: 'ahorro_operativo_neto_usd_min',
+        title: 'Ahorro Operativo Neto',
+        shortTitle: 'Ahorro Operativo Neto (USD)',
+        category: 'ROI Financiero',
+        type: 'positive',
+        unit: 'usd',
+        format: (v) => v === null || v === undefined ? 'N/A' : `$${Number(v).toLocaleString('en-US')}`,
+        formatMeta: (m) => `≥ $${Number(m).toLocaleString('en-US')}`,
+        formatDelta: (curr, prev) => {
+          const diff = curr - prev;
+          if (prev === 0) return `+$${diff.toLocaleString('en-US')} vs. Base`;
+          const pct = ((diff / prev) * 100).toFixed(1);
+          return `${diff >= 0 ? '+' : ''}$${diff.toLocaleString('en-US')} (${diff >= 0 ? '+' : ''}${pct}%)`;
+        }
+      },
+      {
+        key: 'pipeline_generado_usd',
+        metaKey: 'pipeline_generado_usd_min',
+        title: 'Pipeline Generado',
+        shortTitle: 'Pipeline Generado (USD)',
+        category: 'Impacto Comercial',
+        type: 'positive',
+        unit: 'usd',
+        format: (v) => v === null || v === undefined ? 'N/A' : `$${Number(v).toLocaleString('en-US')}`,
+        formatMeta: (m) => `≥ $${Number(m).toLocaleString('en-US')}`,
+        formatDelta: (curr, prev) => {
+          const diff = curr - prev;
+          if (prev === 0) return `+$${diff.toLocaleString('en-US')} vs. Base`;
+          const pct = ((diff / prev) * 100).toFixed(1);
+          return `${diff >= 0 ? '+' : ''}$${diff.toLocaleString('en-US')} (${diff >= 0 ? '+' : ''}${pct}%)`;
+        }
+      },
+      {
+        key: 'tasa_deflexion_pct',
+        metaKey: 'tasa_deflexion_pct_min',
+        title: 'Tasa de Deflexión',
+        shortTitle: 'Tasa de Deflexión (%)',
+        category: 'Eficiencia IA',
+        type: 'positive',
+        unit: 'pct',
+        format: (v) => v === null || v === undefined ? 'N/A' : `${Number(v).toFixed(1)}%`,
+        formatMeta: (m) => `≥ ${Number(m).toFixed(1)}%`,
+        formatDelta: (curr, prev) => {
+          const diff = (curr - prev).toFixed(1);
+          return `${diff >= 0 ? '+' : ''}${diff} pp`;
+        }
+      },
+      {
+        key: 'citas_agendadas',
+        metaKey: 'citas_agendadas_min',
+        title: 'Citas Agendadas',
+        shortTitle: 'Citas Agendadas (#)',
+        category: 'Conversión CRM',
+        type: 'positive',
+        unit: 'int',
+        format: (v) => v === null || v === undefined ? 'N/A' : `${Number(v).toLocaleString('en-US')}`,
+        formatMeta: (m) => `≥ ${Number(m).toLocaleString('en-US')}`,
+        formatDelta: (curr, prev) => {
+          const diff = curr - prev;
+          const pct = prev === 0 ? 100 : ((diff / prev) * 100).toFixed(1);
+          return `${diff >= 0 ? '+' : ''}${diff} (${diff >= 0 ? '+' : ''}${pct}%)`;
+        }
+      },
+      {
+        key: 'tasa_calificacion_leads_pct',
+        metaKey: 'tasa_calificacion_leads_pct_min',
+        title: 'Calificación de Leads',
+        shortTitle: 'Calificación de Leads (%)',
+        category: 'Calidad Comercial',
+        type: 'positive',
+        unit: 'pct',
+        format: (v) => v === null || v === undefined ? 'N/A' : `${Number(v).toFixed(1)}%`,
+        formatMeta: (m) => `≥ ${Number(m).toFixed(1)}%`,
+        formatDelta: (curr, prev) => {
+          const diff = (curr - prev).toFixed(1);
+          return `${diff >= 0 ? '+' : ''}${diff} pp`;
+        }
+      },
+      {
+        key: 'tasa_escalamiento_critico_pct',
+        metaKey: 'tasa_escalamiento_critico_pct_max',
+        title: 'Escalamiento Crítico',
+        shortTitle: 'Escalamiento Crítico (%)',
+        category: 'Control IA (Inverso)',
+        type: 'inverse',
+        unit: 'pct',
+        format: (v) => v === null || v === undefined ? 'N/A' : `${Number(v).toFixed(1)}%`,
+        formatMeta: (m) => `≤ ${Number(m).toFixed(1)}%`,
+        formatDelta: (curr, prev) => {
+          const diff = (curr - prev).toFixed(1);
+          return `${diff > 0 ? '+' : ''}${diff} pp`;
+        }
+      },
+      {
+        key: 'cobertura_rag_pct',
+        metaKey: 'cobertura_rag_pct_min',
+        title: 'Cobertura RAG',
+        shortTitle: 'Cobertura RAG (%)',
+        category: 'Base de Conocimiento',
+        type: 'positive',
+        unit: 'pct',
+        format: (v) => v === null || v === undefined ? 'N/A' : `${Number(v).toFixed(1)}%`,
+        formatMeta: (m) => `≥ ${Number(m).toFixed(1)}%`,
+        formatDelta: (curr, prev) => {
+          if (prev === null || prev === undefined) return 'Primer mes con RAG';
+          const diff = (curr - prev).toFixed(1);
+          return `${diff >= 0 ? '+' : ''}${diff} pp`;
+        }
+      }
+    ];
+
+    /**
+     * Evalúa el semáforo frente a la meta según las reglas exactas:
+     * - Positivos: Verde >= 100%, Amarillo 85.0% a 99.9%, Rojo < 85.0%
+     * - Inverso (Escalamiento Crítico): Verde <= meta (15.0%), Amarillo <= 125% de meta (18.75%), Rojo > 18.75%
+     */
+    function evaluarSemaforo(kpi, valor, metas) {
+      const meta = metas[kpi.metaKey];
+      if (kpi.type === 'positive') {
+        const cumplimientoPct = (valor / meta) * 100;
+        const barWidth = Math.min(100, Math.max(0, cumplimientoPct));
+        if (cumplimientoPct >= 100) {
+          return {
+            estado: 'green',
+            etiqueta: 'En Meta',
+            cumplimientoPct,
+            cumplimientoTexto: `${cumplimientoPct.toFixed(1)}%`,
+            barWidth
+          };
+        } else if (cumplimientoPct >= 85) {
+          return {
+            estado: 'yellow',
+            etiqueta: 'En Riesgo',
+            cumplimientoPct,
+            cumplimientoTexto: `${cumplimientoPct.toFixed(1)}%`,
+            barWidth
+          };
+        } else {
+          return {
+            estado: 'red',
+            etiqueta: 'Crítico',
+            cumplimientoPct,
+            cumplimientoTexto: `${cumplimientoPct.toFixed(1)}%`,
+            barWidth
+          };
+        }
+      } else {
+        // Inverso: menor es mejor (ej. Escalamiento Crítico <= 15.0%)
+        const limiteAmarillo = meta * 1.25; // 18.75% cuando meta es 15%
+        const eficienciaPct = valor === 0 ? 100 : (meta / valor) * 100;
+        const barWidth = Math.min(100, Math.max(8, eficienciaPct));
+        if (valor <= meta) {
+          return {
+            estado: 'green',
+            etiqueta: 'En Meta',
+            cumplimientoPct: eficienciaPct,
+            cumplimientoTexto: `100% (${(meta - valor).toFixed(1)} pp bajo techo)`,
+            barWidth: 100
+          };
+        } else if (valor <= limiteAmarillo) {
+          return {
+            estado: 'yellow',
+            etiqueta: 'En Riesgo',
+            cumplimientoPct: eficienciaPct,
+            cumplimientoTexto: `${eficienciaPct.toFixed(1)}% (+${(valor - meta).toFixed(1)} pp sobre techo)`,
+            barWidth
+          };
+        } else {
+          return {
+            estado: 'red',
+            etiqueta: 'Crítico',
+            cumplimientoPct: eficienciaPct,
+            cumplimientoTexto: `${eficienciaPct.toFixed(1)}% (+${(valor - meta).toFixed(1)} pp sobre techo)`,
+            barWidth
+          };
+        }
+      }
+    }
+
+    function getSemaphoreStyles(estado) {
+      if (estado === 'green') {
+        return {
+          badge: 'bg-[#DCFCE7] text-[#166534] border border-[#166534]/20',
+          bar: 'bg-[#16A34A]',
+          topBorder: 'border-t-[#16A34A]',
+          cell: 'bg-[#DCFCE7] text-[#166534]'
+        };
+      }
+      if (estado === 'yellow') {
+        return {
+          badge: 'bg-[#FEF3C7] text-[#92400E] border border-[#92400E]/20',
+          bar: 'bg-[#D97706]',
+          topBorder: 'border-t-[#D97706]',
+          cell: 'bg-[#FEF3C7] text-[#92400E]'
+        };
+      }
+      return {
+        badge: 'bg-[#FEE2E2] text-[#991B1B] border border-[#991B1B]/20',
+        bar: 'bg-[#DC2626]',
+        topBorder: 'border-t-[#DC2626]',
+        cell: 'bg-[#FEE2E2] text-[#991B1B]'
+      };
+    }
+
+    // =========================================================================
+    // 3. FUNCIÓN PURA DE NARRATIVA EJECUTIVA DE 3 PÁRRAFOS
+    // =========================================================================
+    /**
+     * Recibe los datos del mes, el mes anterior (o null si es Mes 1), la línea base y las metas,
+     * y devuelve un objeto estructurado con 3 párrafos: quePaso, porQue y decisionRecomendada.
+     */
+    function generarNarrativaMensual(datosMes, mesAnterior, lineaBase, metas) {
+      const refAnterior = mesAnterior || lineaBase;
+      const esPrimerMes = !mesAnterior;
+      const etiquetaRef = esPrimerMes ? `la línea base (${lineaBase.periodo})` : `${mesAnterior.etiqueta} (${mesAnterior.mes})`;
+
+      // Evaluar los 7 KPIs del mes
+      const evaluaciones = KPI_CONFIG.map((kpi) => {
+        const valor = datosMes[kpi.key];
+        const prev = refAnterior[kpi.key];
+        const sem = evaluarSemaforo(kpi, valor, metas);
+        const delta = prev === null || prev === undefined ? null : valor - prev;
+        const tendenciaNegativa =
+          delta !== null &&
+          ((kpi.type === 'positive' && delta < 0) || (kpi.type === 'inverse' && delta > 0));
+        return { kpi, valor, prev, delta, sem, tendenciaNegativa };
+      });
+
+      const enVerde = evaluaciones.filter((e) => e.sem.estado === 'green');
+      const enAmarillo = evaluaciones.filter((e) => e.sem.estado === 'yellow');
+      const enRojo = evaluaciones.filter((e) => e.sem.estado === 'red');
+
+      // Variaciones clave
+      const deltaConvPctPrev = refAnterior.conversaciones_totales > 0
+        ? (((datosMes.conversaciones_totales - refAnterior.conversaciones_totales) / refAnterior.conversaciones_totales) * 100).toFixed(1)
+        : '0.0';
+      const deltaConvPctBase = lineaBase.conversaciones_totales > 0
+        ? (((datosMes.conversaciones_totales - lineaBase.conversaciones_totales) / lineaBase.conversaciones_totales) * 100).toFixed(1)
+        : '0.0';
+
+      const deltaAhorro = datosMes.ahorro_operativo_neto_usd - refAnterior.ahorro_operativo_neto_usd;
+      const deltaPipeline = datosMes.pipeline_generado_usd - refAnterior.pipeline_generado_usd;
+      const deltaCitas = datosMes.citas_agendadas - refAnterior.citas_agendadas;
+      const citasVsBasePct = lineaBase.citas_agendadas > 0
+        ? (((datosMes.citas_agendadas - lineaBase.citas_agendadas) / lineaBase.citas_agendadas) * 100).toFixed(0)
+        : '0';
+
+      // -------------------- PÁRRAFO 1: QUÉ PASÓ --------------------
+      const resumenCumplimiento = enVerde.length === 7
+        ? 'cumpliendo los 7 de 7 KPIs objetivo en verde'
+        : `cumpliendo ${enVerde.length} de 7 KPIs en meta (${enAmarillo.length} en riesgo y ${enRojo.length} en estado crítico)`;
+
+      const quePaso = `En ${datosMes.etiqueta} (${datosMes.mes}), el asistente atendió ${datosMes.conversaciones_totales.toLocaleString('en-US')} conversaciones (${Number(deltaConvPctPrev) >= 0 ? '+' : ''}${deltaConvPctPrev}% frente a ${etiquetaRef} y +${deltaConvPctBase}% respecto a la línea base de ${lineaBase.conversaciones_totales}), ${resumenCumplimiento}. En impacto financiero y comercial se registraron $${datosMes.ahorro_operativo_neto_usd.toLocaleString('en-US')} de ahorro operativo neto (${deltaAhorro >= 0 ? '+' : ''}$${deltaAhorro.toLocaleString('en-US')}), $${datosMes.pipeline_generado_usd.toLocaleString('en-US')} en pipeline generado (${deltaPipeline >= 0 ? '+' : ''}$${deltaPipeline.toLocaleString('en-US')}) y ${datosMes.citas_agendadas} citas agendadas (${deltaCitas >= 0 ? '+' : ''}${deltaCitas} vs. período previo; +${citasVsBasePct}% sobre la línea base de ${lineaBase.citas_agendadas}).`;
+
+      // -------------------- PÁRRAFO 2: POR QUÉ --------------------
+      const ragVal = datosMes.cobertura_rag_pct;
+      const deflexVal = datosMes.tasa_deflexion_pct;
+      const escVal = datosMes.tasa_escalamiento_critico_pct;
+      const leadsVal = datosMes.tasa_calificacion_leads_pct;
+      const leadsPrev = refAnterior.tasa_calificacion_leads_pct;
+      const deltaLeads = Number((leadsVal - leadsPrev).toFixed(1));
+      const escRedBase = (lineaBase.tasa_escalamiento_critico_pct - escVal).toFixed(1);
+
+      let diagnosticoEficiencia = '';
+      if (ragVal >= metas.cobertura_rag_pct_min && deflexVal >= metas.tasa_deflexion_pct_min) {
+        diagnosticoEficiencia = `La madurez de la base de conocimiento (Cobertura RAG en ${ragVal.toFixed(1)}%, sobre la meta de ${metas.cobertura_rag_pct_min}%) impulsó la deflexión al ${deflexVal.toFixed(1)}%, reduciendo el escalamiento crítico a ${escVal.toFixed(1)}% (${escRedBase} pp menos que en Pre-IA) y apalancando directamente el ahorro operativo neto.`;
+      } else if (ragVal >= metas.cobertura_rag_pct_min * 0.85) {
+        diagnosticoEficiencia = `El avance progresivo de la Cobertura RAG (${ragVal.toFixed(1)}% frente a la meta de ${metas.cobertura_rag_pct_min}%) permitió elevar la deflexión a ${deflexVal.toFixed(1)}% y contener el escalamiento crítico en ${escVal.toFixed(1)}%, aunque el ahorro neto todavía requiere mayor volumen deflectado para alcanzar el objetivo de $${metas.ahorro_operativo_neto_usd_min.toLocaleString('en-US')}.`;
+      } else {
+        diagnosticoEficiencia = `El desempeño operativo refleja una fase temprana de entrenamiento: la Cobertura RAG (${ragVal.toFixed(1)}%) limita la deflexión al ${deflexVal.toFixed(1)}%, manteniendo un escalamiento crítico elevado (${escVal.toFixed(1)}% frente al techo de ${metas.tasa_escalamiento_critico_pct_max}%) y restringiendo el ahorro neto mensual.`;
+      }
+
+      let diagnosticoComercial = '';
+      if (deltaLeads < 0 && datosMes.conversaciones_totales > refAnterior.conversaciones_totales) {
+        diagnosticoComercial = ` Sin embargo, se detecta una alerta de conversión: a pesar del crecimiento en volumen de conversaciones, la tasa de calificación de leads retrocedió ${Math.abs(deltaLeads).toFixed(1)} pp (de ${leadsPrev.toFixed(1)}% a ${leadsVal.toFixed(1)}%, quedando bajo la meta de ${metas.tasa_calificacion_leads_pct_min.toFixed(1)}%), señalando tráfico con menor intención o fricción en las preguntas de perfilamiento antes de pasar al CRM.`;
+      } else if (leadsVal < metas.tasa_calificacion_leads_pct_min) {
+        diagnosticoComercial = ` En el frente comercial, aunque la calificación de leads muestra avance (${leadsVal.toFixed(1)}%, ${deltaLeads >= 0 ? '+' : ''}${deltaLeads.toFixed(1)} pp), aún permanece ${(metas.tasa_calificacion_leads_pct_min - leadsVal).toFixed(1)} pp por debajo de la meta del ${metas.tasa_calificacion_leads_pct_min.toFixed(1)}%.`;
+      } else {
+        diagnosticoComercial = ` En paralelo, la calificación de leads (${leadsVal.toFixed(1)}%) superó la meta del ${metas.tasa_calificacion_leads_pct_min.toFixed(1)}%, convirtiendo eficientemente el tráfico omnicanal en citas y pipeline.`;
+      }
+
+      const porQue = diagnosticoEficiencia + diagnosticoComercial;
+
+      // -------------------- PÁRRAFO 3: QUÉ DECISIÓN SE RECOMIENDA --------------------
+      const recomendaciones = [];
+
+      // Prioridad 1: Detectar caída o brecha específica en Calificación de Leads (clave en Mes 5 y Mes 6)
+      const evalLeads = evaluaciones.find((e) => e.kpi.key === 'tasa_calificacion_leads_pct');
+      if (evalLeads.sem.estado !== 'green' || evalLeads.tendenciaNegativa) {
+        const esUnicoFueraDeMeta = enVerde.length === 6 && evalLeads.sem.estado !== 'green';
+        if (esUnicoFueraDeMeta) {
+          recomendaciones.push(
+            `Priorizar la optimización del flujo de calificación de leads y las preguntas de filtrado antes de agendar citas, ya que es el único KPI bajo meta (${leadsVal.toFixed(1)}% vs. ${metas.tasa_calificacion_leads_pct_min.toFixed(1)}%) y muestra tendencia a la baja (${deltaLeads.toFixed(1)} pp). Se sugiere segmentar los guiones por canal (WhatsApp vs. Instagram) y ajustar el scoring de intención en el CRM.`
+          );
+        } else {
+          recomendaciones.push(
+            `Refinar el guión de calificación de leads (${leadsVal.toFixed(1)}% vs. meta ${metas.tasa_calificacion_leads_pct_min.toFixed(1)}%) incorporando preguntas de presupuesto y urgencia antes del agendamiento.`
+          );
+        }
+      }
+
+      // Prioridad 2: Escalamiento crítico o Cobertura RAG fuera de meta
+      const evalEsc = evaluaciones.find((e) => e.kpi.key === 'tasa_escalamiento_critico_pct');
+      const evalRag = evaluaciones.find((e) => e.kpi.key === 'cobertura_rag_pct');
+      if (evalEsc.sem.estado !== 'green' || evalRag.sem.estado !== 'green') {
+        recomendaciones.push(
+          `Auditar los motivos de escalamiento crítico (${escVal.toFixed(1)}% vs. techo ≤${metas.tasa_escalamiento_critico_pct_max.toFixed(1)}%) y cargar los documentos faltantes en la base RAG (actualmente en ${ragVal.toFixed(1)}% vs. meta ${metas.cobertura_rag_pct_min.toFixed(1)}%) para acelerar la deflexión y el ahorro operativo.`
+        );
+      }
+
+      // Prioridad 3: KPIs de volumen/ahorro/citas aún en Rojo o Amarillo
+      const comercialesPendientes = evaluaciones.filter(
+        (e) =>
+          ['ahorro_operativo_neto_usd', 'pipeline_generado_usd', 'citas_agendadas', 'tasa_deflexion_pct'].includes(e.kpi.key) &&
+          e.sem.estado !== 'green'
+      );
+      if (comercialesPendientes.length > 0 && recomendaciones.length < 2) {
+        const nombres = comercialesPendientes.map((e) => e.kpi.title).join(', ');
+        recomendaciones.push(
+          `Acelerar el cierre de brecha en ${nombres} activando recordatorios automáticos de citas y respuestas proactivas fuera de horario en WhatsApp e Instagram.`
+        );
+      }
+
+      // Si todos los 7 KPIs están en verde
+      let decisionRecomendada = '';
+      if (enVerde.length === 7) {
+        decisionRecomendada = `Con los 7 KPIs en meta y operación consolidada, se recomienda escalar la iniciativa hacia campañas de reactivación de clientes inactivos en el CRM y automatización de seguimiento post-venta, manteniendo monitoreo semanal de la calificación de leads y cobertura RAG para sostener el ROI.`;
+      } else {
+        decisionRecomendada = recomendaciones.join(' ');
+      }
+
+      return {
+        quePaso,
+        porQue,
+        decisionRecomendada,
+        conteo: {
+          verde: enVerde.length,
+          amarillo: enAmarillo.length,
+          rojo: enRojo.length
+        },
+        evaluaciones,
+        payloadEntrada: {
+          datosMes,
+          mesAnterior: mesAnterior || null,
+          lineaBase,
+          metas
+        }
+      };
+    }
+
+    // =========================================================================
+    // 4. UTILIDADES UI (TOAST Y COPIAR AL PORTAPAPELES)
+    // =========================================================================
+    function showToast(message, type = 'success') {
+      const container = document.getElementById('toastContainer');
+      const toast = document.createElement('div');
+      const colors = type === 'error'
+        ? 'bg-[#FEE2E2] text-[#991B1B] border-[#991B1B]/30'
+        : 'bg-[#DCFCE7] text-[#166534] border-[#166534]/30';
+      toast.className = `pointer-events-auto px-4 py-3 rounded-xl border shadow-lg text-xs sm:text-sm font-semibold transition-all duration-300 ${colors}`;
+      toast.textContent = message;
+      container.appendChild(toast);
+      setTimeout(() => {
+        toast.style.opacity = '0';
+        toast.style.transform = 'translateY(-6px)';
+        setTimeout(() => toast.remove(), 300);
+      }, 2800);
+    }
+
+    function copyTextToClipboard(text, successMsg) {
+      try {
+        const ta = document.createElement('textarea');
+        ta.value = text;
+        ta.style.position = 'fixed';
+        ta.style.opacity = '0';
+        document.body.appendChild(ta);
+        ta.select();
+        document.execCommand('copy');
+        document.body.removeChild(ta);
+        showToast(successMsg, 'success');
+      } catch (err) {
+        console.error('Error al copiar:', err);
+        showToast('No se pudo copiar al portapapeles.', 'error');
+      }
+    }
+
+    // =========================================================================
+    // 5. RENDERIZADO DEL ENCABEZADO, TARJETAS, NARRATIVA Y MATRIZ
+    // =========================================================================
+    function renderHeaderControls() {
+      document.getElementById('projectTitle').textContent = activeData.proyecto;
+
+      // Poblar desplegable
+      const select = document.getElementById('monthSelect');
+      select.innerHTML = '';
+      activeData.serie_mensual.forEach((m, idx) => {
+        const opt = document.createElement('option');
+        opt.value = String(idx);
+        opt.textContent = `${m.etiqueta} (${m.mes})`;
+        if (idx === selectedMonthIndex) opt.selected = true;
+        select.appendChild(opt);
+      });
+
+      // Poblar botones rápidos
+      const quickContainer = document.getElementById('quickMonthButtons');
+      quickContainer.innerHTML = '';
+      activeData.serie_mensual.forEach((m, idx) => {
+        const isActive = idx === selectedMonthIndex;
+        const btn = document.createElement('button');
+        btn.type = 'button';
+        btn.onclick = () => selectMonth(idx);
+        btn.className = `px-3 py-1.5 rounded-lg text-xs font-semibold transition cursor-pointer ${
+          isActive
+            ? 'bg-white text-[#1B365D] shadow-sm font-bold'
+            : 'bg-white/10 text-slate-200 hover:bg-white/20'
+        }`;
+        btn.textContent = `${m.etiqueta} (${m.mes.slice(5)})`;
+        quickContainer.appendChild(btn);
+      });
+
+      // Conversaciones del mes vs Línea Base
+      const curr = activeData.serie_mensual[selectedMonthIndex];
+      const baseConv = activeData.linea_base.conversaciones_totales;
+      const pctVsBase = baseConv > 0 ? (((curr.conversaciones_totales - baseConv) / baseConv) * 100).toFixed(1) : '0.0';
+      document.getElementById('headerConversations').textContent = curr.conversaciones_totales.toLocaleString('en-US');
+      document.getElementById('headerConvVsBase').textContent = `(${Number(pctVsBase) >= 0 ? '+' : ''}${pctVsBase}% vs. Base ${baseConv.toLocaleString('en-US')})`;
+    }
+
+    function renderKpiCards() {
+      const curr = activeData.serie_mensual[selectedMonthIndex];
+      const prev = selectedMonthIndex > 0 ? activeData.serie_mensual[selectedMonthIndex - 1] : activeData.linea_base;
+      const prevLabel = selectedMonthIndex > 0 ? `vs. ${prev.etiqueta}` : `vs. ${activeData.linea_base.periodo}`;
+      const metas = activeData.metas_objetivo;
+
+      const topContainer = document.getElementById('kpiGridTop');
+      const bottomContainer = document.getElementById('kpiGridBottom');
+      topContainer.innerHTML = '';
+      bottomContainer.innerHTML = '';
+
+      let greenCount = 0;
+
+      KPI_CONFIG.forEach((kpi, index) => {
+        const val = curr[kpi.key];
+        const prevVal = prev[kpi.key];
+        const metaVal = metas[kpi.metaKey];
+        const sem = evaluarSemaforo(kpi, val, metas);
+        const styles = getSemaphoreStyles(sem.estado);
+        if (sem.estado === 'green') greenCount++;
+
+        const deltaStr = kpi.formatDelta(val, prevVal);
+        const isPositiveTrend = prevVal === null || prevVal === undefined
+          ? true
+          : (kpi.type === 'positive' ? val >= prevVal : val <= prevVal);
+
+        const card = document.createElement('div');
+        card.className = `kpi-card bg-white rounded-2xl border border-[#CBD5E1] border-t-4 ${styles.topBorder} p-4 shadow-sm flex flex-col justify-between`;
+        card.innerHTML = `
+          <div>
+            <div class="flex items-start justify-between gap-2">
+              <div>
+                <span class="text-[10px] font-bold uppercase tracking-wider text-slate-400">${kpi.category}</span>
+                <h3 class="text-xs sm:text-sm font-bold text-[#1B365D] mt-0.5">${kpi.title}</h3>
+              </div>
+              <span class="shrink-0 inline-flex items-center px-2.5 py-0.5 rounded-full text-[11px] font-bold ${styles.badge}">
+                ${sem.etiqueta}
+              </span>
+            </div>
+
+            <div class="mt-3 flex items-baseline justify-between gap-2">
+              <span class="text-2xl sm:text-3xl font-extrabold tracking-tight text-slate-900">${kpi.format(val)}</span>
+              <span class="text-xs font-semibold ${isPositiveTrend ? 'text-[#166534]' : 'text-[#991B1B]'}">
+                ${deltaStr}
+              </span>
+            </div>
+            <p class="text-[11px] text-slate-400 mt-0.5">${prevLabel}</p>
+          </div>
+
+          <div class="mt-4 pt-3 border-t border-slate-100">
+            <div class="flex items-center justify-between text-[11px] mb-1.5">
+              <span class="text-slate-500">Meta: <strong class="text-slate-800">${kpi.formatMeta(metaVal)}</strong></span>
+              <span class="font-bold text-[#1B365D]">${sem.cumplimientoTexto}</span>
+            </div>
+            <div class="w-full h-2 rounded-full bg-slate-100 overflow-hidden">
+              <div class="h-full rounded-full transition-all duration-500 ${styles.bar}" style="width: ${sem.barWidth}%"></div>
+            </div>
+          </div>
+        `;
+
+        if (index < 4) {
+          topContainer.appendChild(card);
+        } else {
+          bottomContainer.appendChild(card);
+        }
+      });
+
+      document.getElementById('headerKpiSummary').textContent = `${greenCount} de 7 KPIs en Meta`;
+    }
+
+    function renderNarrativeSection() {
+      const curr = activeData.serie_mensual[selectedMonthIndex];
+      const prev = selectedMonthIndex > 0 ? activeData.serie_mensual[selectedMonthIndex - 1] : null;
+      lastNarrativeResult = generarNarrativaMensual(curr, prev, activeData.linea_base, activeData.metas_objetivo);
+
+      document.getElementById('narrativePeriodLabel').textContent = `${curr.etiqueta} (${curr.mes})`;
+      document.getElementById('narrativeQuePaso').textContent = lastNarrativeResult.quePaso;
+      document.getElementById('narrativePorQue').textContent = lastNarrativeResult.porQue;
+      document.getElementById('narrativeDecision').textContent = lastNarrativeResult.decisionRecomendada;
+    }
+
+    function renderSemaphoreMatrix() {
+      const thead = document.getElementById('matrixThead');
+      const tbody = document.getElementById('matrixTbody');
+      const metas = activeData.metas_objetivo;
+      const base = activeData.linea_base;
+
+      // Construir encabezado dinámico
+      let thHtml = `
+        <tr class="border-b border-[#CBD5E1] text-xs uppercase tracking-wider text-slate-500">
+          <th class="py-3 px-3 font-bold bg-slate-50 rounded-tl-lg">Indicador (KPI)</th>
+          <th class="py-3 px-3 font-bold bg-slate-50 text-center">Línea Base</th>
+          <th class="py-3 px-3 font-bold bg-slate-50 text-center">Meta</th>
+      `;
+      activeData.serie_mensual.forEach((m, idx) => {
+        const isActive = idx === selectedMonthIndex;
+        thHtml += `
+          <th onclick="selectMonth(${idx})" class="py-3 px-3 font-bold text-center cursor-pointer transition ${
+            isActive
+              ? 'bg-[#1B365D] text-white'
+              : 'bg-slate-50 text-[#334E68] hover:bg-[#EEF3F9]'
+          } ${idx === activeData.serie_mensual.length - 1 ? 'rounded-tr-lg' : ''}">
+            <div>${m.etiqueta}</div>
+            <div class="text-[10px] font-medium ${isActive ? 'text-sky-200' : 'text-slate-400'}">${m.mes}</div>
+          </th>
+        `;
+      });
+      thHtml += '</tr>';
+      thead.innerHTML = thHtml;
+
+      // Construir filas de los 7 KPIs
+      tbody.innerHTML = '';
+      KPI_CONFIG.forEach((kpi) => {
+        const tr = document.createElement('tr');
+        tr.className = 'hover:bg-slate-50/70 transition';
+
+        let rowHtml = `
+          <td class="py-3 px-3 font-semibold text-slate-800 whitespace-nowrap">${kpi.shortTitle}</td>
+          <td class="py-3 px-3 text-center text-xs font-medium text-slate-500 whitespace-nowrap bg-slate-50/50">${kpi.format(base[kpi.key])}</td>
+          <td class="py-3 px-3 text-center text-xs font-bold text-[#1B365D] whitespace-nowrap bg-[#EEF3F9]/40">${kpi.formatMeta(metas[kpi.metaKey])}</td>
+        `;
+
+        activeData.serie_mensual.forEach((m, idx) => {
+          const val = m[kpi.key];
+          const sem = evaluarSemaforo(kpi, val, metas);
+          const styles = getSemaphoreStyles(sem.estado);
+          const isActive = idx === selectedMonthIndex;
+          const ringClass = isActive ? 'ring-2 ring-inset ring-[#1B365D] font-extrabold' : 'font-semibold';
+
+          rowHtml += `
+            <td onclick="selectMonth(${idx})" title="${kpi.title} en ${m.etiqueta}: ${sem.etiqueta} (${sem.cumplimientoTexto})"
+              class="py-2.5 px-2 text-center text-xs whitespace-nowrap cursor-pointer transition ${styles.cell} ${ringClass}">
+              <div>${kpi.format(val)}</div>
+              <div class="text-[10px] opacity-80">${sem.etiqueta}</div>
+            </td>
+          `;
+        });
+
+        tr.innerHTML = rowHtml;
+        tbody.appendChild(tr);
+      });
+    }
+
+    // =========================================================================
+    // 6. GRÁFICOS INTERACTIVOS CON CHART.JS (GRILLA 2x2)
+    // =========================================================================
+    function renderCharts() {
+      try {
+        Chart.defaults.font.family = "'Inter', system-ui, sans-serif";
+        Chart.defaults.color = '#475569';
+
+        const metas = activeData.metas_objetivo;
+        const fullSeries = [
+          { etiqueta: 'Mes 0 (Base)', ...activeData.linea_base },
+          ...activeData.serie_mensual
+        ];
+        const labels = fullSeries.map((d) => d.etiqueta);
+        const activeFullIdx = selectedMonthIndex + 1; // +1 por Mes 0
+
+        const barColorsNavy = fullSeries.map((_, i) =>
+          i === activeFullIdx ? '#1B365D' : (i === 0 ? '#CBD5E1' : '#64748B')
+        );
+        const barColorsTeal = fullSeries.map((_, i) =>
+          i === activeFullIdx ? '#0F766E' : (i === 0 ? '#CBD5E1' : '#5EEAD4')
+        );
+        const pointRadii = fullSeries.map((_, i) => (i === activeFullIdx ? 7 : 4));
+
+        // --- GRÁFICO 1: Ahorro Operativo Neto vs Meta $1,500 + Conversaciones Totales ---
+        if (charts.savingsConv) charts.savingsConv.destroy();
+        charts.savingsConv = new Chart(document.getElementById('chartSavingsConv'), {
+          type: 'bar',
+          data: {
+            labels,
+            datasets: [
+              {
+                type: 'bar',
+                label: 'Ahorro Operativo Neto (USD)',
+                data: fullSeries.map((d) => d.ahorro_operativo_neto_usd),
+                backgroundColor: barColorsNavy,
+                borderRadius: 6,
+                yAxisID: 'yUsd',
+                order: 3
+              },
+              {
+                type: 'line',
+                label: `Meta Ahorro ($${metas.ahorro_operativo_neto_usd_min.toLocaleString('en-US')})`,
+                data: labels.map(() => metas.ahorro_operativo_neto_usd_min),
+                borderColor: '#16A34A',
+                borderWidth: 2,
+                borderDash: [6, 5],
+                pointRadius: 0,
+                fill: false,
+                yAxisID: 'yUsd',
+                order: 2
+              },
+              {
+                type: 'line',
+                label: 'Conversaciones Totales',
+                data: fullSeries.map((d) => d.conversaciones_totales),
+                borderColor: '#0284C7',
+                backgroundColor: '#0284C7',
+                borderWidth: 2.5,
+                tension: 0.3,
+                pointRadius: pointRadii,
+                yAxisID: 'yConv',
+                order: 1
+              }
+            ]
+          },
+          options: {
+            responsive: true,
+            maintainAspectRatio: false,
+            interaction: { mode: 'index', intersect: false },
+            plugins: {
+              legend: { position: 'bottom', labels: { usePointStyle: true, boxWidth: 8, font: { size: 11 } } }
+            },
+            scales: {
+              yUsd: {
+                type: 'linear',
+                position: 'left',
+                beginAtZero: true,
+                grid: { color: '#F1F5F9' },
+                ticks: { callback: (v) => `$${v.toLocaleString('en-US')}` },
+                title: { display: true, text: 'USD', font: { size: 11, weight: '600' } }
+              },
+              yConv: {
+                type: 'linear',
+                position: 'right',
+                beginAtZero: true,
+                grid: { drawOnChartArea: false },
+                title: { display: true, text: 'Conversaciones', font: { size: 11, weight: '600' } }
+              }
+            }
+          }
+        });
+
+        // --- GRÁFICO 2: Pipeline Generado vs Meta $15,000 + Citas Agendadas ---
+        if (charts.pipelineCitas) charts.pipelineCitas.destroy();
+        charts.pipelineCitas = new Chart(document.getElementById('chartPipelineCitas'), {
+          type: 'bar',
+          data: {
+            labels,
+            datasets: [
+              {
+                type: 'bar',
+                label: 'Pipeline Generado (USD)',
+                data: fullSeries.map((d) => d.pipeline_generado_usd),
+                backgroundColor: barColorsTeal,
+                borderRadius: 6,
+                yAxisID: 'yPipe',
+                order: 3
+              },
+              {
+                type: 'line',
+                label: `Meta Pipeline ($${metas.pipeline_generado_usd_min.toLocaleString('en-US')})`,
+                data: labels.map(() => metas.pipeline_generado_usd_min),
+                borderColor: '#16A34A',
+                borderWidth: 2,
+                borderDash: [6, 5],
+                pointRadius: 0,
+                fill: false,
+                yAxisID: 'yPipe',
+                order: 2
+              },
+              {
+                type: 'line',
+                label: 'Citas Agendadas (#)',
+                data: fullSeries.map((d) => d.citas_agendadas),
+                borderColor: '#1B365D',
+                backgroundColor: '#1B365D',
+                borderWidth: 2.5,
+                tension: 0.3,
+                pointRadius: pointRadii,
+                yAxisID: 'yCitas',
+                order: 1
+              }
+            ]
+          },
+          options: {
+            responsive: true,
+            maintainAspectRatio: false,
+            interaction: { mode: 'index', intersect: false },
+            plugins: {
+              legend: { position: 'bottom', labels: { usePointStyle: true, boxWidth: 8, font: { size: 11 } } }
+            },
+            scales: {
+              yPipe: {
+                type: 'linear',
+                position: 'left',
+                beginAtZero: true,
+                grid: { color: '#F1F5F9' },
+                ticks: { callback: (v) => `$${(v / 1000).toFixed(0)}k` },
+                title: { display: true, text: 'Pipeline (USD)', font: { size: 11, weight: '600' } }
+              },
+              yCitas: {
+                type: 'linear',
+                position: 'right',
+                beginAtZero: true,
+                grid: { drawOnChartArea: false },
+                title: { display: true, text: 'Citas (#)', font: { size: 11, weight: '600' } }
+              }
+            }
+          }
+        });
+
+        // --- GRÁFICO 3: Eficiencia IA — Deflexión vs Meta 70% y Cobertura RAG vs Meta 90% ---
+        if (charts.efficiency) charts.efficiency.destroy();
+        charts.efficiency = new Chart(document.getElementById('chartEfficiency'), {
+          type: 'line',
+          data: {
+            labels,
+            datasets: [
+              {
+                label: 'Tasa de Deflexión (%)',
+                data: fullSeries.map((d) => d.tasa_deflexion_pct),
+                borderColor: '#1B365D',
+                backgroundColor: 'rgba(27, 54, 93, 0.08)',
+                borderWidth: 3,
+                tension: 0.3,
+                fill: true,
+                pointRadius: pointRadii
+              },
+              {
+                label: 'Cobertura RAG (%)',
+                data: fullSeries.map((d) => d.cobertura_rag_pct),
+                borderColor: '#0D9488',
+                backgroundColor: '#0D9488',
+                borderWidth: 3,
+                tension: 0.3,
+                fill: false,
+                spanGaps: false,
+                pointRadius: pointRadii
+              },
+              {
+                label: `Meta Deflexión (${metas.tasa_deflexion_pct_min}%)`,
+                data: labels.map(() => metas.tasa_deflexion_pct_min),
+                borderColor: '#334E68',
+                borderWidth: 1.8,
+                borderDash: [6, 5],
+                pointRadius: 0
+              },
+              {
+                label: `Meta RAG (${metas.cobertura_rag_pct_min}%)`,
+                data: labels.map(() => metas.cobertura_rag_pct_min),
+                borderColor: '#16A34A',
+                borderWidth: 1.8,
+                borderDash: [4, 4],
+                pointRadius: 0
+              }
+            ]
+          },
+          options: {
+            responsive: true,
+            maintainAspectRatio: false,
+            interaction: { mode: 'index', intersect: false },
+            plugins: {
+              legend: { position: 'bottom', labels: { usePointStyle: true, boxWidth: 8, font: { size: 11 } } }
+            },
+            scales: {
+              y: {
+                beginAtZero: true,
+                max: 100,
+                grid: { color: '#F1F5F9' },
+                ticks: { callback: (v) => `${v}%` }
+              }
+            }
+          }
+        });
+
+        // --- GRÁFICO 4: Calidad y Conversión — Leads vs Meta 18% y Escalamiento Crítico vs Techo <=15% ---
+        if (charts.quality) charts.quality.destroy();
+        charts.quality = new Chart(document.getElementById('chartQuality'), {
+          type: 'line',
+          data: {
+            labels,
+            datasets: [
+              {
+                label: 'Calificación de Leads (%)',
+                data: fullSeries.map((d) => d.tasa_calificacion_leads_pct),
+                borderColor: '#D97706',
+                backgroundColor: '#D97706',
+                borderWidth: 3,
+                tension: 0.3,
+                pointRadius: pointRadii
+              },
+              {
+                label: 'Escalamiento Crítico (%)',
+                data: fullSeries.map((d) => d.tasa_escalamiento_critico_pct),
+                borderColor: '#DC2626',
+                backgroundColor: 'rgba(220, 38, 38, 0.08)',
+                borderWidth: 3,
+                tension: 0.3,
+                fill: true,
+                pointRadius: pointRadii
+              },
+              {
+                label: `Meta Leads (≥${metas.tasa_calificacion_leads_pct_min}%)`,
+                data: labels.map(() => metas.tasa_calificacion_leads_pct_min),
+                borderColor: '#B45309',
+                borderWidth: 1.8,
+                borderDash: [6, 5],
+                pointRadius: 0
+              },
+              {
+                label: `Techo Escalamiento (≤${metas.tasa_escalamiento_critico_pct_max}%)`,
+                data: labels.map(() => metas.tasa_escalamiento_critico_pct_max),
+                borderColor: '#991B1B',
+                borderWidth: 1.8,
+                borderDash: [4, 4],
+                pointRadius: 0
+              }
+            ]
+          },
+          options: {
+            responsive: true,
+            maintainAspectRatio: false,
+            interaction: { mode: 'index', intersect: false },
+            plugins: {
+              legend: { position: 'bottom', labels: { usePointStyle: true, boxWidth: 8, font: { size: 11 } } }
+            },
+            scales: {
+              y: {
+                beginAtZero: true,
+                max: 32,
+                grid: { color: '#F1F5F9' },
+                ticks: { callback: (v) => `${v}%` }
+              }
+            }
+          }
+        });
+      } catch (err) {
+        console.error('Error al renderizar gráficos:', err);
+      }
+    }
+
+    // =========================================================================
+    // 7. CONTROLADORES DE INTERACCIÓN (MES, CARGA JSON Y SIMULADOR)
+    // =========================================================================
+    function renderAll() {
+      renderHeaderControls();
+      renderKpiCards();
+      renderNarrativeSection();
+      renderSemaphoreMatrix();
+      renderCharts();
+    }
+
+    function selectMonth(index) {
+      const idx = Number(index);
+      if (idx >= 0 && idx < activeData.serie_mensual.length) {
+        selectedMonthIndex = idx;
+        renderAll();
+      }
+    }
+
+    // Cargar archivo JSON externo validando estructura
+    function handleJsonFileUpload(event) {
+      const file = event.target.files[0];
+      if (!file) return;
+
+      const reader = new FileReader();
+      reader.onload = (e) => {
+        try {
+          const parsed = JSON.parse(e.target.result);
+          const isValid =
+            parsed &&
+            typeof parsed.proyecto === 'string' &&
+            parsed.linea_base &&
+            parsed.metas_objetivo &&
+            Array.isArray(parsed.serie_mensual) &&
+            parsed.serie_mensual.length > 0;
+
+          if (!isValid) {
+            throw new Error('Estructura JSON incompatible. Se requieren: proyecto, linea_base, metas_objetivo y serie_mensual.');
+          }
+
+          activeData = parsed;
+          selectedMonthIndex = activeData.serie_mensual.length - 1;
+          document.getElementById('dataSourceBadge').textContent = `Fuente: ${file.name}`;
+          document.getElementById('resetDataBtn').classList.remove('hidden');
+          renderAll();
+          showToast(`Archivo "${file.name}" cargado correctamente (${activeData.serie_mensual.length} meses).`, 'success');
+        } catch (err) {
+          showToast(`Error al cargar JSON: ${err.message}`, 'error');
+        } finally {
+          event.target.value = '';
+        }
+      };
+      reader.readAsText(file);
+    }
+
+    function resetToDefaultDataset() {
+      activeData = JSON.parse(JSON.stringify(DEFAULT_DATASET));
+      selectedMonthIndex = activeData.serie_mensual.length - 1;
+      document.getElementById('dataSourceBadge').textContent = 'Fuente: 6 meses datos simulados.json';
+      document.getElementById('resetDataBtn').classList.add('hidden');
+      renderAll();
+      showToast('Dataset original restaurado.', 'success');
+    }
+
+    // --- Lógica del Modal Simulador ---
+    const SIM_FIELDS = [
+      'conversaciones_totales',
+      'ahorro_operativo_neto_usd',
+      'pipeline_generado_usd',
+      'tasa_deflexion_pct',
+      'tasa_calificacion_leads_pct',
+      'citas_agendadas',
+      'tasa_escalamiento_critico_pct',
+      'cobertura_rag_pct'
+    ];
+
+    function populateSimulatorInputs() {
+      const curr = activeData.serie_mensual[selectedMonthIndex];
+      document.getElementById('simBasePeriodLabel').textContent = `${curr.etiqueta} (${curr.mes})`;
+      SIM_FIELDS.forEach((field) => {
+        document.getElementById(`sim_${field}`).value = curr[field];
+      });
+      executeSimulatorNarrative();
+    }
+
+    function executeSimulatorNarrative() {
+      try {
+        const curr = activeData.serie_mensual[selectedMonthIndex];
+        const prev = selectedMonthIndex > 0 ? activeData.serie_mensual[selectedMonthIndex - 1] : null;
+
+        const datosSimulados = {
+          mes: curr.mes,
+          etiqueta: `${curr.etiqueta} (Simulado)`
+        };
+
+        SIM_FIELDS.forEach((field) => {
+          const rawVal = parseFloat(document.getElementById(`sim_${field}`).value);
+          datosSimulados[field] = Number.isNaN(rawVal) ? 0 : rawVal;
+        });
+
+        lastSimulatedResult = generarNarrativaMensual(
+          datosSimulados,
+          prev,
+          activeData.linea_base,
+          activeData.metas_objetivo
+        );
+
+        document.getElementById('simOutQuePaso').textContent = lastSimulatedResult.quePaso;
+        document.getElementById('simOutPorQue').textContent = lastSimulatedResult.porQue;
+        document.getElementById('simOutDecision').textContent = lastSimulatedResult.decisionRecomendada;
+
+        // Badges de resumen de semáforos simulados
+        const badgesRow = document.getElementById('simBadgesRow');
+        badgesRow.innerHTML = `
+          <span class="px-2 py-0.5 rounded-md font-bold bg-[#DCFCE7] text-[#166534]">${lastSimulatedResult.conteo.verde} En Meta</span>
+          <span class="px-2 py-0.5 rounded-md font-bold bg-[#FEF3C7] text-[#92400E]">${lastSimulatedResult.conteo.amarillo} En Riesgo</span>
+          <span class="px-2 py-0.5 rounded-md font-bold bg-[#FEE2E2] text-[#991B1B]">${lastSimulatedResult.conteo.rojo} Crítico</span>
+        `;
+
+        document.getElementById('simJsonOutput').textContent = JSON.stringify(
+          lastSimulatedResult.payloadEntrada,
+          null,
+          2
+        );
+      } catch (err) {
+        showToast('Error al ejecutar simulación: revisa los valores ingresados.', 'error');
+      }
+    }
+
+    function openSimulatorModal() {
+      populateSimulatorInputs();
+      const modal = document.getElementById('simulatorModal');
+      modal.classList.remove('hidden');
+      modal.classList.add('flex');
+    }
+
+    function closeSimulatorModal() {
+      const modal = document.getElementById('simulatorModal');
+      modal.classList.add('hidden');
+      modal.classList.remove('flex');
+    }
+
+    // =========================================================================
+    // 8. INICIALIZACIÓN DE EVENTOS
+    // =========================================================================
+    window.addEventListener('DOMContentLoaded', () => {
+      document.getElementById('monthSelect').addEventListener('change', (e) => selectMonth(e.target.value));
+      document.getElementById('loadJsonBtn').addEventListener('click', () => document.getElementById('jsonFileInput').click());
+      document.getElementById('jsonFileInput').addEventListener('change', handleJsonFileUpload);
+      document.getElementById('resetDataBtn').addEventListener('click', resetToDefaultDataset);
+
+      // Copiar narrativa del tablero principal
+      document.getElementById('copyNarrativeBtn').addEventListener('click', () => {
+        if (!lastNarrativeResult) return;
+        const curr = activeData.serie_mensual[selectedMonthIndex];
+        const fullText =
+          `NARRATIVA EJECUTIVA — ${curr.etiqueta} (${curr.mes})\n\n` +
+          `1. QUÉ PASÓ:\n${lastNarrativeResult.quePaso}\n\n` +
+          `2. POR QUÉ:\n${lastNarrativeResult.porQue}\n\n` +
+          `3. QUÉ DECISIÓN SE RECOMIENDA:\n${lastNarrativeResult.decisionRecomendada}`;
+        copyTextToClipboard(fullText, 'Narrativa de 3 párrafos copiada al portapapeles.');
+      });
+
+      // Eventos del Simulador
+      document.getElementById('openSimulatorBtn').addEventListener('click', openSimulatorModal);
+      document.getElementById('closeSimModalBtn').addEventListener('click', closeSimulatorModal);
+      document.getElementById('closeSimModalFooterBtn').addEventListener('click', closeSimulatorModal);
+      document.getElementById('simResetInputsBtn').addEventListener('click', populateSimulatorInputs);
+      document.getElementById('runSimNarrativeBtn').addEventListener('click', () => {
+        executeSimulatorNarrative();
+        showToast('Narrativa recalculada con tus datos personalizados.', 'success');
+      });
+      document.getElementById('copySimNarrativeBtn').addEventListener('click', () => {
+        if (!lastSimulatedResult) return;
+        const fullText =
+          `NARRATIVA SIMULADA\n\n` +
+          `1. QUÉ PASÓ:\n${lastSimulatedResult.quePaso}\n\n` +
+          `2. POR QUÉ:\n${lastSimulatedResult.porQue}\n\n` +
+          `3. QUÉ DECISIÓN SE RECOMIENDA:\n${lastSimulatedResult.decisionRecomendada}`;
+        copyTextToClipboard(fullText, 'Narrativa simulada copiada al portapapeles.');
+      });
+      document.getElementById('copySimJsonBtn').addEventListener('click', () => {
+        const jsonText = document.getElementById('simJsonOutput').textContent;
+        copyTextToClipboard(jsonText, 'JSON de entrada copiado al portapapeles.');
+      });
+
+      // Cerrar modal haciendo clic en el fondo oscuro
+      document.getElementById('simulatorModal').addEventListener('click', (e) => {
+        if (e.target.id === 'simulatorModal') closeSimulatorModal();
+      });
+
+      // Render inicial en Mes 6 (2026-11)
+      renderAll();
+    });
+  </script>
+</body>
+</html>

@@ -1,0 +1,89 @@
+{
+  "iniciativa": "Asistente Conversacional Omnicanal (WhatsApp, IG, Web + RAG/CRM)",
+  "moneda": "USD",
+  "periodo_inicio": "2026-06",
+  "periodo_corte": "2026-11",
+  "serie_mensual": [
+    {
+      "mes": "2026-06",
+      "etiqueta": "Linea Base",
+      "conversaciones_totales": 420,
+      "ingresos_atribuidos": 1800,
+      "leads_calificados": 28,
+      "citas_agendadas": 6,
+      "resolucion_autonoma_pct": 35.0,
+      "horas_ahorradas": 22,
+      "fuera_de_horario_pct": 24.0,
+      "fallo_rag_pct": 28.5
+    },
+    {
+      "mes": "2026-07",
+      "etiqueta": "Mes 1",
+      "conversaciones_totales": 540,
+      "ingresos_atribuidos": 2450,
+      "leads_calificados": 42,
+      "citas_agendadas": 10,
+      "resolucion_autonoma_pct": 46.5,
+      "horas_ahorradas": 38,
+      "fuera_de_horario_pct": 28.5,
+      "fallo_rag_pct": 22.0
+    },
+    {
+      "mes": "2026-08",
+      "etiqueta": "Mes 2",
+      "conversaciones_totales": 710,
+      "ingresos_atribuidos": 3600,
+      "leads_calificados": 64,
+      "citas_agendadas": 16,
+      "resolucion_autonoma_pct": 55.0,
+      "horas_ahorradas": 61,
+      "fuera_de_horario_pct": 32.0,
+      "fallo_rag_pct": 17.5
+    },
+    {
+      "mes": "2026-09",
+      "etiqueta": "Mes 3",
+      "conversaciones_totales": 860,
+      "ingresos_atribuidos": 5100,
+      "leads_calificados": 89,
+      "citas_agendadas": 23,
+      "resolucion_autonoma_pct": 62.8,
+      "horas_ahorradas": 89,
+      "fuera_de_horario_pct": 35.4,
+      "fallo_rag_pct": 13.8
+    },
+    {
+      "mes": "2026-10",
+      "etiqueta": "Mes 4",
+      "conversaciones_totales": 990,
+      "ingresos_atribuidos": 6850,
+      "leads_calificados": 118,
+      "citas_agendadas": 30,
+      "resolucion_autonoma_pct": 68.0,
+      "horas_ahorradas": 114,
+      "fuera_de_horario_pct": 38.8,
+      "fallo_rag_pct": 10.4
+    },
+    {
+      "mes": "2026-11",
+      "etiqueta": "Mes 5 (Cierre)",
+      "conversaciones_totales": 1120,
+      "ingresos_atribuidos": 8400,
+      "leads_calificados": 145,
+      "citas_agendadas": 38,
+      "resolucion_autonoma_pct": 74.2,
+      "horas_ahorradas": 138,
+      "fuera_de_horario_pct": 41.5,
+      "fallo_rag_pct": 8.0
+    }
+  ],
+  "metas_semestre": {
+    "ingresos_atribuidos": 8000,
+    "leads_calificados": 140,
+    "citas_agendadas": 35,
+    "resolucion_autonoma_pct": 72.0,
+    "horas_ahorradas": 130,
+    "fuera_de_horario_pct": 40.0,
+    "fallo_rag_pct": 10.0
+  }
+}

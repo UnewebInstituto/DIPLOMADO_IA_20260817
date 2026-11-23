@@ -1,0 +1,1193 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Dashboard Ejecutivo — Asistente Conversacional PYME (WhatsApp, IG, Web)</title>
+  <!-- Tailwind CSS -->
+  <script src="https://cdn.tailwindcss.com"></script>
+  <!-- Chart.js -->
+  <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.1/dist/chart.umd.min.js"></script>
+  <!-- Fuente Inter -->
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
+  <style>
+    body {
+      font-family: 'Inter', -apple-system, BlinkMacSystemFont, sans-serif;
+      background-color: #f8fafc;
+      color: #0f172a;
+    }
+    .tabular-nums {
+      font-variant-numeric: tabular-nums;
+    }
+    .card-shadow {
+      box-shadow: 0 1px 3px rgba(15, 23, 42, 0.05), 0 6px 18px rgba(15, 23, 42, 0.03);
+    }
+  </style>
+</head>
+<body class="min-h-screen antialiased selection:bg-indigo-600 selection:text-white">
+
+  <!-- Barra de notificación no intrusiva -->
+  <div id="toastNotice" class="fixed bottom-5 right-5 z-50 hidden items-center gap-2 rounded-xl bg-slate-900 px-4 py-3 text-xs sm:text-sm font-medium text-white shadow-xl border border-slate-700">
+    <span class="h-2.5 w-2.5 rounded-full bg-emerald-400"></span>
+    <span id="toastText">Acción completada.</span>
+  </div>
+
+  <!-- Encabezado Principal -->
+  <header class="sticky top-0 z-30 bg-slate-900 text-white border-b border-slate-800 shadow-md">
+    <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-4 flex flex-col lg:flex-row lg:items-center lg:justify-between gap-4">
+      <div>
+        <div class="flex flex-wrap items-center gap-2">
+          <span class="inline-flex items-center rounded-full bg-indigo-500/20 border border-indigo-400/30 px-2.5 py-0.5 text-[11px] font-semibold text-indigo-200">
+            Tablero Ejecutivo IA
+          </span>
+          <span class="text-xs text-slate-400">Moneda: USD · Línea Base: Pre-IA / Mes 0</span>
+        </div>
+        <h1 class="text-lg sm:text-2xl font-extrabold tracking-tight text-white mt-1">
+          Asistente Conversacional PYME (WhatsApp, IG, Web)
+        </h1>
+      </div>
+
+      <!-- Controles: Selector de Mes, Editor y Copiar -->
+      <div class="flex flex-wrap items-center gap-2.5">
+        <div class="flex items-center gap-2 rounded-xl bg-slate-800 border border-slate-700 px-3 py-2">
+          <label for="monthSelector" class="text-xs font-semibold uppercase tracking-wider text-slate-400">Mes:</label>
+          <select id="monthSelector" class="bg-transparent text-xs sm:text-sm font-bold text-white focus:outline-none cursor-pointer">
+            <!-- Poblado dinámicamente -->
+          </select>
+        </div>
+
+        <button id="toggleEditorBtn" type="button" class="inline-flex items-center gap-1.5 rounded-xl bg-slate-800 hover:bg-slate-700 border border-slate-600 px-3.5 py-2 text-xs sm:text-sm font-semibold text-slate-100 transition cursor-pointer">
+          <span>Editar / Probar Mes</span>
+        </button>
+
+        <button id="resetAllBtn" type="button" class="inline-flex items-center gap-1.5 rounded-xl bg-slate-800/70 hover:bg-slate-700 border border-slate-700 px-3 py-2 text-xs font-semibold text-slate-300 transition cursor-pointer" title="Restaurar datos JSON originales">
+          <span>Restaurar</span>
+        </button>
+      </div>
+    </div>
+  </header>
+
+  <main class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-6 space-y-6">
+
+    <!-- Banda de Contexto del Periodo -->
+    <section class="rounded-2xl bg-white border border-slate-200/90 card-shadow px-5 py-3.5 flex flex-col md:flex-row md:items-center md:justify-between gap-2 text-xs sm:text-sm">
+      <div class="flex flex-wrap items-center gap-2">
+        <span id="periodPill" class="rounded-lg bg-indigo-50 text-indigo-700 font-bold px-2.5 py-1">2026-11 · Mes 6</span>
+        <span class="text-slate-600">Conversaciones totales del mes:</span>
+        <strong id="periodConversations" class="text-slate-900 tabular-nums">1,850</strong>
+        <span id="periodConvDelta" class="text-xs font-semibold text-emerald-700 tabular-nums"></span>
+      </div>
+      <div id="modifiedIndicator" class="hidden rounded-full bg-amber-100 text-amber-800 border border-amber-300 px-3 py-0.5 text-xs font-semibold self-start md:self-auto">
+        Datos del mes editados para simulación
+      </div>
+    </section>
+
+    <!-- Panel Colapsable para Editar / Probar Registro del Mes -->
+    <section id="monthEditorPanel" class="hidden rounded-2xl bg-white border border-indigo-200 card-shadow p-5 sm:p-6">
+      <div class="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-2 pb-4 border-b border-slate-100">
+        <div>
+          <h2 class="text-base font-bold text-slate-900">Probar / Editar Registro del Mes (<span id="editorMonthTitle"></span>)</h2>
+          <p class="text-xs text-slate-500">Modifica valores para regenerar la narrativa de 3 párrafos, tarjetas, semáforos y gráficos al instante.</p>
+        </div>
+        <div class="flex items-center gap-2">
+          <button id="restoreMonthBtn" type="button" class="rounded-xl border border-slate-300 bg-slate-50 hover:bg-slate-100 px-3 py-1.5 text-xs font-semibold text-slate-700 transition cursor-pointer">
+            Restaurar este mes
+          </button>
+          <button id="closeEditorBtn" type="button" class="rounded-xl bg-slate-900 hover:bg-slate-800 px-3 py-1.5 text-xs font-semibold text-white transition cursor-pointer">
+            Cerrar editor
+          </button>
+        </div>
+      </div>
+
+      <form id="monthEditorForm" class="mt-4 grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4 text-xs sm:text-sm">
+        <div>
+          <label for="edit_conversaciones" class="block font-semibold text-slate-700 mb-1">Conversaciones Totales</label>
+          <input id="edit_conversaciones" type="number" min="0" step="10" class="w-full rounded-xl border border-slate-300 px-3 py-2 font-semibold tabular-nums focus:border-indigo-500 focus:outline-none" required />
+        </div>
+        <div>
+          <label for="edit_ahorro" class="block font-semibold text-slate-700 mb-1">Ahorro Operativo Neto ($ USD)</label>
+          <input id="edit_ahorro" type="number" min="0" step="10" class="w-full rounded-xl border border-slate-300 px-3 py-2 font-semibold tabular-nums focus:border-indigo-500 focus:outline-none" required />
+        </div>
+        <div>
+          <label for="edit_pipeline" class="block font-semibold text-slate-700 mb-1">Pipeline Generado ($ USD)</label>
+          <input id="edit_pipeline" type="number" min="0" step="100" class="w-full rounded-xl border border-slate-300 px-3 py-2 font-semibold tabular-nums focus:border-indigo-500 focus:outline-none" required />
+        </div>
+        <div>
+          <label for="edit_deflexion" class="block font-semibold text-slate-700 mb-1">Tasa de Deflexión (%)</label>
+          <input id="edit_deflexion" type="number" min="0" max="100" step="0.1" class="w-full rounded-xl border border-slate-300 px-3 py-2 font-semibold tabular-nums focus:border-indigo-500 focus:outline-none" required />
+        </div>
+        <div>
+          <label for="edit_calificacion" class="block font-semibold text-slate-700 mb-1">Tasa Calificación Leads (%)</label>
+          <input id="edit_calificacion" type="number" min="0" max="100" step="0.1" class="w-full rounded-xl border border-slate-300 px-3 py-2 font-semibold tabular-nums focus:border-indigo-500 focus:outline-none" required />
+        </div>
+        <div>
+          <label for="edit_citas" class="block font-semibold text-slate-700 mb-1">Citas Agendadas</label>
+          <input id="edit_citas" type="number" min="0" step="1" class="w-full rounded-xl border border-slate-300 px-3 py-2 font-semibold tabular-nums focus:border-indigo-500 focus:outline-none" required />
+        </div>
+        <div>
+          <label for="edit_escalamiento" class="block font-semibold text-slate-700 mb-1">Tasa Escalamiento Crítico (%)</label>
+          <input id="edit_escalamiento" type="number" min="0" max="100" step="0.1" class="w-full rounded-xl border border-slate-300 px-3 py-2 font-semibold tabular-nums focus:border-indigo-500 focus:outline-none" required />
+        </div>
+        <div>
+          <label for="edit_rag" class="block font-semibold text-slate-700 mb-1">Cobertura RAG (%)</label>
+          <input id="edit_rag" type="number" min="0" max="100" step="0.1" class="w-full rounded-xl border border-slate-300 px-3 py-2 font-semibold tabular-nums focus:border-indigo-500 focus:outline-none" required />
+        </div>
+
+        <div class="sm:col-span-2 lg:col-span-4 flex justify-end gap-2 pt-2">
+          <button type="submit" class="rounded-xl bg-indigo-600 hover:bg-indigo-500 px-4 py-2 text-xs sm:text-sm font-bold text-white shadow-sm transition cursor-pointer">
+            Aplicar Cambios y Regenerar Narrativa
+          </button>
+        </div>
+      </form>
+    </section>
+
+    <!-- 1. Tarjetas de Indicadores Principales (7 KPIs) -->
+    <section aria-labelledby="kpiSectionTitle">
+      <div class="flex flex-col sm:flex-row sm:items-end justify-between gap-2 mb-3.5">
+        <div>
+          <h2 id="kpiSectionTitle" class="text-base sm:text-lg font-extrabold text-slate-900">Indicadores Principales del Mes</h2>
+          <p class="text-xs sm:text-sm text-slate-500">Valor del mes, meta objetivo, variación vs. Línea Base (Pre-IA / Mes 0) y vs. mes anterior.</p>
+        </div>
+        <span class="text-xs text-slate-500">Variaciones porcentuales expresadas en <strong>%</strong></span>
+      </div>
+
+      <div id="kpiCardsGrid" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 gap-4">
+        <!-- Generado por JS -->
+      </div>
+    </section>
+
+    <!-- 2. Semáforos frente a la Meta -->
+    <section aria-labelledby="trafficSectionTitle" class="rounded-2xl bg-white border border-slate-200/90 card-shadow overflow-hidden">
+      <div class="px-5 py-4 border-b border-slate-100 bg-slate-50/70 flex flex-col lg:flex-row lg:items-center lg:justify-between gap-3">
+        <div>
+          <h2 id="trafficSectionTitle" class="text-base sm:text-lg font-extrabold text-slate-900">Semáforos frente a la Meta</h2>
+          <p class="text-xs text-slate-500 mt-0.5">
+            <strong>Verde:</strong> meta cumplida · <strong>Ámbar:</strong> avance ≥ 80% de la meta · <strong>Rojo:</strong> &lt; 80% (Escalamiento Crítico meta máxima ≤ 15.0%).
+          </p>
+        </div>
+        <div id="trafficCounters" class="flex flex-wrap items-center gap-2 text-xs font-bold">
+          <!-- Generado por JS -->
+        </div>
+      </div>
+
+      <div class="overflow-x-auto">
+        <table class="w-full text-left border-collapse">
+          <thead>
+            <tr class="border-b border-slate-200 bg-slate-50/50 text-[11px] font-bold uppercase tracking-wider text-slate-500">
+              <th class="py-3 px-5">Indicador (KPI)</th>
+              <th class="py-3 px-3 text-right">Línea Base (Mes 0)</th>
+              <th class="py-3 px-3 text-right">Valor Mes</th>
+              <th class="py-3 px-3 text-right">Meta Objetivo</th>
+              <th class="py-3 px-4 w-44">Avance vs. Meta</th>
+              <th class="py-3 px-3 text-right">Brecha</th>
+              <th class="py-3 px-5 text-center">Semáforo</th>
+            </tr>
+          </thead>
+          <tbody id="trafficTableBody" class="divide-y divide-slate-100 text-xs sm:text-sm">
+            <!-- Generado por JS -->
+          </tbody>
+        </table>
+      </div>
+    </section>
+
+    <!-- 3. Gráficos de Tendencia (Chart.js) con Líneas de Meta -->
+    <section aria-labelledby="chartsSectionTitle" class="space-y-4">
+      <div class="flex flex-col sm:flex-row sm:items-end justify-between gap-2">
+        <div>
+          <h2 id="chartsSectionTitle" class="text-base sm:text-lg font-extrabold text-slate-900">Gráficos de Tendencia (2026-06 a 2026-11)</h2>
+          <p class="text-xs sm:text-sm text-slate-500">Haz clic sobre cualquier mes en los gráficos para seleccionar ese periodo.</p>
+        </div>
+        <span class="inline-flex items-center rounded-lg bg-indigo-50 border border-indigo-100 px-3 py-1 text-xs font-semibold text-indigo-700 self-start sm:self-auto">
+          Clic en puntos o barras = Seleccionar mes
+        </span>
+      </div>
+
+      <!-- Gráfico (a): Impacto Financiero -->
+      <div class="rounded-2xl bg-white border border-slate-200/90 card-shadow p-5">
+        <div class="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-2 mb-4">
+          <div>
+            <h3 class="text-sm sm:text-base font-bold text-slate-900">(a) Impacto Financiero: Ahorro Operativo Neto y Pipeline Generado ($ USD)</h3>
+            <p class="text-xs text-slate-500">Comparación mensual frente a metas objetivo ($1,500 ahorro neto y $15,000 pipeline).</p>
+          </div>
+          <span class="text-[11px] font-medium text-slate-500">Doble eje ($ USD)</span>
+        </div>
+        <div class="relative h-72 sm:h-80 w-full">
+          <canvas id="chartFinancial"></canvas>
+        </div>
+      </div>
+
+      <!-- Gráficos (b) y (c) -->
+      <div class="grid grid-cols-1 lg:grid-cols-2 gap-6">
+        <!-- Gráfico (b): Tasas Operativas y RAG -->
+        <div class="rounded-2xl bg-white border border-slate-200/90 card-shadow p-5">
+          <div class="mb-4">
+            <h3 class="text-sm sm:text-base font-bold text-slate-900">(b) Tasas Operativas y Cobertura RAG (%)</h3>
+            <p class="text-xs text-slate-500">Deflexión (meta ≥70%), Calificación Leads (≥18%), Escalamiento Crítico (≤15%) y Cobertura RAG (≥90%).</p>
+          </div>
+          <div class="relative h-72 w-full">
+            <canvas id="chartRatesRag"></canvas>
+          </div>
+        </div>
+
+        <!-- Gráfico (c): Citas Agendadas y Conversaciones Totales vs. Meta de 60 citas -->
+        <div class="rounded-2xl bg-white border border-slate-200/90 card-shadow p-5">
+          <div class="mb-4">
+            <h3 class="text-sm sm:text-base font-bold text-slate-900">(c) Citas Agendadas vs. Meta (60) y Conversaciones Totales</h3>
+            <p class="text-xs text-slate-500">Evolución mensual de citas agendadas frente al umbral de 60 citas y volumen total de conversaciones.</p>
+          </div>
+          <div class="relative h-72 w-full">
+            <canvas id="chartAppointmentsChats"></canvas>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- 4. Narrativa Ejecutiva de Tres Párrafos + JSON del Mes -->
+    <section aria-labelledby="narrativeSectionTitle" class="grid grid-cols-1 lg:grid-cols-12 gap-6 items-start">
+      <div class="lg:col-span-7 rounded-2xl bg-white border border-slate-200/90 card-shadow overflow-hidden">
+        <div class="px-5 py-4 bg-slate-900 text-white flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3">
+          <div>
+            <h2 id="narrativeSectionTitle" class="text-base sm:text-lg font-extrabold">Narrativa Ejecutiva del Mes (3 Párrafos)</h2>
+            <p class="text-xs text-slate-300 mt-0.5">Generada por <code class="text-indigo-300">generarNarrativaTresParrafos(datosMes, contexto)</code>: Qué pasó · Por qué pasó · Qué decisión se recomienda.</p>
+          </div>
+          <button id="copyNarrativeBtn" type="button" class="inline-flex items-center justify-center gap-1.5 rounded-xl bg-indigo-600 hover:bg-indigo-500 px-3.5 py-2 text-xs font-bold text-white shadow-sm transition cursor-pointer shrink-0">
+            <span>Copiar Narrativa</span>
+          </button>
+        </div>
+
+        <div id="narrativeThreeParagraphs" class="p-5 space-y-4 text-sm leading-relaxed text-slate-700">
+          <!-- Generado por JS -->
+        </div>
+      </div>
+
+      <!-- Vista del JSON del Mes Seleccionado -->
+      <div class="lg:col-span-5 rounded-2xl bg-white border border-slate-200/90 card-shadow overflow-hidden">
+        <div class="px-5 py-4 border-b border-slate-100 bg-slate-50 flex items-center justify-between gap-2">
+          <div>
+            <h2 class="text-sm sm:text-base font-extrabold text-slate-900">JSON del Mes Seleccionado</h2>
+            <p id="jsonMonthCaption" class="text-xs text-slate-500">Registro activo de serie_mensual</p>
+          </div>
+          <button id="copyMonthJsonBtn" type="button" class="rounded-xl border border-slate-300 bg-white hover:bg-slate-100 px-3 py-1.5 text-xs font-semibold text-slate-700 transition cursor-pointer">
+            Copiar JSON
+          </button>
+        </div>
+        <pre id="monthJsonView" class="p-5 bg-slate-950 text-emerald-300 font-mono text-xs overflow-x-auto leading-relaxed"></pre>
+      </div>
+    </section>
+
+  </main>
+
+  <script>
+    // =========================================================================
+    // FUENTE DE DATOS EXACTA PROPORCIONADA
+    // =========================================================================
+    const SOURCE_DATA = {
+      "proyecto": "Asistente Conversacional PYME (WhatsApp, IG, Web)",
+      "moneda": "USD",
+      "linea_base": {
+        "periodo": "Pre-IA / Mes 0",
+        "conversaciones_totales": 800,
+        "ahorro_operativo_neto_usd": 0,
+        "pipeline_generado_usd": 0,
+        "tasa_deflexion_pct": 0.0,
+        "tasa_calificacion_leads_pct": 12.0,
+        "citas_agendadas": 18,
+        "tasa_escalamiento_critico_pct": 28.0,
+        "cobertura_rag_pct": null
+      },
+      "metas_objetivo": {
+        "ahorro_operativo_neto_usd_min": 1500,
+        "pipeline_generado_usd_min": 15000,
+        "tasa_deflexion_pct_min": 70.0,
+        "tasa_calificacion_leads_pct_min": 18.0,
+        "citas_agendadas_min": 60,
+        "tasa_escalamiento_critico_pct_max": 15.0,
+        "cobertura_rag_pct_min": 90.0
+      },
+      "serie_mensual": [
+        { "mes": "2026-06", "etiqueta": "Mes 1", "conversaciones_totales": 950, "ahorro_operativo_neto_usd": 201, "pipeline_generado_usd": 6480, "tasa_deflexion_pct": 46.0, "tasa_calificacion_leads_pct": 12.6, "citas_agendadas": 24, "tasa_escalamiento_critico_pct": 24.0, "cobertura_rag_pct": 78.0 },
+        { "mes": "2026-07", "etiqueta": "Mes 2", "conversaciones_totales": 1120, "ahorro_operativo_neto_usd": 477, "pipeline_generado_usd": 9180, "tasa_deflexion_pct": 55.0, "tasa_calificacion_leads_pct": 15.2, "citas_agendadas": 33, "tasa_escalamiento_critico_pct": 19.5, "cobertura_rag_pct": 83.5 },
+        { "mes": "2026-08", "etiqueta": "Mes 3", "conversaciones_totales": 1300, "ahorro_operativo_neto_usd": 795, "pipeline_generado_usd": 11880, "tasa_deflexion_pct": 62.0, "tasa_calificacion_leads_pct": 16.9, "citas_agendadas": 42, "tasa_escalamiento_critico_pct": 16.2, "cobertura_rag_pct": 87.0 },
+        { "mes": "2026-09", "etiqueta": "Mes 4", "conversaciones_totales": 1480, "ahorro_operativo_neto_usd": 1089, "pipeline_generado_usd": 14040, "tasa_deflexion_pct": 67.0, "tasa_calificacion_leads_pct": 17.6, "citas_agendadas": 51, "tasa_escalamiento_critico_pct": 13.8, "cobertura_rag_pct": 89.5 },
+        { "mes": "2026-10", "etiqueta": "Mes 5", "conversaciones_totales": 1660, "ahorro_operativo_neto_usd": 1363, "pipeline_generado_usd": 15660, "tasa_deflexion_pct": 70.5, "tasa_calificacion_leads_pct": 17.5, "citas_agendadas": 58, "tasa_escalamiento_critico_pct": 12.1, "cobertura_rag_pct": 91.2 },
+        { "mes": "2026-11", "etiqueta": "Mes 6", "conversaciones_totales": 1850, "ahorro_operativo_neto_usd": 1655, "pipeline_generado_usd": 16740, "tasa_deflexion_pct": 72.4, "tasa_calificacion_leads_pct": 16.8, "citas_agendadas": 64, "tasa_escalamiento_critico_pct": 11.0, "cobertura_rag_pct": 92.5 }
+      ]
+    };
+
+    // Estado mutable para pruebas/edición en vivo
+    let workingData = JSON.parse(JSON.stringify(SOURCE_DATA));
+    let editedMonths = new Set();
+    let selectedMonthIdx = workingData.serie_mensual.length - 1; // Por defecto 2026-11 / Mes 6
+
+    // Definición de los 7 KPIs principales
+    const KPI_CONFIG = [
+      {
+        key: "ahorro_operativo_neto_usd",
+        goalKey: "ahorro_operativo_neto_usd_min",
+        title: "Ahorro Operativo Neto",
+        mode: "min",
+        format: "currency",
+        metaText: "≥ $1,500"
+      },
+      {
+        key: "pipeline_generado_usd",
+        goalKey: "pipeline_generado_usd_min",
+        title: "Pipeline Generado",
+        mode: "min",
+        format: "currency",
+        metaText: "≥ $15,000"
+      },
+      {
+        key: "tasa_deflexion_pct",
+        goalKey: "tasa_deflexion_pct_min",
+        title: "Tasa de Deflexión",
+        mode: "min",
+        format: "percent",
+        metaText: "≥ 70.0%"
+      },
+      {
+        key: "tasa_calificacion_leads_pct",
+        goalKey: "tasa_calificacion_leads_pct_min",
+        title: "Tasa de Calificación de Leads",
+        mode: "min",
+        format: "percent",
+        metaText: "≥ 18.0%"
+      },
+      {
+        key: "citas_agendadas",
+        goalKey: "citas_agendadas_min",
+        title: "Citas Agendadas",
+        mode: "min",
+        format: "integer",
+        metaText: "≥ 60"
+      },
+      {
+        key: "tasa_escalamiento_critico_pct",
+        goalKey: "tasa_escalamiento_critico_pct_max",
+        title: "Tasa de Escalamiento Crítico",
+        mode: "max",
+        format: "percent",
+        metaText: "≤ 15.0%"
+      },
+      {
+        key: "cobertura_rag_pct",
+        goalKey: "cobertura_rag_pct_min",
+        title: "Cobertura RAG",
+        mode: "min",
+        format: "percent",
+        metaText: "≥ 90.0%"
+      }
+    ];
+
+    // =========================================================================
+    // UTILIDADES DE FORMATO Y SEMÁFORO
+    // =========================================================================
+    function formatMetricValue(val, fmt) {
+      if (val === null || val === undefined || Number.isNaN(Number(val))) return "N/A";
+      const num = Number(val);
+      if (fmt === "currency") return "$" + num.toLocaleString("en-US", { maximumFractionDigits: 0 });
+      if (fmt === "integer") return num.toLocaleString("en-US", { maximumFractionDigits: 0 });
+      if (fmt === "percent") return num.toFixed(1) + "%";
+      return String(num);
+    }
+
+    function formatSignedDelta(diff, fmt) {
+      const n = Number(diff);
+      const sign = n > 0 ? "+" : n < 0 ? "-" : "";
+      const abs = Math.abs(n);
+      if (fmt === "currency") return `${sign}$${abs.toLocaleString("en-US", { maximumFractionDigits: 0 })}`;
+      if (fmt === "integer") return `${sign}${abs.toLocaleString("en-US", { maximumFractionDigits: 0 })}`;
+      if (fmt === "percent") return `${sign}${abs.toFixed(1)}%`;
+      return `${sign}${abs}`;
+    }
+
+    function formatPctChange(curr, base) {
+      if (base === null || base === undefined || Number(base) === 0) {
+        return Number(curr) > 0 ? "+100.0%" : "0.0%";
+      }
+      const pct = ((Number(curr) - Number(base)) / Math.abs(Number(base))) * 100;
+      const sign = pct > 0 ? "+" : "";
+      return `${sign}${pct.toFixed(1)}%`;
+    }
+
+    // Evalúa Verde (meta cumplida), Ámbar (>= 80% de la meta) y Rojo (< 80%)
+    function evaluateGoalSemaphore(value, goal, mode) {
+      const val = Number(value);
+      const target = Number(goal);
+
+      if (mode === "min") {
+        const pctOfGoal = target > 0 ? (val / target) * 100 : 100;
+        if (val >= target) {
+          return {
+            code: "green",
+            label: "Verde · Meta cumplida",
+            barPct: Math.min(100, Math.round(pctOfGoal)),
+            pctOfGoal: Math.round(pctOfGoal),
+            badgeClass: "bg-emerald-100 text-emerald-800 border-emerald-200",
+            dotClass: "bg-emerald-500",
+            barClass: "bg-emerald-500"
+          };
+        }
+        if (pctOfGoal >= 80) {
+          return {
+            code: "amber",
+            label: "Ámbar · Avance ≥80%",
+            barPct: Math.round(pctOfGoal),
+            pctOfGoal: Math.round(pctOfGoal),
+            badgeClass: "bg-amber-100 text-amber-800 border-amber-200",
+            dotClass: "bg-amber-500",
+            barClass: "bg-amber-500"
+          };
+        }
+        return {
+          code: "red",
+          label: "Rojo · <80% meta",
+          barPct: Math.max(5, Math.round(pctOfGoal)),
+          pctOfGoal: Math.round(pctOfGoal),
+          badgeClass: "bg-rose-100 text-rose-800 border-rose-200",
+          dotClass: "bg-rose-500",
+          barClass: "bg-rose-500"
+        };
+      } else {
+        // Meta máxima (ej. tasa_escalamiento_critico_pct_max <= 15.0%)
+        if (val <= target) {
+          const compliance = val > 0 ? Math.min(100, Math.round((target / val) * 100)) : 100;
+          return {
+            code: "green",
+            label: "Verde · Meta cumplida",
+            barPct: 100,
+            pctOfGoal: compliance,
+            badgeClass: "bg-emerald-100 text-emerald-800 border-emerald-200",
+            dotClass: "bg-emerald-500",
+            barClass: "bg-emerald-500"
+          };
+        }
+        const closeness = val > 0 ? (target / val) * 100 : 0;
+        if (closeness >= 80) {
+          return {
+            code: "amber",
+            label: "Ámbar · Avance ≥80%",
+            barPct: Math.round(closeness),
+            pctOfGoal: Math.round(closeness),
+            badgeClass: "bg-amber-100 text-amber-800 border-amber-200",
+            dotClass: "bg-amber-500",
+            barClass: "bg-amber-500"
+          };
+        }
+        return {
+          code: "red",
+          label: "Rojo · <80% meta",
+          barPct: Math.max(8, Math.round(closeness)),
+          pctOfGoal: Math.round(closeness),
+          badgeClass: "bg-rose-100 text-rose-800 border-rose-200",
+          dotClass: "bg-rose-500",
+          barClass: "bg-rose-500"
+        };
+      }
+    }
+
+    function isImprovement(mode, delta) {
+      if (Number(delta) === 0) return null;
+      return mode === "min" ? Number(delta) > 0 : Number(delta) < 0;
+    }
+
+    // =========================================================================
+    // FUNCIÓN REQUERIDA: generarNarrativaTresParrafos(datosMes, contexto)
+    // =========================================================================
+    function generarNarrativaTresParrafos(datosMes, contexto) {
+      const { linea_base, metas_objetivo, mes_anterior, indice_mes } = contexto;
+      const fmtCurr = (n) => "$" + Number(n).toLocaleString("en-US", { maximumFractionDigits: 0 });
+      const fmtPct = (n) => Number(n).toFixed(1) + "%";
+
+      // Evaluar metas del mes
+      const cumplidos = [];
+      const pendientes = [];
+
+      if (datosMes.ahorro_operativo_neto_usd >= metas_objetivo.ahorro_operativo_neto_usd_min) {
+        cumplidos.push(`ahorro operativo neto (${fmtCurr(datosMes.ahorro_operativo_neto_usd)} vs. meta ≥ ${fmtCurr(metas_objetivo.ahorro_operativo_neto_usd_min)})`);
+      } else {
+        pendientes.push(`ahorro operativo neto (${fmtCurr(datosMes.ahorro_operativo_neto_usd)} de ${fmtCurr(metas_objetivo.ahorro_operativo_neto_usd_min)})`);
+      }
+
+      if (datosMes.pipeline_generado_usd >= metas_objetivo.pipeline_generado_usd_min) {
+        cumplidos.push(`pipeline generado (${fmtCurr(datosMes.pipeline_generado_usd)} vs. meta ≥ ${fmtCurr(metas_objetivo.pipeline_generado_usd_min)})`);
+      } else {
+        pendientes.push(`pipeline generado (${fmtCurr(datosMes.pipeline_generado_usd)} de ${fmtCurr(metas_objetivo.pipeline_generado_usd_min)})`);
+      }
+
+      if (datosMes.tasa_deflexion_pct >= metas_objetivo.tasa_deflexion_pct_min) {
+        cumplidos.push(`tasa de deflexión (${fmtPct(datosMes.tasa_deflexion_pct)} vs. meta ≥ ${fmtPct(metas_objetivo.tasa_deflexion_pct_min)})`);
+      } else {
+        pendientes.push(`tasa de deflexión (${fmtPct(datosMes.tasa_deflexion_pct)} de ${fmtPct(metas_objetivo.tasa_deflexion_pct_min)})`);
+      }
+
+      if (datosMes.tasa_calificacion_leads_pct >= metas_objetivo.tasa_calificacion_leads_pct_min) {
+        cumplidos.push(`tasa de calificación de leads (${fmtPct(datosMes.tasa_calificacion_leads_pct)} vs. meta ≥ ${fmtPct(metas_objetivo.tasa_calificacion_leads_pct_min)})`);
+      } else {
+        pendientes.push(`tasa de calificación de leads (${fmtPct(datosMes.tasa_calificacion_leads_pct)} de ${fmtPct(metas_objetivo.tasa_calificacion_leads_pct_min)})`);
+      }
+
+      if (datosMes.citas_agendadas >= metas_objetivo.citas_agendadas_min) {
+        cumplidos.push(`citas agendadas (${datosMes.citas_agendadas} vs. meta ≥ ${metas_objetivo.citas_agendadas_min})`);
+      } else {
+        pendientes.push(`citas agendadas (${datosMes.citas_agendadas} de ${metas_objetivo.citas_agendadas_min})`);
+      }
+
+      if (datosMes.tasa_escalamiento_critico_pct <= metas_objetivo.tasa_escalamiento_critico_pct_max) {
+        cumplidos.push(`escalamiento crítico (${fmtPct(datosMes.tasa_escalamiento_critico_pct)} bajo el tope ≤ ${fmtPct(metas_objetivo.tasa_escalamiento_critico_pct_max)})`);
+      } else {
+        pendientes.push(`escalamiento crítico (${fmtPct(datosMes.tasa_escalamiento_critico_pct)} sobre el tope ≤ ${fmtPct(metas_objetivo.tasa_escalamiento_critico_pct_max)})`);
+      }
+
+      if (datosMes.cobertura_rag_pct >= metas_objetivo.cobertura_rag_pct_min) {
+        cumplidos.push(`cobertura RAG (${fmtPct(datosMes.cobertura_rag_pct)} vs. meta ≥ ${fmtPct(metas_objetivo.cobertura_rag_pct_min)})`);
+      } else {
+        pendientes.push(`cobertura RAG (${fmtPct(datosMes.cobertura_rag_pct)} de ${fmtPct(metas_objetivo.cobertura_rag_pct_min)})`);
+      }
+
+      const convGrowthVsBase = formatPctChange(datosMes.conversaciones_totales, linea_base.conversaciones_totales);
+      const prevComparisonText = mes_anterior
+        ? `Frente a ${mes_anterior.mes} (${mes_anterior.etiqueta}), las conversaciones pasaron de ${mes_anterior.conversaciones_totales.toLocaleString("en-US")} a ${datosMes.conversaciones_totales.toLocaleString("en-US")} (${formatPctChange(datosMes.conversaciones_totales, mes_anterior.conversaciones_totales)}), el ahorro neto varió en ${formatPctChange(datosMes.ahorro_operativo_neto_usd, mes_anterior.ahorro_operativo_neto_usd)} y el pipeline varió en ${formatPctChange(datosMes.pipeline_generado_usd, mes_anterior.pipeline_generado_usd)}.`
+        : `Corresponde al primer mes de operación (${datosMes.etiqueta}) medido frente a la línea base ${linea_base.periodo}.`;
+
+      // PÁRRAFO 1: Qué pasó en el mes
+      const parrafo1 = `En ${datosMes.mes} (${datosMes.etiqueta}), el asistente conversacional en WhatsApp, Instagram y Web gestionó ${datosMes.conversaciones_totales.toLocaleString("en-US")} conversaciones (${convGrowthVsBase} frente a la línea base de ${linea_base.conversaciones_totales.toLocaleString("en-US")}), registrando un ahorro operativo neto de ${fmtCurr(datosMes.ahorro_operativo_neto_usd)}, un pipeline generado de ${fmtCurr(datosMes.pipeline_generado_usd)} y ${datosMes.citas_agendadas} citas agendadas. ${prevComparisonText} En cuanto a metas objetivo, se cumplieron ${cumplidos.length} de 7 indicadores${cumplidos.length ? ` (${cumplidos.join("; ")})` : ""}, quedando ${pendientes.length} por consolidar${pendientes.length ? `: ${pendientes.join("; ")}` : ""}.`;
+
+      // PÁRRAFO 2: Por qué pasó
+      const deltaEscalamientoBase = (datosMes.tasa_escalamiento_critico_pct - linea_base.tasa_escalamiento_critico_pct).toFixed(1);
+      const signEscBase = Number(deltaEscalamientoBase) > 0 ? "+" : "";
+      const califNota = datosMes.tasa_calificacion_leads_pct < metas_objetivo.tasa_calificacion_leads_pct_min
+        ? `aunque la tasa de calificación de leads se situó en ${fmtPct(datosMes.tasa_calificacion_leads_pct)} frente a la meta de ${fmtPct(metas_objetivo.tasa_calificacion_leads_pct_min)} a medida que creció el volumen total de consultas entrantes`
+        : `apoyado por una tasa de calificación de leads sólida del ${fmtPct(datosMes.tasa_calificacion_leads_pct)}`;
+
+      const parrafo2 = `Este comportamiento responde a la madurez progresiva de la base de conocimiento y del flujo conversacional: la cobertura RAG alcanzó ${fmtPct(datosMes.cobertura_rag_pct)}, impulsando la tasa de deflexión hasta ${fmtPct(datosMes.tasa_deflexion_pct)} (frente a ${fmtPct(linea_base.tasa_deflexion_pct)} en ${linea_base.periodo}) y reduciendo el escalamiento crítico a ${fmtPct(datosMes.tasa_escalamiento_critico_pct)} (${signEscBase}${deltaEscalamientoBase}% vs. la línea base del ${fmtPct(linea_base.tasa_escalamiento_critico_pct)}). El mayor tráfico omnicanal elevó el volumen absoluto de citas y pipeline, ${califNota}, reflejando que el crecimiento de conversaciones amplía tanto la demanda resuelta automáticamente como los casos que requieren afinamiento de captura comercial.`;
+
+      // PÁRRAFO 3: Qué decisión se recomienda
+      let decisionConcreta = "";
+      if (datosMes.tasa_calificacion_leads_pct < metas_objetivo.tasa_calificacion_leads_pct_min && datosMes.tasa_deflexion_pct >= metas_objetivo.tasa_deflexion_pct_min) {
+        decisionConcreta = `Se recomienda ajustar las preguntas de calificación temprana y el disparador de agendamiento en WhatsApp, Instagram y Web para elevar la tasa de calificación de leads desde ${fmtPct(datosMes.tasa_calificacion_leads_pct)} hacia la meta del ${fmtPct(metas_objetivo.tasa_calificacion_leads_pct_min)}, manteniendo la cobertura RAG por encima de ${fmtPct(metas_objetivo.cobertura_rag_pct_min)} y auditando el ${fmtPct(datosMes.tasa_escalamiento_critico_pct)} de escalamientos críticos para convertir más conversaciones en citas cerradas.`;
+      } else if (datosMes.cobertura_rag_pct < metas_objetivo.cobertura_rag_pct_min || datosMes.tasa_escalamiento_critico_pct > metas_objetivo.tasa_escalamiento_critico_pct_max) {
+        decisionConcreta = `Se recomienda priorizar la actualización de documentos, catálogos y políticas en el RAG para llevar la cobertura del ${fmtPct(datosMes.cobertura_rag_pct)} a ≥ ${fmtPct(metas_objetivo.cobertura_rag_pct_min)} y reducir la tasa de escalamiento crítico de ${fmtPct(datosMes.tasa_escalamiento_critico_pct)} a ≤ ${fmtPct(metas_objetivo.tasa_escalamiento_critico_pct_max)}, reasignando el tiempo liberado del equipo hacia el seguimiento de leads calificados.`;
+      } else {
+        decisionConcreta = `Se recomienda estandarizar los flujos conversacionales y de agendamiento vigentes como referencia operativa, escalar campañas hacia los canales con mayor conversión y revisar semanalmente los casos escalados para sostener el cumplimiento de las 7 metas del proyecto.`;
+      }
+
+      const parrafo3 = `Para el cierre de ${datosMes.mes} (registro ${indice_mes + 1} de ${contexto.total_meses}), ${decisionConcreta}`;
+
+      return [parrafo1, parrafo2, parrafo3];
+    }
+
+    // =========================================================================
+    // RENDERIZADO DE INTERFAZ
+    // =========================================================================
+    function showToast(msg) {
+      const el = document.getElementById("toastNotice");
+      document.getElementById("toastText").textContent = msg;
+      el.classList.remove("hidden");
+      el.classList.add("flex");
+      clearTimeout(window.__toastTimeout);
+      window.__toastTimeout = setTimeout(() => {
+        el.classList.add("hidden");
+        el.classList.remove("flex");
+      }, 2800);
+    }
+
+    function renderMonthSelector() {
+      const sel = document.getElementById("monthSelector");
+      sel.innerHTML = "";
+      workingData.serie_mensual.forEach((item, idx) => {
+        const opt = document.createElement("option");
+        opt.value = idx;
+        opt.textContent = `${item.mes} (${item.etiqueta})`;
+        if (idx === selectedMonthIdx) opt.selected = true;
+        sel.appendChild(opt);
+      });
+    }
+
+    function renderContextBand() {
+      const curr = workingData.serie_mensual[selectedMonthIdx];
+      const base = workingData.linea_base;
+      const prev = selectedMonthIdx > 0 ? workingData.serie_mensual[selectedMonthIdx - 1] : null;
+
+      document.getElementById("periodPill").textContent = `${curr.mes} · ${curr.etiqueta}`;
+      document.getElementById("periodConversations").textContent = curr.conversaciones_totales.toLocaleString("en-US");
+
+      const deltaBasePct = formatPctChange(curr.conversaciones_totales, base.conversaciones_totales);
+      const prevPart = prev
+        ? ` · ${formatPctChange(curr.conversaciones_totales, prev.conversaciones_totales)} vs. ${prev.mes}`
+        : "";
+      document.getElementById("periodConvDelta").textContent = `(${deltaBasePct} vs. Mes 0${prevPart})`;
+
+      const modEl = document.getElementById("modifiedIndicator");
+      if (editedMonths.has(curr.mes)) modEl.classList.remove("hidden");
+      else modEl.classList.add("hidden");
+    }
+
+    function renderKpiCards() {
+      const curr = workingData.serie_mensual[selectedMonthIdx];
+      const base = workingData.linea_base;
+      const prev = selectedMonthIdx > 0 ? workingData.serie_mensual[selectedMonthIdx - 1] : null;
+      const metas = workingData.metas_objetivo;
+
+      const grid = document.getElementById("kpiCardsGrid");
+      grid.innerHTML = "";
+
+      KPI_CONFIG.forEach((kpi) => {
+        const val = curr[kpi.key];
+        const baseVal = base[kpi.key];
+        const goalVal = metas[kpi.goalKey];
+        const sem = evaluateGoalSemaphore(val, goalVal, kpi.mode);
+
+        // Comparación vs Línea Base (Pre-IA / Mes 0)
+        let vsBaseHtml = "";
+        if (baseVal === null || baseVal === undefined) {
+          vsBaseHtml = `<span class="text-slate-400">Sin línea base (N/A)</span>`;
+        } else {
+          const diffBase = Number(val) - Number(baseVal);
+          const impBase = isImprovement(kpi.mode, diffBase);
+          const clsBase = impBase === null ? "text-slate-600" : impBase ? "text-emerald-700" : "text-rose-700";
+          const detailBase = kpi.format === "percent"
+            ? `${formatSignedDelta(diffBase, "percent")}`
+            : `${formatSignedDelta(diffBase, kpi.format)} (${formatPctChange(val, baseVal)})`;
+          vsBaseHtml = `<span class="font-bold ${clsBase} tabular-nums">${detailBase}</span>`;
+        }
+
+        // Comparación vs Mes Anterior
+        let vsPrevHtml = `<span class="text-slate-400">Primer mes de serie</span>`;
+        if (prev) {
+          const prevVal = prev[kpi.key];
+          const diffPrev = Number(val) - Number(prevVal);
+          const impPrev = isImprovement(kpi.mode, diffPrev);
+          const clsPrev = impPrev === null ? "text-slate-600" : impPrev ? "text-emerald-700" : "text-rose-700";
+          const detailPrev = kpi.format === "percent"
+            ? `${formatSignedDelta(diffPrev, "percent")}`
+            : `${formatSignedDelta(diffPrev, kpi.format)} (${formatPctChange(val, prevVal)})`;
+          vsPrevHtml = `<span class="font-semibold ${clsPrev} tabular-nums">${detailPrev}</span>`;
+        }
+
+        const card = document.createElement("article");
+        card.className = "rounded-2xl bg-white border border-slate-200/90 card-shadow p-4 sm:p-5 flex flex-col justify-between transition hover:border-indigo-300";
+        card.innerHTML = `
+          <div>
+            <div class="flex items-start justify-between gap-2">
+              <h3 class="text-xs sm:text-sm font-bold text-slate-800 leading-snug">${kpi.title}</h3>
+              <span class="shrink-0 inline-flex items-center gap-1.5 rounded-full border px-2 py-0.5 text-[10px] font-bold ${sem.badgeClass}">
+                <span class="h-1.5 w-1.5 rounded-full ${sem.dotClass}"></span>
+                ${sem.code.toUpperCase()}
+              </span>
+            </div>
+
+            <div class="mt-3 flex items-baseline justify-between gap-2">
+              <span class="text-2xl sm:text-3xl font-extrabold tracking-tight text-slate-900 tabular-nums">
+                ${formatMetricValue(val, kpi.format)}
+              </span>
+              <span class="text-xs font-semibold text-slate-500 tabular-nums">
+                Meta: ${kpi.metaText}
+              </span>
+            </div>
+          </div>
+
+          <div class="mt-4 pt-3 border-t border-slate-100 space-y-1.5 text-xs">
+            <div class="flex items-center justify-between gap-2">
+              <span class="text-slate-500">vs. Base (Mes 0):</span>
+              ${vsBaseHtml}
+            </div>
+            <div class="flex items-center justify-between gap-2">
+              <span class="text-slate-500">vs. Mes anterior:</span>
+              ${vsPrevHtml}
+            </div>
+          </div>
+        `;
+        grid.appendChild(card);
+      });
+    }
+
+    function renderTrafficTable() {
+      const curr = workingData.serie_mensual[selectedMonthIdx];
+      const base = workingData.linea_base;
+      const metas = workingData.metas_objetivo;
+      const tbody = document.getElementById("trafficTableBody");
+      tbody.innerHTML = "";
+
+      let counts = { green: 0, amber: 0, red: 0 };
+
+      KPI_CONFIG.forEach((kpi) => {
+        const val = curr[kpi.key];
+        const baseVal = base[kpi.key];
+        const goalVal = metas[kpi.goalKey];
+        const sem = evaluateGoalSemaphore(val, goalVal, kpi.mode);
+        counts[sem.code]++;
+
+        let gapText = "";
+        if (kpi.mode === "min") {
+          const diff = Number(val) - Number(goalVal);
+          gapText = diff >= 0
+            ? (diff === 0 ? "En meta" : `+${formatMetricValue(diff, kpi.format)} sobre meta`)
+            : `${formatSignedDelta(diff, kpi.format)} vs. meta`;
+        } else {
+          const diff = Number(val) - Number(goalVal);
+          gapText = diff <= 0
+            ? `${Math.abs(diff).toFixed(1)}% bajo tope`
+            : `+${diff.toFixed(1)}% sobre tope`;
+        }
+
+        const tr = document.createElement("tr");
+        tr.className = "hover:bg-slate-50/80 transition";
+        tr.innerHTML = `
+          <td class="py-3.5 px-5 font-bold text-slate-900">${kpi.title}</td>
+          <td class="py-3.5 px-3 text-right text-slate-600 tabular-nums">${formatMetricValue(baseVal, kpi.format)}</td>
+          <td class="py-3.5 px-3 text-right font-extrabold text-slate-900 tabular-nums">${formatMetricValue(val, kpi.format)}</td>
+          <td class="py-3.5 px-3 text-right font-semibold text-slate-700 tabular-nums">${kpi.metaText}</td>
+          <td class="py-3.5 px-4">
+            <div class="flex items-center gap-2">
+              <div class="flex-1 h-2.5 rounded-full bg-slate-100 overflow-hidden border border-slate-200/70">
+                <div class="h-full ${sem.barClass} rounded-full transition-all duration-300" style="width: ${sem.barPct}%"></div>
+              </div>
+              <span class="text-[11px] font-bold text-slate-700 tabular-nums w-10 text-right">${sem.pctOfGoal}%</span>
+            </div>
+          </td>
+          <td class="py-3.5 px-3 text-right text-xs font-semibold text-slate-700 tabular-nums">${gapText}</td>
+          <td class="py-3.5 px-5 text-center">
+            <span class="inline-flex items-center gap-1.5 rounded-full border px-2.5 py-1 text-xs font-bold ${sem.badgeClass}">
+              <span class="h-2 w-2 rounded-full ${sem.dotClass}"></span>
+              ${sem.label}
+            </span>
+          </td>
+        `;
+        tbody.appendChild(tr);
+      });
+
+      document.getElementById("trafficCounters").innerHTML = `
+        <span class="rounded-full bg-emerald-100 text-emerald-800 border border-emerald-200 px-3 py-1">${counts.green} Verde</span>
+        <span class="rounded-full bg-amber-100 text-amber-800 border border-amber-200 px-3 py-1">${counts.amber} Ámbar</span>
+        <span class="rounded-full bg-rose-100 text-rose-800 border border-rose-200 px-3 py-1">${counts.red} Rojo</span>
+      `;
+    }
+
+    // =========================================================================
+    // GRÁFICOS DE TENDENCIA (CHART.JS)
+    // =========================================================================
+    let chartFin = null;
+    let chartRates = null;
+    let chartAppChats = null;
+
+    function renderCharts() {
+      const serie = workingData.serie_mensual;
+      const metas = workingData.metas_objetivo;
+      const labels = serie.map((d) => `${d.mes} (${d.etiqueta})`);
+
+      const onChartClick = (_evt, elements) => {
+        if (elements && elements.length > 0) {
+          const idx = elements[0].index;
+          if (typeof idx === "number" && idx >= 0 && idx < serie.length) {
+            selectedMonthIdx = idx;
+            refreshDashboard();
+          }
+        }
+      };
+
+      // (a) Impacto Financiero: Ahorro Operativo Neto y Pipeline Generado vs. Metas
+      const ctxFin = document.getElementById("chartFinancial").getContext("2d");
+      if (chartFin) chartFin.destroy();
+      chartFin = new Chart(ctxFin, {
+        data: {
+          labels,
+          datasets: [
+            {
+              type: "bar",
+              label: "Pipeline Generado ($ USD)",
+              data: serie.map((d) => d.pipeline_generado_usd),
+              yAxisID: "y",
+              backgroundColor: serie.map((_, i) => i === selectedMonthIdx ? "#4f46e5" : "#a5b4fc"),
+              borderRadius: 6
+            },
+            {
+              type: "line",
+              label: "Meta Pipeline ($15,000)",
+              data: serie.map(() => metas.pipeline_generado_usd_min),
+              yAxisID: "y",
+              borderColor: "#312e81",
+              borderDash: [6, 5],
+              borderWidth: 2,
+              pointRadius: 0
+            },
+            {
+              type: "bar",
+              label: "Ahorro Operativo Neto ($ USD)",
+              data: serie.map((d) => d.ahorro_operativo_neto_usd),
+              yAxisID: "y1",
+              backgroundColor: serie.map((_, i) => i === selectedMonthIdx ? "#059669" : "#6ee7b7"),
+              borderRadius: 6
+            },
+            {
+              type: "line",
+              label: "Meta Ahorro Neto ($1,500)",
+              data: serie.map(() => metas.ahorro_operativo_neto_usd_min),
+              yAxisID: "y1",
+              borderColor: "#065f46",
+              borderDash: [4, 4],
+              borderWidth: 2,
+              pointRadius: 0
+            }
+          ]
+        },
+        options: {
+          responsive: true,
+          maintainAspectRatio: false,
+          onClick: onChartClick,
+          interaction: { mode: "index", intersect: false },
+          plugins: {
+            legend: { position: "bottom", labels: { boxWidth: 12, font: { family: "Inter", size: 11 } } },
+            tooltip: {
+              callbacks: {
+                label: (ctx) => ` ${ctx.dataset.label}: $${Number(ctx.parsed.y).toLocaleString("en-US")}`
+              }
+            }
+          },
+          scales: {
+            x: { ticks: { font: { family: "Inter", size: 11 } } },
+            y: {
+              type: "linear",
+              position: "left",
+              beginAtZero: true,
+              suggestedMax: 19000,
+              ticks: { callback: (v) => "$" + Number(v).toLocaleString("en-US"), font: { size: 11 } }
+            },
+            y1: {
+              type: "linear",
+              position: "right",
+              beginAtZero: true,
+              suggestedMax: 2100,
+              grid: { drawOnChartArea: false },
+              ticks: { callback: (v) => "$" + Number(v).toLocaleString("en-US"), color: "#059669", font: { size: 11 } }
+            }
+          }
+        }
+      });
+
+      // (b) Tasas Operativas y Cobertura RAG (%) + líneas de meta
+      const ctxRates = document.getElementById("chartRatesRag").getContext("2d");
+      if (chartRates) chartRates.destroy();
+      chartRates = new Chart(ctxRates, {
+        type: "line",
+        data: {
+          labels,
+          datasets: [
+            {
+              label: "Cobertura RAG (%)",
+              data: serie.map((d) => d.cobertura_rag_pct),
+              borderColor: "#2563eb",
+              backgroundColor: "#2563eb",
+              borderWidth: 2.5,
+              tension: 0.3,
+              pointRadius: serie.map((_, i) => i === selectedMonthIdx ? 6.5 : 4)
+            },
+            {
+              label: "Tasa de Deflexión (%)",
+              data: serie.map((d) => d.tasa_deflexion_pct),
+              borderColor: "#10b981",
+              backgroundColor: "#10b981",
+              borderWidth: 2.5,
+              tension: 0.3,
+              pointRadius: serie.map((_, i) => i === selectedMonthIdx ? 6.5 : 4)
+            },
+            {
+              label: "Calificación de Leads (%)",
+              data: serie.map((d) => d.tasa_calificacion_leads_pct),
+              borderColor: "#f59e0b",
+              backgroundColor: "#f59e0b",
+              borderWidth: 2.5,
+              tension: 0.3,
+              pointRadius: serie.map((_, i) => i === selectedMonthIdx ? 6.5 : 4)
+            },
+            {
+              label: "Escalamiento Crítico (%)",
+              data: serie.map((d) => d.tasa_escalamiento_critico_pct),
+              borderColor: "#e11d48",
+              backgroundColor: "#e11d48",
+              borderWidth: 2.5,
+              tension: 0.3,
+              pointRadius: serie.map((_, i) => i === selectedMonthIdx ? 6.5 : 4)
+            },
+            {
+              label: "Meta RAG (90%) / Deflexión (70%)",
+              data: serie.map(() => metas.cobertura_rag_pct_min),
+              borderColor: "rgba(37, 99, 235, 0.45)",
+              borderDash: [5, 5],
+              borderWidth: 1.5,
+              pointRadius: 0,
+              fill: false
+            },
+            {
+              label: "Tope Escalamiento (15%)",
+              data: serie.map(() => metas.tasa_escalamiento_critico_pct_max),
+              borderColor: "rgba(225, 29, 72, 0.55)",
+              borderDash: [3, 4],
+              borderWidth: 1.5,
+              pointRadius: 0,
+              fill: false
+            }
+          ]
+        },
+        options: {
+          responsive: true,
+          maintainAspectRatio: false,
+          onClick: onChartClick,
+          interaction: { mode: "index", intersect: false },
+          plugins: {
+            legend: { position: "bottom", labels: { boxWidth: 10, font: { family: "Inter", size: 10.5 } } },
+            tooltip: {
+              callbacks: {
+                label: (ctx) => ` ${ctx.dataset.label}: ${Number(ctx.parsed.y).toFixed(1)}%`
+              }
+            }
+          },
+          scales: {
+            x: { ticks: { font: { family: "Inter", size: 10.5 } } },
+            y: {
+              beginAtZero: true,
+              suggestedMax: 100,
+              ticks: { callback: (v) => v + "%", font: { size: 11 } }
+            }
+          }
+        }
+      });
+
+      // (c) Citas Agendadas vs. Meta (60) y Conversaciones Totales
+      const ctxAppChats = document.getElementById("chartAppointmentsChats").getContext("2d");
+      if (chartAppChats) chartAppChats.destroy();
+      chartAppChats = new Chart(ctxAppChats, {
+        data: {
+          labels,
+          datasets: [
+            {
+              type: "bar",
+              label: "Citas Agendadas",
+              data: serie.map((d) => d.citas_agendadas),
+              yAxisID: "y",
+              backgroundColor: serie.map((_, i) => i === selectedMonthIdx ? "#0284c7" : "#7dd3fc"),
+              borderRadius: 6
+            },
+            {
+              type: "line",
+              label: "Meta Citas (60)",
+              data: serie.map(() => metas.citas_agendadas_min),
+              yAxisID: "y",
+              borderColor: "#dc2626",
+              borderDash: [6, 5],
+              borderWidth: 2,
+              pointRadius: 0
+            },
+            {
+              type: "line",
+              label: "Conversaciones Totales",
+              data: serie.map((d) => d.conversaciones_totales),
+              yAxisID: "y1",
+              borderColor: "#7c3aed",
+              backgroundColor: "#7c3aed",
+              borderWidth: 2.5,
+              tension: 0.3,
+              pointRadius: serie.map((_, i) => i === selectedMonthIdx ? 6 : 4)
+            }
+          ]
+        },
+        options: {
+          responsive: true,
+          maintainAspectRatio: false,
+          onClick: onChartClick,
+          interaction: { mode: "index", intersect: false },
+          plugins: {
+            legend: { position: "bottom", labels: { boxWidth: 12, font: { family: "Inter", size: 11 } } },
+            tooltip: {
+              callbacks: {
+                label: (ctx) => {
+                  if (ctx.dataset.yAxisID === "y") return ` ${ctx.dataset.label}: ${ctx.parsed.y}`;
+                  return ` ${ctx.dataset.label}: ${Number(ctx.parsed.y).toLocaleString("en-US")} conv.`;
+                }
+              }
+            }
+          },
+          scales: {
+            x: { ticks: { font: { family: "Inter", size: 10.5 } } },
+            y: {
+              type: "linear",
+              position: "left",
+              beginAtZero: true,
+              suggestedMax: 80,
+              ticks: { font: { size: 11 } }
+            },
+            y1: {
+              type: "linear",
+              position: "right",
+              beginAtZero: true,
+              suggestedMax: 2100,
+              grid: { drawOnChartArea: false },
+              ticks: { color: "#7c3aed", font: { size: 11 } }
+            }
+          }
+        }
+      });
+    }
+
+    function renderNarrativeAndJson() {
+      const curr = workingData.serie_mensual[selectedMonthIdx];
+      const contexto = {
+        proyecto: workingData.proyecto,
+        moneda: workingData.moneda,
+        linea_base: workingData.linea_base,
+        metas_objetivo: workingData.metas_objetivo,
+        mes_anterior: selectedMonthIdx > 0 ? workingData.serie_mensual[selectedMonthIdx - 1] : null,
+        indice_mes: selectedMonthIdx,
+        total_meses: workingData.serie_mensual.length
+      };
+
+      const paragraphs = generarNarrativaTresParrafos(curr, contexto);
+      const labels = [
+        { tag: "1. Qué pasó en el mes", cls: "bg-slate-50 border-slate-200" },
+        { tag: "2. Por qué pasó", cls: "bg-indigo-50/60 border-indigo-100" },
+        { tag: "3. Qué decisión se recomienda", cls: "bg-emerald-50/60 border-emerald-100" }
+      ];
+
+      const container = document.getElementById("narrativeThreeParagraphs");
+      container.innerHTML = paragraphs.map((p, idx) => `
+        <div class="rounded-xl border p-4 ${labels[idx].cls}">
+          <div class="text-[11px] font-extrabold uppercase tracking-wider text-slate-500 mb-1.5">${labels[idx].tag}</div>
+          <p class="text-slate-800">${p}</p>
+        </div>
+      `).join("");
+
+      document.getElementById("jsonMonthCaption").textContent = `Registro ${curr.mes} (${curr.etiqueta})`;
+      document.getElementById("monthJsonView").textContent = JSON.stringify(curr, null, 2);
+    }
+
+    function populateEditorForm() {
+      const curr = workingData.serie_mensual[selectedMonthIdx];
+      document.getElementById("editorMonthTitle").textContent = `${curr.mes} · ${curr.etiqueta}`;
+      document.getElementById("edit_conversaciones").value = curr.conversaciones_totales;
+      document.getElementById("edit_ahorro").value = curr.ahorro_operativo_neto_usd;
+      document.getElementById("edit_pipeline").value = curr.pipeline_generado_usd;
+      document.getElementById("edit_deflexion").value = curr.tasa_deflexion_pct;
+      document.getElementById("edit_calificacion").value = curr.tasa_calificacion_leads_pct;
+      document.getElementById("edit_citas").value = curr.citas_agendadas;
+      document.getElementById("edit_escalamiento").value = curr.tasa_escalamiento_critico_pct;
+      document.getElementById("edit_rag").value = curr.cobertura_rag_pct;
+    }
+
+    function refreshDashboard() {
+      renderMonthSelector();
+      renderContextBand();
+      renderKpiCards();
+      renderTrafficTable();
+      renderCharts();
+      renderNarrativeAndJson();
+      if (!document.getElementById("monthEditorPanel").classList.contains("hidden")) {
+        populateEditorForm();
+      }
+    }
+
+    function copyTextToClipboard(text, successMsg) {
+      if (navigator.clipboard && navigator.clipboard.writeText) {
+        navigator.clipboard.writeText(text).then(() => showToast(successMsg)).catch(() => {
+          fallbackCopy(text, successMsg);
+        });
+      } else {
+        fallbackCopy(text, successMsg);
+      }
+    }
+
+    function fallbackCopy(text, successMsg) {
+      const ta = document.createElement("textarea");
+      ta.value = text;
+      ta.style.position = "fixed";
+      ta.style.opacity = "0";
+      document.body.appendChild(ta);
+      ta.select();
+      try {
+        document.execCommand("copy");
+        showToast(successMsg);
+      } catch (_e) {
+        showToast("No se pudo copiar automáticamente.");
+      }
+      document.body.removeChild(ta);
+    }
+
+    // =========================================================================
+    // EVENTOS DE INTERACCIÓN
+    // =========================================================================
+    window.addEventListener("DOMContentLoaded", () => {
+      document.getElementById("monthSelector").addEventListener("change", (e) => {
+        selectedMonthIdx = Number(e.target.value);
+        refreshDashboard();
+      });
+
+      document.getElementById("toggleEditorBtn").addEventListener("click", () => {
+        const panel = document.getElementById("monthEditorPanel");
+        panel.classList.toggle("hidden");
+        if (!panel.classList.contains("hidden")) populateEditorForm();
+      });
+
+      document.getElementById("closeEditorBtn").addEventListener("click", () => {
+        document.getElementById("monthEditorPanel").classList.add("hidden");
+      });
+
+      document.getElementById("restoreMonthBtn").addEventListener("click", () => {
+        const originalMonth = JSON.parse(JSON.stringify(SOURCE_DATA.serie_mensual[selectedMonthIdx]));
+        workingData.serie_mensual[selectedMonthIdx] = originalMonth;
+        editedMonths.delete(originalMonth.mes);
+        refreshDashboard();
+        showToast(`Registro de ${originalMonth.mes} restaurado.`);
+      });
+
+      document.getElementById("resetAllBtn").addEventListener("click", () => {
+        workingData = JSON.parse(JSON.stringify(SOURCE_DATA));
+        editedMonths.clear();
+        selectedMonthIdx = workingData.serie_mensual.length - 1;
+        refreshDashboard();
+        showToast("Todos los datos originales restaurados.");
+      });
+
+      document.getElementById("monthEditorForm").addEventListener("submit", (e) => {
+        e.preventDefault();
+        const curr = workingData.serie_mensual[selectedMonthIdx];
+        curr.conversaciones_totales = Math.max(0, Math.round(Number(document.getElementById("edit_conversaciones").value)));
+        curr.ahorro_operativo_neto_usd = Math.max(0, Math.round(Number(document.getElementById("edit_ahorro").value)));
+        curr.pipeline_generado_usd = Math.max(0, Math.round(Number(document.getElementById("edit_pipeline").value)));
+        curr.tasa_deflexion_pct = Math.min(100, Math.max(0, Number(Number(document.getElementById("edit_deflexion").value).toFixed(1))));
+        curr.tasa_calificacion_leads_pct = Math.min(100, Math.max(0, Number(Number(document.getElementById("edit_calificacion").value).toFixed(1))));
+        curr.citas_agendadas = Math.max(0, Math.round(Number(document.getElementById("edit_citas").value)));
+        curr.tasa_escalamiento_critico_pct = Math.min(100, Math.max(0, Number(Number(document.getElementById("edit_escalamiento").value).toFixed(1))));
+        curr.cobertura_rag_pct = Math.min(100, Math.max(0, Number(Number(document.getElementById("edit_rag").value).toFixed(1))));
+
+        editedMonths.add(curr.mes);
+        refreshDashboard();
+        showToast(`Narrativa y métricas de ${curr.mes} actualizadas.`);
+      });
+
+      document.getElementById("copyNarrativeBtn").addEventListener("click", () => {
+        const curr = workingData.serie_mensual[selectedMonthIdx];
+        const contexto = {
+          proyecto: workingData.proyecto,
+          moneda: workingData.moneda,
+          linea_base: workingData.linea_base,
+          metas_objetivo: workingData.metas_objetivo,
+          mes_anterior: selectedMonthIdx > 0 ? workingData.serie_mensual[selectedMonthIdx - 1] : null,
+          indice_mes: selectedMonthIdx,
+          total_meses: workingData.serie_mensual.length
+        };
+        const text = generarNarrativaTresParrafos(curr, contexto).join("\n\n");
+        copyTextToClipboard(text, `Narrativa de 3 párrafos (${curr.mes}) copiada.`);
+      });
+
+      document.getElementById("copyMonthJsonBtn").addEventListener("click", () => {
+        const jsonTxt = document.getElementById("monthJsonView").textContent;
+        const curr = workingData.serie_mensual[selectedMonthIdx];
+        copyTextToClipboard(jsonTxt, `JSON de ${curr.mes} copiado.`);
+      });
+
+      refreshDashboard();
+    });
+  </script>
+</body>
+</html>

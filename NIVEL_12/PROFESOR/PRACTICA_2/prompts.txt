@@ -1,0 +1,17 @@
+(1)
+Toma como referencia el documento anexo.  Hemos seleccionado como iniciativa de proyecto: Implementación de un asistente conversacional conectado a la base de conocimientos de la empresa (catálogos, políticas, preguntas frecuentes) e integrado a WhatsApp, Instagram y web, con capacidad de agendar citas o calificar prospectos en el CRM. Desarrolla la matriz de impacto vs. esfuerzo (sección 2.2) y justifica
+la elección.
+
+(2)
+Caso Maryouric: Toma como fuente de dato el archivo anexo. En base a la información sugerida, levanta la línea base: volumen, tiempos, costos y errores actuales de la iniciativa.
+
+(3)
+Construir el modelo financiero con tres escenarios (conservador, esperado,
+optimista): TCO, beneficios duros y blandos, ROI y payback.
+
+(4)
+Redactar las nueve secciones de la estructura recomendada (sección 2.5).
+
+(5)
+Escribir una matriz de riesgos con probabilidad, impacto y mitigación, incluyendo
+datos personales y cumplimiento

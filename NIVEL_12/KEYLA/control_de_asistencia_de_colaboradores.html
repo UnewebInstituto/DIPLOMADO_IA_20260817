@@ -1,0 +1,1367 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Control de Asistencia de Colaboradores</title>
+
+  <!-- Tailwind CSS vía CDN -->
+  <script src="https://cdn.tailwindcss.com"></script>
+
+  <!-- Chart.js y plugin DataLabels vía CDN -->
+  <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.3/dist/chart.umd.min.js"></script>
+  <script src="https://cdn.jsdelivr.net/npm/chartjs-plugin-datalabels@2.2.0/dist/chartjs-plugin-datalabels.min.js"></script>
+
+  <script>
+    // Configuración de colores corporativos en Tailwind
+    tailwind.config = {
+      theme: {
+        extend: {
+          colors: {
+            pbiBg: '#F3F5F8',
+            pbiNavy: '#1F3A5F',
+            pbiBlue: '#5B9BD5',
+            pbiOrange: '#F28C28',
+            pbiYellow: '#F2C94C',
+            pbiBorder: '#E5E7EB',
+            pbiMuted: '#6B7280',
+          },
+          fontFamily: {
+            segoe: ['"Segoe UI"', 'Tahoma', 'Geneva', 'Verdana', 'sans-serif'],
+          },
+          boxShadow: {
+            pbi: '0 2px 8px rgba(31, 58, 95, 0.06), 0 1px 2px rgba(31, 58, 95, 0.04)',
+            pbiHover: '0 6px 16px rgba(31, 58, 95, 0.10)',
+          }
+        }
+      }
+    };
+  </script>
+
+  <style>
+    body {
+      font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+      background-color: #F3F5F8;
+      color: #1F3A5F;
+    }
+
+    /* Scrollbar sutil estilo Power BI para la tabla diaria */
+    .pbi-scroll::-webkit-scrollbar {
+      width: 7px;
+      height: 7px;
+    }
+    .pbi-scroll::-webkit-scrollbar-track {
+      background: #F3F5F8;
+      border-radius: 4px;
+    }
+    .pbi-scroll::-webkit-scrollbar-thumb {
+      background: #CBD5E1;
+      border-radius: 4px;
+    }
+    .pbi-scroll::-webkit-scrollbar-thumb:hover {
+      background: #94A3B8;
+    }
+
+    /* Estilo limpio para inputs y selects */
+    .slicer-control {
+      appearance: auto;
+      transition: border-color 0.15s ease, box-shadow 0.15s ease;
+    }
+    .slicer-control:focus {
+      outline: none;
+      border-color: #5B9BD5;
+      box-shadow: 0 0 0 2px rgba(91, 155, 213, 0.25);
+    }
+
+    /* Altura controlada para los contenedores de gráficos */
+    .chart-box {
+      position: relative;
+      width: 100%;
+      height: 255px;
+    }
+    @media (min-width: 1536px) {
+      .chart-box {
+        height: 275px;
+      }
+    }
+  </style>
+</head>
+<body class="bg-pbiBg font-segoe antialiased min-h-screen">
+
+  <!-- Barra superior sutil estilo ventana de reporte Power BI Desktop -->
+  <div class="bg-pbiNavy text-white px-4 sm:px-6 py-2 flex items-center justify-between text-xs shadow-sm">
+    <div class="flex items-center gap-2.5">
+      <span class="inline-flex items-center justify-center w-5 h-5 rounded bg-pbiYellow text-pbiNavy font-bold text-[11px]">BI</span>
+      <span class="font-semibold tracking-wide">Control de Asistencia de Colaboradores</span>
+      <span class="hidden sm:inline text-white/40">|</span>
+      <span class="hidden sm:inline text-white/75">Panel Ejecutivo de Gestión Humana</span>
+    </div>
+    <div class="flex items-center gap-3 text-white/80">
+      <span id="statusBadge" class="inline-flex items-center gap-1.5 bg-white/10 px-2.5 py-0.5 rounded-full text-[11px]">
+        <span class="w-1.5 h-1.5 rounded-full bg-pbiYellow"></span>
+        Datos sincronizados
+      </span>
+    </div>
+  </div>
+
+  <!-- Contenedor principal optimizado para 16:9 (1920x1080) y pantallas estándar -->
+  <main class="max-w-[1860px] mx-auto px-3 sm:px-5 lg:px-6 py-4 space-y-4">
+
+    <!-- 1. ENCABEZADO Y SEGMENTADORES -->
+    <header class="bg-white rounded-xl shadow-pbi border border-pbiBorder px-4 sm:px-5 py-3.5">
+      <div class="flex flex-col xl:flex-row xl:items-center xl:justify-between gap-4">
+        <!-- Título y subtítulo -->
+        <div class="flex items-start gap-3 shrink-0">
+          <div class="w-1.5 self-stretch rounded-full bg-pbiNavy hidden sm:block"></div>
+          <div>
+            <h1 class="text-xl sm:text-2xl font-bold text-pbiNavy leading-tight tracking-tight">
+              Reporte de Entradas y Salidas
+            </h1>
+            <p class="text-xs sm:text-sm text-pbiMuted font-medium mt-0.5">
+              Horas Laboradas vs Horas de Ausencia
+            </p>
+          </div>
+        </div>
+
+        <!-- Barra horizontal de 4 segmentadores + botón limpiar -->
+        <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-5 xl:flex xl:flex-wrap items-end gap-2.5">
+          <!-- Segmentador 1: Rango de fechas -->
+          <div class="bg-pbiBg/70 border border-pbiBorder rounded-lg px-2.5 py-1.5 sm:col-span-2 lg:col-span-2 xl:w-auto">
+            <label class="block text-[11px] font-semibold uppercase tracking-wider text-pbiNavy mb-1">
+              Rango de fechas
+            </label>
+            <div class="flex items-center gap-1.5">
+              <input
+                type="date"
+                id="filterStartDate"
+                class="slicer-control bg-white border border-pbiBorder rounded-md px-2 py-1 text-xs text-pbiNavy w-full sm:w-[128px]"
+                aria-label="Fecha inicio"
+              />
+              <span class="text-pbiMuted text-xs font-semibold">–</span>
+              <input
+                type="date"
+                id="filterEndDate"
+                class="slicer-control bg-white border border-pbiBorder rounded-md px-2 py-1 text-xs text-pbiNavy w-full sm:w-[128px]"
+                aria-label="Fecha fin"
+              />
+            </div>
+          </div>
+
+          <!-- Segmentador 2: Departamento -->
+          <div class="bg-pbiBg/70 border border-pbiBorder rounded-lg px-2.5 py-1.5 xl:min-w-[155px]">
+            <label for="filterDepartment" class="block text-[11px] font-semibold uppercase tracking-wider text-pbiNavy mb-1">
+              Departamento
+            </label>
+            <select
+              id="filterDepartment"
+              class="slicer-control bg-white border border-pbiBorder rounded-md px-2 py-1 text-xs text-pbiNavy w-full"
+            >
+              <option value="Todos">Todos</option>
+              <option value="Operaciones">Operaciones</option>
+              <option value="Tecnología">Tecnología</option>
+              <option value="Ventas">Ventas</option>
+              <option value="Finanzas">Finanzas</option>
+            </select>
+          </div>
+
+          <!-- Segmentador 3: Colaborador -->
+          <div class="bg-pbiBg/70 border border-pbiBorder rounded-lg px-2.5 py-1.5 xl:min-w-[165px]">
+            <label for="filterCollaborator" class="block text-[11px] font-semibold uppercase tracking-wider text-pbiNavy mb-1">
+              Colaborador
+            </label>
+            <select
+              id="filterCollaborator"
+              class="slicer-control bg-white border border-pbiBorder rounded-md px-2 py-1 text-xs text-pbiNavy w-full"
+            >
+              <option value="Todos">Todos</option>
+            </select>
+          </div>
+
+          <!-- Segmentador 4: Mes -->
+          <div class="bg-pbiBg/70 border border-pbiBorder rounded-lg px-2.5 py-1.5 xl:min-w-[148px]">
+            <label for="filterMonth" class="block text-[11px] font-semibold uppercase tracking-wider text-pbiNavy mb-1">
+              Mes
+            </label>
+            <select
+              id="filterMonth"
+              class="slicer-control bg-white border border-pbiBorder rounded-md px-2 py-1 text-xs text-pbiNavy w-full font-medium"
+            >
+              <option value="2026-10" selected>Octubre 2026</option>
+              <option value="2026-09">Septiembre 2026</option>
+            </select>
+          </div>
+
+          <!-- Botón Limpiar filtros -->
+          <button
+            id="btnResetFilters"
+            type="button"
+            class="inline-flex items-center justify-center gap-1.5 px-3 py-2 rounded-lg border border-pbiBorder bg-white hover:bg-pbiBg text-pbiNavy text-xs font-semibold transition shadow-sm h-[42px] sm:h-auto xl:h-[52px] cursor-pointer"
+            title="Restablecer filtros a Octubre 2026"
+          >
+            <svg class="w-3.5 h-3.5 text-pbiBlue" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+              <path stroke-linecap="round" stroke-linejoin="round" d="M4 4v5h.582m15.356 2A8.001 8.001 0 004.582 9m0 0H9m11 11v-5h-.581m0 0a8.003 8.003 0 01-15.357-2m15.357 2H15" />
+            </svg>
+            <span>Limpiar filtros</span>
+          </button>
+        </div>
+      </div>
+    </header>
+
+    <!-- 2. FILA DE 5 TARJETAS KPI -->
+    <section aria-label="Indicadores clave de desempeño" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-5 gap-3.5">
+      <!-- KPI 1: Horas laboradas -->
+      <div class="bg-pbiNavy text-white rounded-xl shadow-pbi p-4 flex flex-col justify-between transition hover:shadow-pbiHover border border-pbiNavy">
+        <div class="flex items-center justify-between">
+          <span class="text-xs font-semibold uppercase tracking-wider text-white/85">Horas laboradas</span>
+          <span class="w-8 h-8 rounded-lg bg-white/15 flex items-center justify-center">
+            <svg class="w-4 h-4 text-white" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+              <path stroke-linecap="round" stroke-linejoin="round" d="M9 12l2 2 4-4m6 2a9 9 0 11-18 0 9 9 0 0118 0z" />
+            </svg>
+          </span>
+        </div>
+        <div class="mt-2">
+          <div id="kpiWorked" class="text-3xl font-bold tracking-tight">1,840 h</div>
+          <p id="kpiWorkedSub" class="text-[11px] text-white/75 mt-0.5">Tiempo efectivo registrado</p>
+        </div>
+      </div>
+
+      <!-- KPI 2: Horas de ausencia -->
+      <div class="bg-pbiOrange text-white rounded-xl shadow-pbi p-4 flex flex-col justify-between transition hover:shadow-pbiHover border border-pbiOrange">
+        <div class="flex items-center justify-between">
+          <span class="text-xs font-semibold uppercase tracking-wider text-white/90">Horas de ausencia</span>
+          <span class="w-8 h-8 rounded-lg bg-white/20 flex items-center justify-center">
+            <svg class="w-4 h-4 text-white" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+              <path stroke-linecap="round" stroke-linejoin="round" d="M12 9v2m0 4h.01M10.29 3.86l-7.4 12.82A1 1 0 003.76 18h16.48a1 1 0 00.87-1.32l-7.4-12.82a1 1 0 00-1.74 0z" />
+            </svg>
+          </span>
+        </div>
+        <div class="mt-2">
+          <div id="kpiAbsence" class="text-3xl font-bold tracking-tight">126 h</div>
+          <p id="kpiAbsenceSub" class="text-[11px] text-white/85 mt-0.5">Ausencias y permisos acumulados</p>
+        </div>
+      </div>
+
+      <!-- KPI 3: % de asistencia -->
+      <div class="bg-pbiYellow text-pbiNavy rounded-xl shadow-pbi p-4 flex flex-col justify-between transition hover:shadow-pbiHover border border-pbiYellow">
+        <div class="flex items-center justify-between">
+          <span class="text-xs font-semibold uppercase tracking-wider text-pbiNavy/85">% de asistencia</span>
+          <span class="w-8 h-8 rounded-lg bg-pbiNavy/10 flex items-center justify-center">
+            <svg class="w-4 h-4 text-pbiNavy" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+              <path stroke-linecap="round" stroke-linejoin="round" d="M11 3.055A9.001 9.001 0 1020.945 13H11V3.055z" />
+              <path stroke-linecap="round" stroke-linejoin="round" d="M20.488 9H15V3.512A9.025 9.025 0 0120.488 9z" />
+            </svg>
+          </span>
+        </div>
+        <div class="mt-2">
+          <div id="kpiAttendance" class="text-3xl font-bold tracking-tight">93.6%</div>
+          <p id="kpiAttendanceSub" class="text-[11px] text-pbiNavy/75 mt-0.5">Cumplimiento sobre jornada total</p>
+        </div>
+      </div>
+
+      <!-- KPI 4: Promedio de entrada -->
+      <div class="bg-white text-pbiNavy rounded-xl shadow-pbi p-4 flex flex-col justify-between transition hover:shadow-pbiHover border border-pbiBorder border-t-4 border-t-pbiNavy">
+        <div class="flex items-center justify-between">
+          <span class="text-xs font-semibold uppercase tracking-wider text-pbiMuted">Promedio de entrada</span>
+          <span class="w-8 h-8 rounded-lg bg-pbiNavy/10 flex items-center justify-center">
+            <svg class="w-4 h-4 text-pbiNavy" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+              <path stroke-linecap="round" stroke-linejoin="round" d="M12 8v4l3 3m6-3a9 9 0 11-18 0 9 9 0 0118 0z" />
+            </svg>
+          </span>
+        </div>
+        <div class="mt-2">
+          <div id="kpiAvgEntry" class="text-3xl font-bold tracking-tight text-pbiNavy">08:07 AM</div>
+          <p class="text-[11px] text-pbiMuted mt-0.5">Referencia puntualidad: 08:10 AM</p>
+        </div>
+      </div>
+
+      <!-- KPI 5: Promedio de salida -->
+      <div class="bg-white text-pbiNavy rounded-xl shadow-pbi p-4 flex flex-col justify-between transition hover:shadow-pbiHover border border-pbiBorder border-t-4 border-t-pbiBlue">
+        <div class="flex items-center justify-between">
+          <span class="text-xs font-semibold uppercase tracking-wider text-pbiMuted">Promedio de salida</span>
+          <span class="w-8 h-8 rounded-lg bg-pbiBlue/15 flex items-center justify-center">
+            <svg class="w-4 h-4 text-pbiBlue" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+              <path stroke-linecap="round" stroke-linejoin="round" d="M12 8v4l3 3m6-3a9 9 0 11-18 0 9 9 0 0118 0z" />
+            </svg>
+          </span>
+        </div>
+        <div class="mt-2">
+          <div id="kpiAvgExit" class="text-3xl font-bold tracking-tight text-pbiNavy">05:12 PM</div>
+          <p class="text-[11px] text-pbiMuted mt-0.5">Hora media de cierre de jornada</p>
+        </div>
+      </div>
+    </section>
+
+    <!-- 3. ZONA CENTRAL: CUADRÍCULA 2x2 DE GRÁFICOS INTERACTIVOS -->
+    <section aria-label="Visualizaciones de análisis" class="grid grid-cols-1 lg:grid-cols-2 gap-4">
+      <!-- Gráfico 1 (Arriba izquierda): Horas por Colaborador -->
+      <article class="bg-white rounded-xl shadow-pbi border border-pbiBorder p-4 flex flex-col">
+        <div class="flex items-center justify-between mb-2">
+          <div>
+            <h2 class="text-sm sm:text-base font-bold text-pbiNavy">Horas por Colaborador</h2>
+            <p class="text-[11px] text-pbiMuted">Barras horizontales apiladas — Laboradas vs Ausencias</p>
+          </div>
+          <span class="text-[11px] font-medium px-2 py-0.5 rounded bg-pbiBg text-pbiMuted border border-pbiBorder">
+            Horas (h)
+          </span>
+        </div>
+        <div class="chart-box">
+          <canvas id="chartByCollaborator"></canvas>
+        </div>
+      </article>
+
+      <!-- Gráfico 2 (Arriba derecha): Horas por Día de la Semana -->
+      <article class="bg-white rounded-xl shadow-pbi border border-pbiBorder p-4 flex flex-col">
+        <div class="flex items-center justify-between mb-2">
+          <div>
+            <h2 class="text-sm sm:text-base font-bold text-pbiNavy">Horas por Día de la Semana</h2>
+            <p class="text-[11px] text-pbiMuted">Columnas agrupadas de Lunes a Viernes</p>
+          </div>
+          <span class="text-[11px] font-medium px-2 py-0.5 rounded bg-pbiBg text-pbiMuted border border-pbiBorder">
+            Lun – Vie
+          </span>
+        </div>
+        <div class="chart-box">
+          <canvas id="chartByWeekday"></canvas>
+        </div>
+      </article>
+
+      <!-- Gráfico 3 (Abajo izquierda): Tendencia Semanal del Mes -->
+      <article class="bg-white rounded-xl shadow-pbi border border-pbiBorder p-4 flex flex-col">
+        <div class="flex items-center justify-between mb-2">
+          <div>
+            <h2 class="text-sm sm:text-base font-bold text-pbiNavy">Tendencia Semanal del Mes</h2>
+            <p class="text-[11px] text-pbiMuted">Evolución comparativa de Semana 1 a Semana 4</p>
+          </div>
+          <span class="text-[11px] font-medium px-2 py-0.5 rounded bg-pbiBg text-pbiMuted border border-pbiBorder">
+            Tendencia
+          </span>
+        </div>
+        <div class="chart-box">
+          <canvas id="chartWeeklyTrend"></canvas>
+        </div>
+      </article>
+
+      <!-- Gráfico 4 (Abajo derecha): % Horas Totales -->
+      <article class="bg-white rounded-xl shadow-pbi border border-pbiBorder p-4 flex flex-col">
+        <div class="flex items-center justify-between mb-2">
+          <div>
+            <h2 class="text-sm sm:text-base font-bold text-pbiNavy">% Horas Totales</h2>
+            <p class="text-[11px] text-pbiMuted">Distribución porcentual de asistencia y ausencias</p>
+          </div>
+          <span class="text-[11px] font-medium px-2 py-0.5 rounded bg-pbiBg text-pbiMuted border border-pbiBorder">
+            Proporción
+          </span>
+        </div>
+        <div class="grid grid-cols-1 sm:grid-cols-12 items-center gap-3 flex-1 min-h-[255px]">
+          <div class="sm:col-span-7 relative h-[230px] flex items-center justify-center">
+            <canvas id="chartDonut"></canvas>
+            <!-- Texto centrado dentro del anillo -->
+            <div class="pointer-events-none absolute inset-0 flex flex-col items-center justify-center">
+              <span id="donutCenterPct" class="text-3xl font-extrabold text-pbiNavy leading-none">93.6%</span>
+              <span class="text-[11px] font-semibold uppercase tracking-wider text-pbiMuted mt-1">Asistencia</span>
+            </div>
+          </div>
+          <!-- Leyenda corporativa detallada -->
+          <div class="sm:col-span-5 space-y-3 px-1">
+            <div class="p-3 rounded-lg bg-pbiBg/80 border border-pbiBorder">
+              <div class="flex items-center justify-between text-xs font-semibold text-pbiNavy">
+                <span class="flex items-center gap-2">
+                  <span class="w-3 h-3 rounded-full bg-pbiNavy inline-block"></span>
+                  Laboradas
+                </span>
+                <span id="donutLegendWorkedPct" class="font-bold">93.6%</span>
+              </div>
+              <div id="donutLegendWorkedHrs" class="text-lg font-bold text-pbiNavy mt-1 pl-5">1,840 h</div>
+            </div>
+
+            <div class="p-3 rounded-lg bg-pbiBg/80 border border-pbiBorder">
+              <div class="flex items-center justify-between text-xs font-semibold text-pbiNavy">
+                <span class="flex items-center gap-2">
+                  <span class="w-3 h-3 rounded-full bg-pbiOrange inline-block"></span>
+                  Ausencias
+                </span>
+                <span id="donutLegendAbsencePct" class="font-bold text-pbiOrange">6.4%</span>
+              </div>
+              <div id="donutLegendAbsenceHrs" class="text-lg font-bold text-pbiOrange mt-1 pl-5">126 h</div>
+            </div>
+          </div>
+        </div>
+      </article>
+    </section>
+
+    <!-- 4. TABLA DE DETALLE (ANCHO COMPLETO) -->
+    <section aria-label="Tabla de detalle de asistencia" class="bg-white rounded-xl shadow-pbi border border-pbiBorder overflow-hidden">
+      <!-- Barra superior de la tabla con selector de vista y leyenda de alertas -->
+      <div class="px-4 sm:px-5 py-3 border-b border-pbiBorder flex flex-col md:flex-row md:items-center md:justify-between gap-3">
+        <div class="flex flex-wrap items-center gap-2.5">
+          <h2 class="text-sm sm:text-base font-bold text-pbiNavy">Detalle de Registros de Asistencia</h2>
+          <span id="tableRowBadge" class="text-[11px] font-semibold bg-pbiBlue/15 text-pbiNavy px-2.5 py-0.5 rounded-full">
+            8 colaboradores
+          </span>
+        </div>
+
+        <div class="flex flex-wrap items-center gap-3">
+          <!-- Leyenda de formato condicional -->
+          <div class="flex items-center gap-3 text-[11px] text-pbiMuted">
+            <span class="inline-flex items-center gap-1.5">
+              <span class="w-3 h-3 rounded bg-pbiYellow border border-amber-400/50 inline-block"></span>
+              Entrada tardía (&gt; 08:10 AM)
+            </span>
+            <span class="inline-flex items-center gap-1.5">
+              <span class="w-3 h-3 rounded bg-pbiOrange inline-block"></span>
+              <span id="absenceThresholdLabel">Ausencia alta (&ge; 16 h)</span>
+            </span>
+          </div>
+
+          <!-- Selector de vista: Resumida vs Diaria -->
+          <div class="inline-flex rounded-lg bg-pbiBg p-0.5 border border-pbiBorder text-xs font-semibold">
+            <button
+              id="btnViewSummary"
+              type="button"
+              class="px-3 py-1.5 rounded-md bg-pbiNavy text-white transition cursor-pointer"
+            >
+              Vista resumida por colaborador
+            </button>
+            <button
+              id="btnViewDaily"
+              type="button"
+              class="px-3 py-1.5 rounded-md text-pbiMuted hover:text-pbiNavy transition cursor-pointer"
+            >
+              Vista diaria detallada
+            </button>
+          </div>
+        </div>
+      </div>
+
+      <!-- Contenedor responsivo de la tabla -->
+      <div id="tableScrollContainer" class="overflow-x-auto pbi-scroll max-h-[420px]">
+        <table class="w-full text-left border-collapse text-xs sm:text-sm">
+          <thead class="sticky top-0 z-10 bg-pbiNavy text-white">
+            <tr>
+              <th class="py-2.5 px-4 font-semibold whitespace-nowrap">Colaborador</th>
+              <th class="py-2.5 px-4 font-semibold whitespace-nowrap">Fecha</th>
+              <th class="py-2.5 px-4 font-semibold whitespace-nowrap text-center">Hora de entrada</th>
+              <th class="py-2.5 px-4 font-semibold whitespace-nowrap text-center">Hora de salida</th>
+              <th class="py-2.5 px-4 font-semibold whitespace-nowrap text-right">Horas laboradas</th>
+              <th class="py-2.5 px-4 font-semibold whitespace-nowrap text-right">Horas de ausencia</th>
+              <th class="py-2.5 px-4 font-semibold whitespace-nowrap text-right">% asistencia</th>
+            </tr>
+          </thead>
+          <tbody id="detailTableBody" class="divide-y divide-pbiBorder text-pbiNavy">
+            <!-- Filas generadas dinámicamente -->
+          </tbody>
+          <tfoot id="detailTableFoot" class="sticky bottom-0 z-10 bg-[#EAF0F7] border-t-2 border-pbiNavy font-bold text-pbiNavy">
+            <!-- Fila Total generada dinámicamente -->
+          </tfoot>
+        </table>
+      </div>
+    </section>
+
+  </main>
+
+  <script>
+    // =========================================================================
+    // 1. REGISTRO DEL PLUGIN DE ETIQUETAS Y CONSTANTES DE PALETA
+    // =========================================================================
+    Chart.register(ChartDataLabels);
+
+    const COLORS = {
+      navy: '#1F3A5F',
+      blue: '#5B9BD5',
+      orange: '#F28C28',
+      yellow: '#F2C94C',
+      border: '#E5E7EB',
+      muted: '#6B7280',
+      white: '#FFFFFF',
+    };
+
+    const WEEKDAYS = ['Lun', 'Mar', 'Mié', 'Jue', 'Vie'];
+
+    // =========================================================================
+    // 2. GENERACIÓN DETERMINISTA DEL DATASET CON COHERENCIA 100% EXACTA
+    // =========================================================================
+    // Colaboradores y sus departamentos (8 colaboradores en 4 departamentos)
+    const COLLABORATORS_META = [
+      { name: 'Ana Pérez',     dept: 'Operaciones' },
+      { name: 'Luis Gómez',    dept: 'Operaciones' },
+      { name: 'María Torres',  dept: 'Tecnología'  },
+      { name: 'Carlos Ruiz',   dept: 'Tecnología'  },
+      { name: 'Juan Díaz',     dept: 'Ventas'      },
+      { name: 'Sofía Herrera', dept: 'Ventas'      },
+      { name: 'Diego Castro',  dept: 'Finanzas'    },
+      { name: 'Laura Méndez',  dept: 'Finanzas'    },
+    ];
+
+    /**
+     * Construye 20 registros diarios (4 semanas x 5 días Lun-Vie) por colaborador
+     * para un mes dado, garantizando que las sumas y promedios coincidan EXACTAMENTE
+     * con los objetivos mensuales establecidos.
+     */
+    function buildMonthRecords(monthKey, weekDates, profiles) {
+      const records = [];
+
+      // Patrones de variación de suma 0 para dar realismo diario sin alterar totales exactos
+      const workedDeltaPattern = [
+         0.5,  0.5,  0.0,  0.0, -1.0, // Sem 1 (suma 0)
+         0.0,  0.5,  0.5, -0.5, -0.5, // Sem 2 (suma 0)
+        -0.5,  0.5,  0.5,  0.0, -0.5, // Sem 3 (suma 0)
+         0.0,  0.0,  0.5,  0.5, -1.0, // Sem 4 (suma 0)
+      ];
+
+      // Variación de entrada/salida (en minutos, suma exacta = 0 en 20 días)
+      const timeDeltaPattern = [
+         4, -2, -3,  1,  0,
+         5, -3, -2,  2, -2,
+        -2,  3, -1,  4, -4,
+         3, -4,  1, -2,  2,
+      ];
+
+      profiles.forEach((profile, cIdx) => {
+        const baseWorked = profile.workedTotal / 20;
+
+        // Distribuir horas de ausencia totales en días específicos (Lun y Vie concentran más)
+        const absenceSlots = new Array(20).fill(0);
+        let remainingAbs = profile.absenceTotal;
+        // Índices prioritarios (Lunes: 0,5,10,15; Viernes: 4,9,14,19; Miércoles: 2,7,12,17; etc.)
+        const priorityDays = [0, 4, 5, 9, 10, 14, 15, 19, 1, 6, 11, 16, 2, 7, 12, 17, 3, 8, 13, 18];
+        let step = 0;
+        while (remainingAbs > 0) {
+          const daySlot = priorityDays[(step + cIdx) % priorityDays.length];
+          const add = remainingAbs >= 2 ? 2 : remainingAbs;
+          absenceSlots[daySlot] += add;
+          remainingAbs = +(remainingAbs - add).toFixed(2);
+          step++;
+        }
+
+        weekDates.forEach((dInfo, dIdx) => {
+          // Desplazar patrón de variación por colaborador manteniendo suma 0
+          const shift = (dIdx + cIdx * 3) % 20;
+          const worked = +(baseWorked + workedDeltaPattern[shift]).toFixed(2);
+          const absence = +(absenceSlots[dIdx]).toFixed(2);
+          const entryMin = profile.avgEntryMin + timeDeltaPattern[(dIdx + cIdx) % 20];
+          const exitMin = profile.avgExitMin + timeDeltaPattern[(dIdx + cIdx + 5) % 20];
+
+          records.push({
+            month: monthKey,
+            date: dInfo.date,
+            week: dInfo.week,
+            dayIndex: dInfo.dayIndex,
+            weekday: WEEKDAYS[dInfo.dayIndex],
+            collaborator: profile.name,
+            department: profile.dept,
+            entryMin,
+            exitMin,
+            workedHours: worked,
+            absenceHours: absence,
+          });
+        });
+      });
+
+      return records;
+    }
+
+    // Fechas exactas de Octubre 2026 (4 semanas completas Lun-Vie: 05/10 al 30/10)
+    const OCT_2026_DATES = [
+      { date: '2026-10-05', week: 1, dayIndex: 0 },
+      { date: '2026-10-06', week: 1, dayIndex: 1 },
+      { date: '2026-10-07', week: 1, dayIndex: 2 },
+      { date: '2026-10-08', week: 1, dayIndex: 3 },
+      { date: '2026-10-09', week: 1, dayIndex: 4 },
+      { date: '2026-10-12', week: 2, dayIndex: 0 },
+      { date: '2026-10-13', week: 2, dayIndex: 1 },
+      { date: '2026-10-14', week: 2, dayIndex: 2 },
+      { date: '2026-10-15', week: 2, dayIndex: 3 },
+      { date: '2026-10-16', week: 2, dayIndex: 4 },
+      { date: '2026-10-19', week: 3, dayIndex: 0 },
+      { date: '2026-10-20', week: 3, dayIndex: 1 },
+      { date: '2026-10-21', week: 3, dayIndex: 2 },
+      { date: '2026-10-22', week: 3, dayIndex: 3 },
+      { date: '2026-10-23', week: 3, dayIndex: 4 },
+      { date: '2026-10-26', week: 4, dayIndex: 0 },
+      { date: '2026-10-27', week: 4, dayIndex: 1 },
+      { date: '2026-10-28', week: 4, dayIndex: 2 },
+      { date: '2026-10-29', week: 4, dayIndex: 3 },
+      { date: '2026-10-30', week: 4, dayIndex: 4 },
+    ];
+
+    // Perfiles Octubre 2026:
+    // Suma laboradas = 240+224+238+218+234+226+236+224 = 1,840 h exactas
+    // Suma ausencias = 8+22+10+26+12+20+12+16 = 126 h exactas
+    // % asistencia   = 1840 / (1840 + 126) = 93.591% -> 93.6% exacto
+    // Prom. entrada  = (478+494+482+498+485+492+481+486)/8 = 487 min -> 08:07 AM exacto
+    // Prom. salida   = (1038+1026+1035+1024+1034+1028+1036+1035)/8 = 1032 min -> 05:12 PM exacto
+    const OCT_2026_PROFILES = [
+      { name: 'Ana Pérez',     dept: 'Operaciones', workedTotal: 240, absenceTotal: 8,  avgEntryMin: 478, avgExitMin: 1038 },
+      { name: 'Luis Gómez',    dept: 'Operaciones', workedTotal: 224, absenceTotal: 22, avgEntryMin: 494, avgExitMin: 1026 },
+      { name: 'María Torres',  dept: 'Tecnología',  workedTotal: 238, absenceTotal: 10, avgEntryMin: 482, avgExitMin: 1035 },
+      { name: 'Carlos Ruiz',   dept: 'Tecnología',  workedTotal: 218, absenceTotal: 26, avgEntryMin: 498, avgExitMin: 1024 },
+      { name: 'Juan Díaz',     dept: 'Ventas',      workedTotal: 234, absenceTotal: 12, avgEntryMin: 485, avgExitMin: 1034 },
+      { name: 'Sofía Herrera', dept: 'Ventas',      workedTotal: 226, absenceTotal: 20, avgEntryMin: 492, avgExitMin: 1028 },
+      { name: 'Diego Castro',  dept: 'Finanzas',    workedTotal: 236, absenceTotal: 12, avgEntryMin: 481, avgExitMin: 1036 },
+      { name: 'Laura Méndez',  dept: 'Finanzas',    workedTotal: 224, absenceTotal: 16, avgEntryMin: 486, avgExitMin: 1035 },
+    ];
+
+    // Fechas de Septiembre 2026 (20 días hábiles distribuidos en 4 semanas)
+    const SEP_2026_DATES = [
+      { date: '2026-09-01', week: 1, dayIndex: 1 },
+      { date: '2026-09-02', week: 1, dayIndex: 2 },
+      { date: '2026-09-03', week: 1, dayIndex: 3 },
+      { date: '2026-09-04', week: 1, dayIndex: 4 },
+      { date: '2026-09-07', week: 1, dayIndex: 0 },
+      { date: '2026-09-08', week: 2, dayIndex: 1 },
+      { date: '2026-09-09', week: 2, dayIndex: 2 },
+      { date: '2026-09-10', week: 2, dayIndex: 3 },
+      { date: '2026-09-11', week: 2, dayIndex: 4 },
+      { date: '2026-09-14', week: 2, dayIndex: 0 },
+      { date: '2026-09-15', week: 3, dayIndex: 1 },
+      { date: '2026-09-16', week: 3, dayIndex: 2 },
+      { date: '2026-09-17', week: 3, dayIndex: 3 },
+      { date: '2026-09-18', week: 3, dayIndex: 4 },
+      { date: '2026-09-21', week: 3, dayIndex: 0 },
+      { date: '2026-09-22', week: 4, dayIndex: 1 },
+      { date: '2026-09-23', week: 4, dayIndex: 2 },
+      { date: '2026-09-24', week: 4, dayIndex: 3 },
+      { date: '2026-09-25', week: 4, dayIndex: 4 },
+      { date: '2026-09-28', week: 4, dayIndex: 0 },
+    ];
+
+    // Perfiles Septiembre 2026 (mes comparativo: 1,768 h laboradas, 148 h ausencia, 92.3%)
+    const SEP_2026_PROFILES = [
+      { name: 'Ana Pérez',     dept: 'Operaciones', workedTotal: 232, absenceTotal: 12, avgEntryMin: 480, avgExitMin: 1034 },
+      { name: 'Luis Gómez',    dept: 'Operaciones', workedTotal: 214, absenceTotal: 24, avgEntryMin: 496, avgExitMin: 1022 },
+      { name: 'María Torres',  dept: 'Tecnología',  workedTotal: 228, absenceTotal: 14, avgEntryMin: 484, avgExitMin: 1032 },
+      { name: 'Carlos Ruiz',   dept: 'Tecnología',  workedTotal: 210, absenceTotal: 28, avgEntryMin: 499, avgExitMin: 1020 },
+      { name: 'Juan Díaz',     dept: 'Ventas',      workedTotal: 224, absenceTotal: 16, avgEntryMin: 488, avgExitMin: 1030 },
+      { name: 'Sofía Herrera', dept: 'Ventas',      workedTotal: 218, absenceTotal: 22, avgEntryMin: 493, avgExitMin: 1025 },
+      { name: 'Diego Castro',  dept: 'Finanzas',    workedTotal: 226, absenceTotal: 14, avgEntryMin: 482, avgExitMin: 1033 },
+      { name: 'Laura Méndez',  dept: 'Finanzas',    workedTotal: 216, absenceTotal: 18, avgEntryMin: 489, avgExitMin: 1028 },
+    ];
+
+    const ALL_RECORDS = [
+      ...buildMonthRecords('2026-10', OCT_2026_DATES, OCT_2026_PROFILES),
+      ...buildMonthRecords('2026-09', SEP_2026_DATES, SEP_2026_PROFILES),
+    ];
+
+    // =========================================================================
+    // 3. UTILIDADES DE FORMATO
+    // =========================================================================
+    function formatHours(val) {
+      const rounded = Math.round(val * 10) / 10;
+      const isInt = Math.abs(rounded - Math.round(rounded)) < 0.001;
+      return (isInt ? Math.round(rounded).toLocaleString('en-US') : rounded.toLocaleString('en-US', { minimumFractionDigits: 1, maximumFractionDigits: 1 })) + ' h';
+    }
+
+    function formatPct(val) {
+      return val.toFixed(1) + '%';
+    }
+
+    function formatMinutesToTime(totalMinutes) {
+      if (!Number.isFinite(totalMinutes)) return '--:--';
+      const minsRounded = Math.round(totalMinutes);
+      let hours = Math.floor(minsRounded / 60);
+      const mins = minsRounded % 60;
+      const period = hours >= 12 ? 'PM' : 'AM';
+      if (hours === 0) hours = 12;
+      else if (hours > 12) hours -= 12;
+      return `${String(hours).padStart(2, '0')}:${String(mins).padStart(2, '0')} ${period}`;
+    }
+
+    function formatDateES(isoDate) {
+      const [y, m, d] = isoDate.split('-');
+      return `${d}/${m}/${y}`;
+    }
+
+    function getMonthBounds(monthKey) {
+      if (monthKey === '2026-09') {
+        return { start: '2026-09-01', end: '2026-09-30', label: 'Septiembre 2026' };
+      }
+      return { start: '2026-10-01', end: '2026-10-31', label: 'Octubre 2026' };
+    }
+
+    // =========================================================================
+    // 4. ESTADO DE LA APLICACIÓN Y REFERENCIAS AL DOM
+    // =========================================================================
+    const state = {
+      month: '2026-10',
+      startDate: '2026-10-01',
+      endDate: '2026-10-31',
+      department: 'Todos',
+      collaborator: 'Todos',
+      tableView: 'summary', // 'summary' | 'daily'
+    };
+
+    const dom = {
+      startDate: document.getElementById('filterStartDate'),
+      endDate: document.getElementById('filterEndDate'),
+      department: document.getElementById('filterDepartment'),
+      collaborator: document.getElementById('filterCollaborator'),
+      month: document.getElementById('filterMonth'),
+      resetBtn: document.getElementById('btnResetFilters'),
+
+      kpiWorked: document.getElementById('kpiWorked'),
+      kpiAbsence: document.getElementById('kpiAbsence'),
+      kpiAttendance: document.getElementById('kpiAttendance'),
+      kpiAvgEntry: document.getElementById('kpiAvgEntry'),
+      kpiAvgExit: document.getElementById('kpiAvgExit'),
+
+      donutCenterPct: document.getElementById('donutCenterPct'),
+      donutLegendWorkedPct: document.getElementById('donutLegendWorkedPct'),
+      donutLegendWorkedHrs: document.getElementById('donutLegendWorkedHrs'),
+      donutLegendAbsencePct: document.getElementById('donutLegendAbsencePct'),
+      donutLegendAbsenceHrs: document.getElementById('donutLegendAbsenceHrs'),
+
+      btnViewSummary: document.getElementById('btnViewSummary'),
+      btnViewDaily: document.getElementById('btnViewDaily'),
+      tableRowBadge: document.getElementById('tableRowBadge'),
+      absenceThresholdLabel: document.getElementById('absenceThresholdLabel'),
+      tableBody: document.getElementById('detailTableBody'),
+      tableFoot: document.getElementById('detailTableFoot'),
+    };
+
+    // Instancias de Chart.js
+    let charts = {
+      byCollaborator: null,
+      byWeekday: null,
+      weeklyTrend: null,
+      donut: null,
+    };
+
+    // =========================================================================
+    // 5. POBLADO DE SEGMENTADOR DE COLABORADORES Y FILTRADO
+    // =========================================================================
+    function populateCollaboratorSelect() {
+      const currentDept = state.department;
+      const list = currentDept === 'Todos'
+        ? COLLABORATORS_META
+        : COLLABORATORS_META.filter(c => c.dept === currentDept);
+
+      const prevSelected = state.collaborator;
+      dom.collaborator.innerHTML = '<option value="Todos">Todos</option>';
+
+      list.forEach(c => {
+        const opt = document.createElement('option');
+        opt.value = c.name;
+        opt.textContent = c.name;
+        dom.collaborator.appendChild(opt);
+      });
+
+      if (list.some(c => c.name === prevSelected)) {
+        dom.collaborator.value = prevSelected;
+      } else {
+        state.collaborator = 'Todos';
+        dom.collaborator.value = 'Todos';
+      }
+    }
+
+    function getFilteredRecords() {
+      return ALL_RECORDS.filter(r => {
+        if (r.month !== state.month) return false;
+        if (state.startDate && r.date < state.startDate) return false;
+        if (state.endDate && r.date > state.endDate) return false;
+        if (state.department !== 'Todos' && r.department !== state.department) return false;
+        if (state.collaborator !== 'Todos' && r.collaborator !== state.collaborator) return false;
+        return true;
+      });
+    }
+
+    // =========================================================================
+    // 6. CÁLCULO DE MÉTRICAS Y ACTUALIZACIÓN DE KPIs
+    // =========================================================================
+    function computeMetrics(records) {
+      const totalWorked = records.reduce((acc, r) => acc + r.workedHours, 0);
+      const totalAbsence = records.reduce((acc, r) => acc + r.absenceHours, 0);
+      const totalCombined = totalWorked + totalAbsence;
+      const attendancePct = totalCombined > 0 ? (totalWorked / totalCombined) * 100 : 0;
+      const absencePct = totalCombined > 0 ? (totalAbsence / totalCombined) * 100 : 0;
+
+      const avgEntryMin = records.length > 0
+        ? records.reduce((acc, r) => acc + r.entryMin, 0) / records.length
+        : NaN;
+      const avgExitMin = records.length > 0
+        ? records.reduce((acc, r) => acc + r.exitMin, 0) / records.length
+        : NaN;
+
+      return {
+        totalWorked: Math.round(totalWorked * 10) / 10,
+        totalAbsence: Math.round(totalAbsence * 10) / 10,
+        attendancePct,
+        absencePct,
+        avgEntryMin,
+        avgExitMin,
+      };
+    }
+
+    function updateKPIs(metrics) {
+      dom.kpiWorked.textContent = formatHours(metrics.totalWorked);
+      dom.kpiAbsence.textContent = formatHours(metrics.totalAbsence);
+      dom.kpiAttendance.textContent = formatPct(metrics.attendancePct);
+      dom.kpiAvgEntry.textContent = formatMinutesToTime(metrics.avgEntryMin);
+      dom.kpiAvgExit.textContent = formatMinutesToTime(metrics.avgExitMin);
+
+      // Actualizar texto central y leyenda del gráfico de dona
+      dom.donutCenterPct.textContent = formatPct(metrics.attendancePct);
+      dom.donutLegendWorkedPct.textContent = formatPct(metrics.attendancePct);
+      dom.donutLegendWorkedHrs.textContent = formatHours(metrics.totalWorked);
+      dom.donutLegendAbsencePct.textContent = formatPct(metrics.absencePct);
+      dom.donutLegendAbsenceHrs.textContent = formatHours(metrics.totalAbsence);
+    }
+
+    // =========================================================================
+    // 7. INICIALIZACIÓN Y ACTUALIZACIÓN DE LOS 4 GRÁFICOS (CHART.JS)
+    // =========================================================================
+    function initCharts() {
+      const commonFont = { family: "'Segoe UI', Tahoma, Geneva, Verdana, sans-serif" };
+
+      // 1. Barras horizontales apiladas por colaborador
+      charts.byCollaborator = new Chart(document.getElementById('chartByCollaborator'), {
+        type: 'bar',
+        data: { labels: [], datasets: [] },
+        options: {
+          indexAxis: 'y',
+          responsive: true,
+          maintainAspectRatio: false,
+          layout: { padding: { right: 20 } },
+          plugins: {
+            legend: {
+              position: 'top',
+              align: 'start',
+              labels: {
+                usePointStyle: true,
+                pointStyle: 'circle',
+                boxWidth: 8,
+                font: { ...commonFont, size: 11, weight: '600' },
+                color: COLORS.navy,
+              },
+            },
+            tooltip: {
+              backgroundColor: COLORS.navy,
+              titleFont: { ...commonFont, size: 12 },
+              bodyFont: { ...commonFont, size: 12 },
+              callbacks: {
+                label: ctx => ` ${ctx.dataset.label}: ${formatHours(ctx.parsed.x)}`
+              }
+            },
+            datalabels: {
+              font: { ...commonFont, size: 10, weight: '700' },
+              formatter: val => (val > 0 ? `${Math.round(val * 10) / 10} h` : ''),
+            }
+          },
+          scales: {
+            x: {
+              stacked: true,
+              grid: { color: COLORS.border, drawBorder: false },
+              ticks: { color: COLORS.muted, font: { ...commonFont, size: 11 }, callback: v => `${v} h` },
+            },
+            y: {
+              stacked: true,
+              grid: { display: false },
+              ticks: { color: COLORS.navy, font: { ...commonFont, size: 11, weight: '600' } },
+            }
+          }
+        }
+      });
+
+      // 2. Columnas agrupadas por día de la semana (Lun-Vie)
+      charts.byWeekday = new Chart(document.getElementById('chartByWeekday'), {
+        type: 'bar',
+        data: { labels: WEEKDAYS, datasets: [] },
+        options: {
+          responsive: true,
+          maintainAspectRatio: false,
+          layout: { padding: { top: 14 } },
+          plugins: {
+            legend: {
+              position: 'top',
+              align: 'start',
+              labels: {
+                usePointStyle: true,
+                pointStyle: 'circle',
+                boxWidth: 8,
+                font: { ...commonFont, size: 11, weight: '600' },
+                color: COLORS.navy,
+              },
+            },
+            tooltip: {
+              backgroundColor: COLORS.navy,
+              callbacks: {
+                label: ctx => ` ${ctx.dataset.label}: ${formatHours(ctx.parsed.y)}`
+              }
+            },
+            datalabels: {
+              anchor: 'end',
+              align: 'top',
+              offset: 1,
+              font: { ...commonFont, size: 10, weight: '700' },
+              formatter: val => (val > 0 ? `${Math.round(val * 10) / 10}h` : ''),
+            }
+          },
+          scales: {
+            x: {
+              grid: { display: false },
+              ticks: { color: COLORS.navy, font: { ...commonFont, size: 11, weight: '600' } },
+            },
+            y: {
+              beginAtZero: true,
+              grace: '14%',
+              grid: { color: COLORS.border, drawBorder: false },
+              ticks: { color: COLORS.muted, font: { ...commonFont, size: 11 }, callback: v => `${v} h` },
+            }
+          }
+        }
+      });
+
+      // 3. Tendencia semanal del mes (Líneas Semana 1 a 4)
+      charts.weeklyTrend = new Chart(document.getElementById('chartWeeklyTrend'), {
+        type: 'line',
+        data: { labels: ['Semana 1', 'Semana 2', 'Semana 3', 'Semana 4'], datasets: [] },
+        options: {
+          responsive: true,
+          maintainAspectRatio: false,
+          layout: { padding: { top: 16, right: 16 } },
+          plugins: {
+            legend: {
+              position: 'top',
+              align: 'start',
+              labels: {
+                usePointStyle: true,
+                pointStyle: 'circle',
+                boxWidth: 8,
+                font: { ...commonFont, size: 11, weight: '600' },
+                color: COLORS.navy,
+              },
+            },
+            tooltip: {
+              backgroundColor: COLORS.navy,
+              callbacks: {
+                label: ctx => ` ${ctx.dataset.label}: ${formatHours(ctx.parsed.y)}`
+              }
+            },
+            datalabels: {
+              anchor: 'end',
+              align: 'top',
+              offset: 4,
+              font: { ...commonFont, size: 10, weight: '700' },
+              formatter: val => `${Math.round(val * 10) / 10} h`,
+            }
+          },
+          scales: {
+            x: {
+              grid: { display: false },
+              ticks: { color: COLORS.navy, font: { ...commonFont, size: 11, weight: '600' } },
+            },
+            y: {
+              beginAtZero: true,
+              grace: '18%',
+              grid: { color: COLORS.border, drawBorder: false },
+              ticks: { color: COLORS.muted, font: { ...commonFont, size: 11 }, callback: v => `${v} h` },
+            }
+          }
+        }
+      });
+
+      // 4. Gráfico de Dona (% Horas Totales)
+      charts.donut = new Chart(document.getElementById('chartDonut'), {
+        type: 'doughnut',
+        data: {
+          labels: ['Horas laboradas', 'Horas de ausencia'],
+          datasets: [{
+            data: [1840, 126],
+            backgroundColor: [COLORS.navy, COLORS.orange],
+            borderColor: COLORS.white,
+            borderWidth: 3,
+            hoverOffset: 6,
+          }]
+        },
+        options: {
+          responsive: true,
+          maintainAspectRatio: false,
+          cutout: '68%',
+          plugins: {
+            legend: { display: false },
+            tooltip: {
+              backgroundColor: COLORS.navy,
+              callbacks: {
+                label: ctx => {
+                  const total = ctx.dataset.data.reduce((a, b) => a + b, 0);
+                  const pct = total > 0 ? ((ctx.parsed / total) * 100).toFixed(1) : '0.0';
+                  return ` ${ctx.label}: ${formatHours(ctx.parsed)} (${pct}%)`;
+                }
+              }
+            },
+            datalabels: { display: false }
+          }
+        }
+      });
+    }
+
+    function updateCharts(records, metrics) {
+      // --- Gráfico 1: Horas por Colaborador ---
+      const collabMap = new Map();
+      records.forEach(r => {
+        if (!collabMap.has(r.collaborator)) {
+          collabMap.set(r.collaborator, { worked: 0, absence: 0 });
+        }
+        const entry = collabMap.get(r.collaborator);
+        entry.worked += r.workedHours;
+        entry.absence += r.absenceHours;
+      });
+
+      // Mantener orden de colaboradores por horas laboradas descendente
+      const collabEntries = Array.from(collabMap.entries())
+        .map(([name, val]) => ({
+          name,
+          worked: Math.round(val.worked * 10) / 10,
+          absence: Math.round(val.absence * 10) / 10,
+        }))
+        .sort((a, b) => b.worked - a.worked);
+
+      charts.byCollaborator.data.labels = collabEntries.map(e => e.name);
+      charts.byCollaborator.data.datasets = [
+        {
+          label: 'Horas laboradas',
+          data: collabEntries.map(e => e.worked),
+          backgroundColor: COLORS.navy,
+          borderRadius: 3,
+          barPercentage: 0.72,
+          datalabels: {
+            color: COLORS.white,
+            anchor: 'center',
+            align: 'center',
+          }
+        },
+        {
+          label: 'Horas de ausencia',
+          data: collabEntries.map(e => e.absence),
+          backgroundColor: COLORS.orange,
+          borderRadius: 3,
+          barPercentage: 0.72,
+          datalabels: {
+            color: COLORS.navy,
+            anchor: 'end',
+            align: 'right',
+            offset: 4,
+          }
+        }
+      ];
+      charts.byCollaborator.update();
+
+      // --- Gráfico 2: Horas por Día de la Semana ---
+      const dayWorked = [0, 0, 0, 0, 0];
+      const dayAbsence = [0, 0, 0, 0, 0];
+      records.forEach(r => {
+        dayWorked[r.dayIndex] += r.workedHours;
+        dayAbsence[r.dayIndex] += r.absenceHours;
+      });
+
+      charts.byWeekday.data.datasets = [
+        {
+          label: 'Horas laboradas',
+          data: dayWorked.map(v => Math.round(v * 10) / 10),
+          backgroundColor: COLORS.navy,
+          borderRadius: 4,
+          barPercentage: 0.8,
+          categoryPercentage: 0.68,
+          datalabels: { color: COLORS.navy }
+        },
+        {
+          label: 'Horas de ausencia',
+          data: dayAbsence.map(v => Math.round(v * 10) / 10),
+          backgroundColor: COLORS.orange,
+          borderRadius: 4,
+          barPercentage: 0.8,
+          categoryPercentage: 0.68,
+          datalabels: { color: COLORS.orange }
+        }
+      ];
+      charts.byWeekday.update();
+
+      // --- Gráfico 3: Tendencia Semanal del Mes ---
+      const weekWorked = [0, 0, 0, 0];
+      const weekAbsence = [0, 0, 0, 0];
+      records.forEach(r => {
+        const wIdx = r.week - 1;
+        if (wIdx >= 0 && wIdx < 4) {
+          weekWorked[wIdx] += r.workedHours;
+          weekAbsence[wIdx] += r.absenceHours;
+        }
+      });
+
+      charts.weeklyTrend.data.datasets = [
+        {
+          label: 'Horas laboradas',
+          data: weekWorked.map(v => Math.round(v * 10) / 10),
+          borderColor: COLORS.navy,
+          backgroundColor: 'rgba(31, 58, 95, 0.08)',
+          borderWidth: 2.5,
+          pointBackgroundColor: COLORS.navy,
+          pointBorderColor: COLORS.white,
+          pointBorderWidth: 2,
+          pointRadius: 4.5,
+          tension: 0.3,
+          fill: true,
+          datalabels: { color: COLORS.navy }
+        },
+        {
+          label: 'Horas de ausencia',
+          data: weekAbsence.map(v => Math.round(v * 10) / 10),
+          borderColor: COLORS.orange,
+          backgroundColor: 'rgba(242, 140, 40, 0.12)',
+          borderWidth: 2.5,
+          pointBackgroundColor: COLORS.orange,
+          pointBorderColor: COLORS.white,
+          pointBorderWidth: 2,
+          pointRadius: 4.5,
+          tension: 0.3,
+          fill: true,
+          datalabels: { color: COLORS.orange }
+        }
+      ];
+      charts.weeklyTrend.update();
+
+      // --- Gráfico 4: Dona ---
+      charts.donut.data.datasets[0].data = [metrics.totalWorked, metrics.totalAbsence];
+      charts.donut.update();
+    }
+
+    // =========================================================================
+    // 8. RENDERIZADO DE LA TABLA DE DETALLE CON FORMATO CONDICIONAL
+    // =========================================================================
+    function renderTable(records, metrics) {
+      dom.tableBody.innerHTML = '';
+      dom.tableFoot.innerHTML = '';
+
+      if (records.length === 0) {
+        dom.tableRowBadge.textContent = '0 registros';
+        dom.tableBody.innerHTML = `
+          <tr>
+            <td colspan="7" class="py-8 text-center text-pbiMuted text-sm">
+              No hay registros que coincidan con los filtros seleccionados.
+            </td>
+          </tr>
+        `;
+        return;
+      }
+
+      const monthInfo = getMonthBounds(state.month);
+
+      if (state.tableView === 'summary') {
+        dom.absenceThresholdLabel.innerHTML = 'Ausencia alta (&ge; 16 h)';
+
+        // Agrupar por colaborador respetando el orden base
+        const grouped = [];
+        COLLABORATORS_META.forEach(meta => {
+          const rows = records.filter(r => r.collaborator === meta.name);
+          if (rows.length === 0) return;
+          const worked = rows.reduce((s, r) => s + r.workedHours, 0);
+          const absence = rows.reduce((s, r) => s + r.absenceHours, 0);
+          const total = worked + absence;
+          const pct = total > 0 ? (worked / total) * 100 : 0;
+          const avgEntry = rows.reduce((s, r) => s + r.entryMin, 0) / rows.length;
+          const avgExit = rows.reduce((s, r) => s + r.exitMin, 0) / rows.length;
+          const minDate = rows[0].date;
+          const maxDate = rows[rows.length - 1].date;
+
+          grouped.push({
+            collaborator: meta.name,
+            department: meta.dept,
+            dateLabel: minDate === maxDate
+              ? formatDateES(minDate)
+              : `${formatDateES(minDate)} – ${formatDateES(maxDate)}`,
+            avgEntry,
+            avgExit,
+            worked: Math.round(worked * 10) / 10,
+            absence: Math.round(absence * 10) / 10,
+            pct,
+          });
+        });
+
+        dom.tableRowBadge.textContent = `${grouped.length} ${grouped.length === 1 ? 'colaborador' : 'colaboradores'}`;
+
+        grouped.forEach((row, idx) => {
+          const tr = document.createElement('tr');
+          tr.className = `${idx % 2 === 0 ? 'bg-white' : 'bg-[#F9FAFB]'} hover:bg-[#EFF6FF] transition-colors cursor-pointer`;
+          tr.title = 'Haz clic para filtrar por este colaborador';
+
+          // Interactividad tipo Power BI: clic en fila filtra o libera colaborador
+          tr.addEventListener('click', () => {
+            if (state.collaborator === row.collaborator) {
+              state.collaborator = 'Todos';
+            } else {
+              state.collaborator = row.collaborator;
+            }
+            dom.collaborator.value = state.collaborator;
+            refreshDashboard();
+          });
+
+          const isLate = Math.round(row.avgEntry) > 490; // > 08:10 AM
+          const isHighAbsence = row.absence >= 16;
+
+          const entryCellClass = isLate
+            ? 'bg-pbiYellow text-pbiNavy font-bold'
+            : 'text-pbiNavy';
+          const absenceCellClass = isHighAbsence
+            ? 'bg-pbiOrange text-white font-bold'
+            : 'text-pbiNavy';
+
+          tr.innerHTML = `
+            <td class="py-2.5 px-4 font-semibold whitespace-nowrap">
+              <div class="flex items-center gap-2">
+                <span>${row.collaborator}</span>
+                <span class="text-[10px] font-medium px-1.5 py-0.5 rounded bg-pbiBg text-pbiMuted border border-pbiBorder">${row.department}</span>
+              </div>
+            </td>
+            <td class="py-2.5 px-4 text-pbiMuted whitespace-nowrap text-xs">${row.dateLabel}</td>
+            <td class="py-2.5 px-4 text-center whitespace-nowrap ${entryCellClass}">${formatMinutesToTime(row.avgEntry)}</td>
+            <td class="py-2.5 px-4 text-center whitespace-nowrap">${formatMinutesToTime(row.avgExit)}</td>
+            <td class="py-2.5 px-4 text-right font-medium whitespace-nowrap">${formatHours(row.worked)}</td>
+            <td class="py-2.5 px-4 text-right whitespace-nowrap ${absenceCellClass}">${formatHours(row.absence)}</td>
+            <td class="py-2.5 px-4 text-right font-semibold whitespace-nowrap">${formatPct(row.pct)}</td>
+          `;
+          dom.tableBody.appendChild(tr);
+        });
+
+        // Fila Total
+        dom.tableFoot.innerHTML = `
+          <tr>
+            <td class="py-3 px-4 whitespace-nowrap">Total</td>
+            <td class="py-3 px-4 text-xs font-semibold text-pbiMuted whitespace-nowrap">${monthInfo.label}</td>
+            <td class="py-3 px-4 text-center whitespace-nowrap">${formatMinutesToTime(metrics.avgEntryMin)}</td>
+            <td class="py-3 px-4 text-center whitespace-nowrap">${formatMinutesToTime(metrics.avgExitMin)}</td>
+            <td class="py-3 px-4 text-right whitespace-nowrap">${formatHours(metrics.totalWorked)}</td>
+            <td class="py-3 px-4 text-right whitespace-nowrap text-pbiOrange">${formatHours(metrics.totalAbsence)}</td>
+            <td class="py-3 px-4 text-right whitespace-nowrap">${formatPct(metrics.attendancePct)}</td>
+          </tr>
+        `;
+      } else {
+        // Vista diaria detallada
+        dom.absenceThresholdLabel.innerHTML = 'Ausencia alta (&ge; 2 h)';
+        dom.tableRowBadge.textContent = `${records.length} registros diarios`;
+
+        // Ordenar por fecha ascendente y luego colaborador
+        const sorted = [...records].sort((a, b) => a.date.localeCompare(b.date) || a.collaborator.localeCompare(b.collaborator));
+
+        sorted.forEach((r, idx) => {
+          const total = r.workedHours + r.absenceHours;
+          const pct = total > 0 ? (r.workedHours / total) * 100 : 0;
+          const isLate = Math.round(r.entryMin) > 490; // > 08:10 AM
+          const isHighAbsence = r.absenceHours >= 2;
+
+          const entryCellClass = isLate
+            ? 'bg-pbiYellow text-pbiNavy font-bold'
+            : 'text-pbiNavy';
+          const absenceCellClass = isHighAbsence
+            ? 'bg-pbiOrange text-white font-bold'
+            : 'text-pbiNavy';
+
+          const tr = document.createElement('tr');
+          tr.className = `${idx % 2 === 0 ? 'bg-white' : 'bg-[#F9FAFB]'} hover:bg-[#EFF6FF] transition-colors`;
+          tr.innerHTML = `
+            <td class="py-2 px-4 font-semibold whitespace-nowrap">${r.collaborator}</td>
+            <td class="py-2 px-4 text-pbiMuted whitespace-nowrap">${formatDateES(r.date)} <span class="text-[11px]">(${r.weekday})</span></td>
+            <td class="py-2 px-4 text-center whitespace-nowrap ${entryCellClass}">${formatMinutesToTime(r.entryMin)}</td>
+            <td class="py-2 px-4 text-center whitespace-nowrap">${formatMinutesToTime(r.exitMin)}</td>
+            <td class="py-2 px-4 text-right font-medium whitespace-nowrap">${formatHours(r.workedHours)}</td>
+            <td class="py-2 px-4 text-right whitespace-nowrap ${absenceCellClass}">${formatHours(r.absenceHours)}</td>
+            <td class="py-2 px-4 text-right font-semibold whitespace-nowrap">${formatPct(pct)}</td>
+          `;
+          dom.tableBody.appendChild(tr);
+        });
+
+        // Fila Total idéntica a las tarjetas KPI
+        dom.tableFoot.innerHTML = `
+          <tr>
+            <td class="py-3 px-4 whitespace-nowrap">Total</td>
+            <td class="py-3 px-4 text-xs font-semibold text-pbiMuted whitespace-nowrap">${records.length} registros</td>
+            <td class="py-3 px-4 text-center whitespace-nowrap">${formatMinutesToTime(metrics.avgEntryMin)}</td>
+            <td class="py-3 px-4 text-center whitespace-nowrap">${formatMinutesToTime(metrics.avgExitMin)}</td>
+            <td class="py-3 px-4 text-right whitespace-nowrap">${formatHours(metrics.totalWorked)}</td>
+            <td class="py-3 px-4 text-right whitespace-nowrap text-pbiOrange">${formatHours(metrics.totalAbsence)}</td>
+            <td class="py-3 px-4 text-right whitespace-nowrap">${formatPct(metrics.attendancePct)}</td>
+          </tr>
+        `;
+      }
+    }
+
+    // =========================================================================
+    // 9. CICLO PRINCIPAL DE ACTUALIZACIÓN Y EVENTOS
+    // =========================================================================
+    function refreshDashboard() {
+      const filtered = getFilteredRecords();
+      const metrics = computeMetrics(filtered);
+      updateKPIs(metrics);
+      updateCharts(filtered, metrics);
+      renderTable(filtered, metrics);
+    }
+
+    function setTableView(view) {
+      state.tableView = view;
+      if (view === 'summary') {
+        dom.btnViewSummary.className = 'px-3 py-1.5 rounded-md bg-pbiNavy text-white transition cursor-pointer';
+        dom.btnViewDaily.className = 'px-3 py-1.5 rounded-md text-pbiMuted hover:text-pbiNavy transition cursor-pointer';
+      } else {
+        dom.btnViewDaily.className = 'px-3 py-1.5 rounded-md bg-pbiNavy text-white transition cursor-pointer';
+        dom.btnViewSummary.className = 'px-3 py-1.5 rounded-md text-pbiMuted hover:text-pbiNavy transition cursor-pointer';
+      }
+      refreshDashboard();
+    }
+
+    function resetFilters() {
+      state.month = '2026-10';
+      const bounds = getMonthBounds(state.month);
+      state.startDate = bounds.start;
+      state.endDate = bounds.end;
+      state.department = 'Todos';
+      state.collaborator = 'Todos';
+
+      dom.month.value = state.month;
+      dom.startDate.value = state.startDate;
+      dom.endDate.value = state.endDate;
+      dom.department.value = state.department;
+      populateCollaboratorSelect();
+      refreshDashboard();
+    }
+
+    // Listeners de segmentadores
+    dom.month.addEventListener('change', (e) => {
+      state.month = e.target.value;
+      const bounds = getMonthBounds(state.month);
+      state.startDate = bounds.start;
+      state.endDate = bounds.end;
+      dom.startDate.value = bounds.start;
+      dom.endDate.value = bounds.end;
+      refreshDashboard();
+    });
+
+    dom.startDate.addEventListener('change', (e) => {
+      state.startDate = e.target.value;
+      refreshDashboard();
+    });
+
+    dom.endDate.addEventListener('change', (e) => {
+      state.endDate = e.target.value;
+      refreshDashboard();
+    });
+
+    dom.department.addEventListener('change', (e) => {
+      state.department = e.target.value;
+      populateCollaboratorSelect();
+      refreshDashboard();
+    });
+
+    dom.collaborator.addEventListener('change', (e) => {
+      state.collaborator = e.target.value;
+      refreshDashboard();
+    });
+
+    dom.resetBtn.addEventListener('click', resetFilters);
+    dom.btnViewSummary.addEventListener('click', () => setTableView('summary'));
+    dom.btnViewDaily.addEventListener('click', () => setTableView('daily'));
+
+    // Arranque inicial
+    window.addEventListener('DOMContentLoaded', () => {
+      initCharts();
+      resetFilters();
+    });
+  </script>
+</body>
+</html>

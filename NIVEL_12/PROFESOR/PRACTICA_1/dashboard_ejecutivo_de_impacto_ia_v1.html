@@ -1,0 +1,1169 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Dashboard Ejecutivo de Impacto IA | Asistente Omnicanal PYME</title>
+  <!-- Tailwind CSS -->
+  <script src="https://cdn.tailwindcss.com"></script>
+  <!-- Chart.js -->
+  <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.1/dist/chart.umd.min.js"></script>
+  <!-- Google Fonts: Inter -->
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
+  <style>
+    body {
+      font-family: 'Inter', sans-serif;
+      background-color: #f8fafc;
+      color: #0f172a;
+    }
+    .card-hover {
+      transition: transform 0.2s ease, box-shadow 0.2s ease;
+    }
+    .card-hover:hover {
+      transform: translateY(-2px);
+      box-shadow: 0 10px 25px -5px rgba(15, 23, 42, 0.08), 0 8px 10px -6px rgba(15, 23, 42, 0.04);
+    }
+    .status-pulse {
+      animation: pulse-ring 2s cubic-bezier(0.4, 0, 0.6, 1) infinite;
+    }
+    @keyframes pulse-ring {
+      0%, 100% { opacity: 1; }
+      50% { opacity: 0.55; }
+    }
+  </style>
+</head>
+<body class="antialiased selection:bg-indigo-100 selection:text-indigo-900">
+
+  <!-- Barra Superior Ejecutiva -->
+  <header class="sticky top-0 z-30 bg-white/95 backdrop-blur border-b border-slate-200 shadow-sm">
+    <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-4">
+      <div class="flex flex-col lg:flex-row lg:items-center lg:justify-between gap-4">
+        <!-- Identidad del Proyecto -->
+        <div class="flex items-start sm:items-center gap-3.5">
+          <div class="w-11 h-11 rounded-xl bg-gradient-to-br from-slate-900 via-indigo-900 to-blue-800 flex items-center justify-center text-white shadow-md shrink-0">
+            <svg xmlns="http://www.w3.org/2000/svg" class="w-6 h-6" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
+              <path stroke-linecap="round" stroke-linejoin="round" d="M9 19v-6a2 2 0 00-2-2H5a2 2 0 00-2 2v6a2 2 0 002 2h2a2 2 0 002-2zm0 0V9a2 2 0 012-2h2a2 2 0 012 2v10m-6 0a2 2 0 002 2h2a2 2 0 002-2m0 0V5a2 2 0 012-2h2a2 2 0 012 2v14a2 2 0 01-2 2h-2a2 2 0 01-2-2z" />
+            </svg>
+          </div>
+          <div>
+            <div class="flex flex-wrap items-center gap-2">
+              <h1 class="text-lg sm:text-xl font-bold text-slate-900 tracking-tight">Dashboard Ejecutivo de Impacto IA</h1>
+              <span class="inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full text-xs font-semibold bg-indigo-50 text-indigo-700 border border-indigo-200">
+                <span class="w-1.5 h-1.5 rounded-full bg-indigo-600 status-pulse"></span>
+                Omnicanal RAG + CRM
+              </span>
+            </div>
+            <p class="text-xs sm:text-sm text-slate-500 mt-0.5">
+              Asistente Conversacional (WhatsApp · Instagram · Web) — Evaluación de 6 Meses vs. Línea Base y Metas
+            </p>
+          </div>
+        </div>
+
+        <!-- Selector de Periodo y Resumen Rápido -->
+        <div class="flex flex-wrap items-center gap-3">
+          <div class="flex items-center bg-slate-100 p-1 rounded-xl border border-slate-200 overflow-x-auto max-w-full" id="monthSelectorContainer" role="tablist" aria-label="Selector de mes">
+            <!-- Botones generados dinámicamente -->
+          </div>
+        </div>
+      </div>
+    </div>
+  </header>
+
+  <!-- Contenido Principal -->
+  <main class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-6 sm:py-8 space-y-8">
+
+    <!-- Banda de Contexto del Mes Seleccionado + Narrativa Ejecutiva Automática -->
+    <section class="grid grid-cols-1 lg:grid-cols-12 gap-6 items-stretch">
+      <!-- Resumen Operativo del Periodo -->
+      <div class="lg:col-span-4 bg-gradient-to-br from-slate-900 via-slate-800 to-indigo-950 rounded-2xl p-6 text-white shadow-lg flex flex-col justify-between">
+        <div>
+          <div class="flex items-center justify-between">
+            <span class="text-xs font-semibold uppercase tracking-wider text-indigo-300">Periodo Evaluado</span>
+            <span id="badgeMesActivo" class="px-2.5 py-1 rounded-lg bg-white/10 text-xs font-semibold text-white border border-white/15">Mes 6 · Nov 2026</span>
+          </div>
+          <h2 id="tituloPeriodo" class="text-2xl font-bold mt-2 tracking-tight">Noviembre 2026</h2>
+          <p class="text-xs text-slate-300 mt-1">Comparativa frente a Mes Anterior y Línea Base (Pre-IA: 800 conv/mes)</p>
+
+          <div class="mt-6 grid grid-cols-2 gap-4 pt-5 border-t border-white/10">
+            <div>
+              <p class="text-xs text-slate-400">Conversaciones Totales</p>
+              <p id="ctxConversaciones" class="text-2xl font-extrabold text-white mt-0.5">1,850</p>
+              <p id="ctxConversacionesDelta" class="text-xs text-emerald-400 font-medium mt-0.5">+131.3% vs Línea Base</p>
+            </div>
+            <div>
+              <p class="text-xs text-slate-400">Leads Calificados CRM</p>
+              <p id="ctxLeadsAbsolutos" class="text-2xl font-extrabold text-indigo-300 mt-0.5">310</p>
+              <p id="ctxLeadsDelta" class="text-xs text-slate-300 font-medium mt-0.5">vs 96 en Línea Base</p>
+            </div>
+          </div>
+        </div>
+
+        <div class="mt-6 pt-4 border-t border-white/10 flex items-center justify-between text-xs text-slate-300">
+          <span>Score Global de Metas:</span>
+          <span id="scoreGlobalBadge" class="px-3 py-1 rounded-full font-bold bg-emerald-500/20 text-emerald-300 border border-emerald-400/30">
+            6 / 7 Metas Cumplidas
+          </span>
+        </div>
+      </div>
+
+      <!-- Narrativa Automática (NLG) -->
+      <div class="lg:col-span-8 bg-white rounded-2xl p-6 border border-slate-200 shadow-sm flex flex-col justify-between">
+        <div>
+          <div class="flex flex-wrap items-center justify-between gap-2 pb-3 border-b border-slate-100">
+            <div class="flex items-center gap-2.5">
+              <div class="w-8 h-8 rounded-lg bg-indigo-50 text-indigo-600 flex items-center justify-center border border-indigo-100">
+                <svg xmlns="http://www.w3.org/2000/svg" class="w-4 h-4" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
+                  <path stroke-linecap="round" stroke-linejoin="round" d="M13 10V3L4 14h7v7l9-11h-7z" />
+                </svg>
+              </div>
+              <div>
+                <h3 class="text-base font-bold text-slate-900">Narrativa Ejecutiva Automática (NLG)</h3>
+                <p class="text-xs text-slate-500">Síntesis diagnóstica generada a partir de telemetría RAG, CRM y finanzas</p>
+              </div>
+            </div>
+            <span class="text-[11px] font-medium px-2.5 py-1 rounded-md bg-slate-100 text-slate-600">
+              Actualizado automáticamente
+            </span>
+          </div>
+
+          <div id="narrativaContenido" class="mt-4 space-y-3 text-sm text-slate-700 leading-relaxed">
+            <!-- Narrativa inyectada dinámicamente -->
+          </div>
+        </div>
+
+        <div id="narrativaRecomendacion" class="mt-4 p-3.5 rounded-xl bg-amber-50/80 border border-amber-200/80 flex items-start gap-3">
+          <!-- Recomendación accionable inyectada dinámicamente -->
+        </div>
+      </div>
+    </section>
+
+    <!-- SECCIÓN 1: TARJETAS CON LOS 7 INDICADORES PRINCIPALES -->
+    <section aria-labelledby="sec-kpis">
+      <div class="flex flex-col sm:flex-row sm:items-end justify-between mb-4 gap-2">
+        <div>
+          <div class="flex items-center gap-2">
+            <span class="inline-flex items-center justify-center w-6 h-6 rounded-md bg-slate-900 text-white text-xs font-bold">1</span>
+            <h2 id="sec-kpis" class="text-lg sm:text-xl font-bold text-slate-900">Tarjetas de Indicadores Principales (7 KPIs Clave)</h2>
+          </div>
+          <p class="text-xs sm:text-sm text-slate-500 mt-1">
+            Desempeño del mes seleccionado frente a la meta objetivo, variación mensual y línea base Pre-IA.
+          </p>
+        </div>
+        <div class="flex items-center gap-4 text-xs text-slate-500">
+          <span class="inline-flex items-center gap-1.5"><span class="w-2.5 h-2.5 rounded-full bg-emerald-500"></span> Meta Cumplida</span>
+          <span class="inline-flex items-center gap-1.5"><span class="w-2.5 h-2.5 rounded-full bg-amber-500"></span> Cerca (≥85%)</span>
+          <span class="inline-flex items-center gap-1.5"><span class="w-2.5 h-2.5 rounded-full bg-rose-500"></span> Bajo Meta</span>
+        </div>
+      </div>
+
+      <!-- Grid de 7 KPIs -->
+      <div id="kpiCardsGrid" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
+        <!-- Tarjetas generadas dinámicamente por JS -->
+      </div>
+    </section>
+
+    <!-- SECCIÓN 2: GRÁFICOS DE TENDENCIA (6 MESES + LÍNEA BASE) -->
+    <section aria-labelledby="sec-tendencias" class="space-y-4">
+      <div class="flex flex-col sm:flex-row sm:items-end justify-between gap-2">
+        <div>
+          <div class="flex items-center gap-2">
+            <span class="inline-flex items-center justify-center w-6 h-6 rounded-md bg-slate-900 text-white text-xs font-bold">2</span>
+            <h2 id="sec-tendencias" class="text-lg sm:text-xl font-bold text-slate-900">Gráficos de Tendencia (Línea Base → Mes 6)</h2>
+          </div>
+          <p class="text-xs sm:text-sm text-slate-500 mt-1">
+            Evolución histórica de junio a noviembre 2026 comparada con el punto de partida Pre-IA y umbrales objetivo.
+          </p>
+        </div>
+      </div>
+
+      <div class="grid grid-cols-1 lg:grid-cols-2 gap-6">
+        <!-- Gráfico 1: Impacto Financiero y Comercial -->
+        <div class="bg-white rounded-2xl p-5 sm:p-6 border border-slate-200 shadow-sm">
+          <div class="flex items-start justify-between gap-2 mb-4">
+            <div>
+              <span class="text-[11px] font-semibold uppercase tracking-wider text-indigo-600">Impacto Económico</span>
+              <h3 class="text-base font-bold text-slate-900">Ahorro Operativo Neto y Pipeline Generado ($ USD)</h3>
+              <p class="text-xs text-slate-500">Barras y línea evolutiva frente a metas mensuales ($1,500 y $15,000)</p>
+            </div>
+          </div>
+          <div class="relative h-72 w-full">
+            <canvas id="chartFinanciero"></canvas>
+          </div>
+        </div>
+
+        <!-- Gráfico 2: Eficiencia Operativa y Calidad del Modelo -->
+        <div class="bg-white rounded-2xl p-5 sm:p-6 border border-slate-200 shadow-sm">
+          <div class="flex items-start justify-between gap-2 mb-4">
+            <div>
+              <span class="text-[11px] font-semibold uppercase tracking-wider text-emerald-600">Operación y Calidad RAG</span>
+              <h3 class="text-base font-bold text-slate-900">Deflexión, Cobertura RAG, Calificación y Escalamiento (%)</h3>
+              <p class="text-xs text-slate-500">Note la caída progresiva del escalamiento crítico bajo el umbral del 15%</p>
+            </div>
+          </div>
+          <div class="relative h-72 w-full">
+            <canvas id="chartOperativo"></canvas>
+          </div>
+        </div>
+
+        <!-- Gráfico 3: Volumen y Conversión a Citas (Ancho completo) -->
+        <div class="lg:col-span-2 bg-white rounded-2xl p-5 sm:p-6 border border-slate-200 shadow-sm">
+          <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-2 mb-4">
+            <div>
+              <span class="text-[11px] font-semibold uppercase tracking-wider text-blue-600">Tráfico vs. Conversión Real</span>
+              <h3 class="text-base font-bold text-slate-900">Conversaciones Totales vs. Citas Agendadas Efectivas (Meta: ≥ 60 citas/mes)</h3>
+              <p class="text-xs text-slate-500">Capacidad de absorción de demanda omnicanal y conversión directa a reuniones comerciales</p>
+            </div>
+            <div class="flex items-center gap-3 text-xs bg-slate-50 px-3 py-1.5 rounded-lg border border-slate-200">
+              <span class="font-medium text-slate-600">Crecimiento Citas (Base → Mes 6):</span>
+              <span class="font-bold text-emerald-600">18 → 64 (+255.6%)</span>
+            </div>
+          </div>
+          <div class="relative h-64 w-full">
+            <canvas id="chartVolumenCitas"></canvas>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- SECCIÓN 3: SEMÁFOROS FRENTE A LA META (MATRIZ DE CUMPLIMIENTO) -->
+    <section aria-labelledby="sec-semaforos" class="space-y-4">
+      <div class="flex flex-col sm:flex-row sm:items-end justify-between gap-2">
+        <div>
+          <div class="flex items-center gap-2">
+            <span class="inline-flex items-center justify-center w-6 h-6 rounded-md bg-slate-900 text-white text-xs font-bold">3</span>
+            <h2 id="sec-semaforos" class="text-lg sm:text-xl font-bold text-slate-900">Semáforos frente a la Meta (Matriz de Cumplimiento Ejecutivo)</h2>
+          </div>
+          <p class="text-xs sm:text-sm text-slate-500 mt-1">
+            Evaluación de estado, porcentaje de cumplimiento, brecha exacta y diagnóstico por indicador en <span id="lblMesTabla" class="font-semibold text-slate-700">Noviembre 2026</span>.
+          </p>
+        </div>
+
+        <!-- Filtros rápidos de estado -->
+        <div class="flex items-center gap-1.5 bg-white p-1 rounded-xl border border-slate-200 shadow-xs">
+          <button onclick="filtrarSemaforos('todos')" data-filter="todos" class="filtro-btn px-3 py-1.5 rounded-lg text-xs font-semibold bg-slate-900 text-white transition">Todos (7)</button>
+          <button onclick="filtrarSemaforos('verde')" data-filter="verde" class="filtro-btn px-3 py-1.5 rounded-lg text-xs font-semibold text-slate-600 hover:bg-slate-100 transition">Verde</button>
+          <button onclick="filtrarSemaforos('ambar')" data-filter="ambar" class="filtro-btn px-3 py-1.5 rounded-lg text-xs font-semibold text-slate-600 hover:bg-slate-100 transition">Ámbar</button>
+          <button onclick="filtrarSemaforos('rojo')" data-filter="rojo" class="filtro-btn px-3 py-1.5 rounded-lg text-xs font-semibold text-slate-600 hover:bg-slate-100 transition">Rojo</button>
+        </div>
+      </div>
+
+      <div class="bg-white rounded-2xl border border-slate-200 shadow-sm overflow-hidden">
+        <div class="overflow-x-auto">
+          <table class="w-full text-left border-collapse">
+            <thead>
+              <tr class="bg-slate-50 border-b border-slate-200 text-[11px] font-bold uppercase tracking-wider text-slate-500">
+                <th class="py-3.5 px-4 sm:px-6">Semáforo</th>
+                <th class="py-3.5 px-4">Indicador (KPI)</th>
+                <th class="py-3.5 px-4 text-right">Línea Base</th>
+                <th class="py-3.5 px-4 text-right">Valor Actual</th>
+                <th class="py-3.5 px-4 text-right">Meta Objetivo</th>
+                <th class="py-3.5 px-4 text-right">Brecha vs. Meta</th>
+                <th class="py-3.5 px-4 w-44">Cumplimiento</th>
+                <th class="py-3.5 px-4 sm:px-6">Diagnóstico Ejecutivo</th>
+              </tr>
+            </thead>
+            <tbody id="tablaSemaforosBody" class="divide-y divide-slate-100 text-sm">
+              <!-- Filas generadas dinámicamente -->
+            </tbody>
+          </table>
+        </div>
+      </div>
+    </section>
+
+  </main>
+
+  <!-- Pie de página con supuestos del modelo -->
+  <footer class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-6 mt-4 border-t border-slate-200 text-xs text-slate-500 flex flex-col sm:flex-row items-start sm:items-center justify-between gap-3">
+    <div>
+      <span class="font-semibold text-slate-700">Supuestos Financieros PYME:</span> Costo hora agente humano: $8.00 USD/h · Tiempo ahorrado/consulta IA: 6 min · Ticket promedio: $450 USD · Tasa cierre histórica: 12% ($54 USD/lead).
+    </div>
+    <div class="text-slate-400">
+      Modelo de Telemetría Omnicanal · Junio – Noviembre 2026
+    </div>
+  </footer>
+
+  <script>
+    // =========================================================================
+    // 1. DATASET OFICIAL: 6 MESES SIMULADOS, LÍNEA BASE Y METAS OBJETIVO
+    // =========================================================================
+    const datasetIA = {
+      proyecto: "Asistente Conversacional PYME (WhatsApp, IG, Web)",
+      moneda: "USD",
+      linea_base: {
+        periodo: "Pre-IA / Mes 0",
+        conversaciones_totales: 800,
+        ahorro_operativo_neto_usd: 0,
+        pipeline_generado_usd: 0,
+        tasa_deflexion_pct: 0.0,
+        tasa_calificacion_leads_pct: 12.0,
+        citas_agendadas: 18,
+        tasa_escalamiento_critico_pct: 28.0,
+        cobertura_rag_pct: null
+      },
+      metas_objetivo: {
+        ahorro_operativo_neto_usd: 1500,
+        pipeline_generado_usd: 15000,
+        tasa_deflexion_pct: 70.0,
+        tasa_calificacion_leads_pct: 18.0,
+        citas_agendadas: 60,
+        tasa_escalamiento_critico_pct: 15.0, // Menor es mejor (< 15%)
+        cobertura_rag_pct: 90.0
+      },
+      serie_mensual: [
+        {
+          mes: "2026-06",
+          etiqueta: "Mes 1",
+          nombreMes: "Junio 2026",
+          corto: "Jun 26",
+          conversaciones_totales: 950,
+          ahorro_operativo_neto_usd: 201,
+          pipeline_generado_usd: 6480,
+          tasa_deflexion_pct: 46.0,
+          tasa_calificacion_leads_pct: 12.6,
+          citas_agendadas: 24,
+          tasa_escalamiento_critico_pct: 24.0,
+          cobertura_rag_pct: 78.0,
+          narrativa: {
+            resumen: "Primer mes de operación en marcha blanca sobre WhatsApp, Instagram y Web con <strong>950 conversaciones atendidas</strong> (+18.8% vs. línea base). Desde el día uno se registró un <strong>ahorro operativo neto positivo de $201 USD</strong> y se inyectaron 120 leads calificados al CRM ($6,480 USD en pipeline).",
+            detalle: "La tasa de deflexión inició en <strong>46.0%</strong> mientras el equipo calibraba las respuestas del catálogo y políticas. La tasa de escalamiento crítico bajó de 28.0% (colas manuales) a 24.0%, y se concretaron 24 citas comerciales.",
+            recomendacion: "Priorizar la carga de preguntas frecuentes sobre precios, envíos y garantías en la base vectorial para elevar la cobertura RAG del 78.0% por encima del 83% el próximo mes."
+          }
+        },
+        {
+          mes: "2026-07",
+          etiqueta: "Mes 2",
+          nombreMes: "Julio 2026",
+          corto: "Jul 26",
+          conversaciones_totales: 1120,
+          ahorro_operativo_neto_usd: 477,
+          pipeline_generado_usd: 9180,
+          tasa_deflexion_pct: 55.0,
+          tasa_calificacion_leads_pct: 15.2,
+          citas_agendadas: 33,
+          tasa_escalamiento_critico_pct: 19.5,
+          cobertura_rag_pct: 83.5,
+          narrativa: {
+            resumen: "Fuerte aceleración en adopción: el ahorro operativo neto se más que duplicó respecto a junio alcanzando <strong>$477 USD (+137.3%)</strong>, impulsado por un salto de 9 puntos en la <strong>tasa de deflexión (55.0%)</strong>.",
+            detalle: "La mejora en la cobertura RAG (<strong>83.5%</strong>) redujo los escalamientos críticos a 19.5% y permitió calificar 170 prospectos (15.2% del tráfico), generando <strong>$9,180 USD en pipeline</strong> y 33 citas confirmadas.",
+            recomendacion: "Refinar los disparadores de calificación comercial en Instagram Direct para capturar presupuesto y urgencia antes de ofrecer el enlace de agendamiento."
+          }
+        },
+        {
+          mes: "2026-08",
+          etiqueta: "Mes 3",
+          nombreMes: "Agosto 2026",
+          corto: "Ago 26",
+          conversaciones_totales: 1300,
+          ahorro_operativo_neto_usd: 795,
+          pipeline_generado_usd: 11880,
+          tasa_deflexion_pct: 62.0,
+          tasa_calificacion_leads_pct: 16.9,
+          citas_agendadas: 42,
+          tasa_escalamiento_critico_pct: 16.2,
+          cobertura_rag_pct: 87.0,
+          narrativa: {
+            resumen: "Al cierre del primer trimestre, el asistente absorbió <strong>1,300 conversaciones (+62.5% vs. Pre-IA)</strong> generando <strong>$795 USD de ahorro neto</strong> y superando los $11,880 USD en pipeline comercial mensual.",
+            detalle: "La autonomía operativa alcanzó el <strong>62.0%</strong> y la tasa de calificación de leads escaló a <strong>16.9%</strong> (220 leads en CRM). El escalamiento crítico cayó a 16.2%, quedando a solo 1.2 puntos porcentuales de cumplir la meta (<15%).",
+            recomendacion: "Ajustar el umbral de confianza del clasificador de intenciones para evitar transferencias innecesarias a humanos en consultas de seguimiento de pedidos."
+          }
+        },
+        {
+          mes: "2026-09",
+          etiqueta: "Mes 4",
+          nombreMes: "Septiembre 2026",
+          corto: "Sep 26",
+          conversaciones_totales: 1480,
+          ahorro_operativo_neto_usd: 1089,
+          pipeline_generado_usd: 14040,
+          tasa_deflexion_pct: 67.0,
+          tasa_calificacion_leads_pct: 17.6,
+          citas_agendadas: 51,
+          tasa_escalamiento_critico_pct: 13.8,
+          cobertura_rag_pct: 89.5,
+          narrativa: {
+            resumen: "Hito de estabilidad: por primera vez se cumple la meta de control de riesgo al bajar la <strong>tasa de escalamiento crítico a 13.8% (meta <15%)</strong>, mientras el ahorro neto supera la barrera de los mil dólares (<strong>$1,089 USD</strong>).",
+            detalle: "El pipeline generado llegó a <strong>$14,040 USD</strong> (260 leads calificados) y la tasa de calificación alcanzó su pico porcentual de <strong>17.6%</strong>. Las citas agendadas subieron a 51 en el mes.",
+            recomendacion: "Incorporar las fichas técnicas actualizadas de temporada alta al repositorio RAG para cruzar el umbral del 90% de cobertura documental."
+          }
+        },
+        {
+          mes: "2026-10",
+          etiqueta: "Mes 5",
+          nombreMes: "Octubre 2026",
+          corto: "Oct 26",
+          conversaciones_totales: 1660,
+          ahorro_operativo_neto_usd: 1363,
+          pipeline_generado_usd: 15660,
+          tasa_deflexion_pct: 70.5,
+          tasa_calificacion_leads_pct: 17.5,
+          citas_agendadas: 58,
+          tasa_escalamiento_critico_pct: 12.1,
+          cobertura_rag_pct: 91.2,
+          narrativa: {
+            resumen: "Consolidación comercial y técnica: se superan simultáneamente tres metas clave —<strong>Pipeline Generado ($15,660 USD)</strong>, <strong>Tasa de Deflexión (70.5%)</strong> y <strong>Cobertura RAG (91.2%)</strong>— con 1,660 conversaciones gestionadas.",
+            detalle: "El ahorro operativo neto alcanzó <strong>$1,363 USD</strong> (90.9% de la meta) y se concretaron <strong>58 citas efectivas</strong> (96.7% de la meta de 60), con escalamientos críticos controlados en 12.1%.",
+            recomendacion: "Activar recordatorios automáticos de confirmación 2 horas antes de cada reunión para asegurar el cumplimiento pleno de la meta de 60 citas en noviembre."
+          }
+        },
+        {
+          mes: "2026-11",
+          etiqueta: "Mes 6",
+          nombreMes: "Noviembre 2026",
+          corto: "Nov 26",
+          conversaciones_totales: 1850,
+          ahorro_operativo_neto_usd: 1655,
+          pipeline_generado_usd: 16740,
+          tasa_deflexion_pct: 72.4,
+          tasa_calificacion_leads_pct: 16.8,
+          citas_agendadas: 64,
+          tasa_escalamiento_critico_pct: 11.0,
+          cobertura_rag_pct: 92.5,
+          narrativa: {
+            resumen: "Cierre sobresaliente en Mes 6: <strong>6 de los 7 KPIs superan su meta objetivo</strong>. El asistente gestionó <strong>1,850 conversaciones</strong> (+131.3% vs. línea base), generando <strong>$1,655 USD de ahorro operativo neto</strong> (+10.3% sobre meta) y <strong>$16,740 USD en pipeline</strong> con <strong>64 citas agendadas</strong>.",
+            detalle: "<strong>Matiz analítico en Calificación de Leads (16.8% vs. meta 18.0%):</strong> Aunque el porcentaje muestra una ligera flexión desde 17.5%, el <strong>volumen absoluto de leads calificados creció a un récord de 310 prospectos</strong> (+20 en el mes). La variación porcentual responde a que el tráfico de consultas informativas creció más rápido (+11.4%) que el tráfico transaccional.",
+            recomendacion: "Implementar un flujo de cierre proactivo al final de las consultas informativas resueltas por RAG (ej. oferta de diagnóstico gratuito) para convertir tráfico informativo en leads y elevar la tasa por encima del 18%."
+          }
+        }
+      ]
+    };
+
+    // Definición estructural de los 7 KPIs
+    const kpiDefinitions = [
+      {
+        id: "ahorro_operativo_neto_usd",
+        numero: 1,
+        titulo: "Ahorro Operativo Neto",
+        categoria: "Impacto Financiero",
+        unidad: "$",
+        formato: "currency",
+        direccion: "higher", // mayor es mejor
+        metaLabel: "≥ $1,500",
+        baseLabel: "$0",
+        diagnosticoVerde: "Retorno financiero neto positivo; supera el ahorro mensual proyectado.",
+        diagnosticoAmbar: "Ahorro neto positivo en expansión, acercándose al umbral objetivo.",
+        diagnosticoRojo: "Fase inicial de amortización de plataforma frente a volumen absorbido."
+      },
+      {
+        id: "pipeline_generado_usd",
+        numero: 2,
+        titulo: "Pipeline Generado por IA",
+        categoria: "Impacto Comercial",
+        unidad: "$",
+        formato: "currency",
+        direccion: "higher",
+        metaLabel: "≥ $15,000",
+        baseLabel: "$0",
+        diagnosticoVerde: "Flujo comercial robusto; aporta más de $15k mensuales al embudo.",
+        diagnosticoAmbar: "Crecimiento sostenido del pipeline; requiere ligero impulso en calificación.",
+        diagnosticoRojo: "Volumen de oportunidades en construcción durante calibración inicial."
+      },
+      {
+        id: "tasa_deflexion_pct",
+        numero: 3,
+        titulo: "Tasa de Deflexión (Autonomía)",
+        categoria: "Eficiencia Operativa",
+        unidad: "%",
+        formato: "percent",
+        direccion: "higher",
+        metaLabel: "≥ 70.0%",
+        baseLabel: "0.0%",
+        diagnosticoVerde: "Alta autonomía operativa; absorbe >70% de consultas sin agentes humanos.",
+        diagnosticoAmbar: "Autonomía sólida; margen de mejora ampliando respuestas frecuentes.",
+        diagnosticoRojo: "Dependencia alta de intervención humana; requiere entrenamiento RAG."
+      },
+      {
+        id: "tasa_calificacion_leads_pct",
+        numero: 4,
+        titulo: "Tasa de Calificación de Leads",
+        categoria: "Conversión CRM",
+        unidad: "%",
+        formato: "percent",
+        direccion: "higher",
+        metaLabel: "≥ 18.0%",
+        baseLabel: "12.0%",
+        diagnosticoVerde: "Conversión óptima de prospectos hacia el CRM comercial.",
+        diagnosticoAmbar: "Supera la línea base (12%), pero el tráfico informativo diluye el % sobre 18%.",
+        diagnosticoRojo: "Captura de datos en conversación aún por debajo del potencial esperado."
+      },
+      {
+        id: "citas_agendadas",
+        numero: 5,
+        titulo: "Citas Agendadas Efectivas",
+        categoria: "Conversión Comercial",
+        unidad: "",
+        formato: "integer",
+        direccion: "higher",
+        metaLabel: "≥ 60 citas",
+        baseLabel: "18 citas",
+        diagnosticoVerde: "Meta de agendamiento superada; multiplica por >3.5x la capacidad manual.",
+        diagnosticoAmbar: "Ritmo alto de agendamiento; a pocos cierres de alcanzar la meta mensual.",
+        diagnosticoRojo: "Volumen de citas en rampa de crecimiento inicial."
+      },
+      {
+        id: "tasa_escalamiento_critico_pct",
+        numero: 6,
+        titulo: "Tasa de Escalamiento Crítico",
+        categoria: "Control de Riesgo",
+        unidad: "%",
+        formato: "percent",
+        direccion: "lower", // menor es mejor (< 15%)
+        metaLabel: "< 15.0%",
+        baseLabel: "28.0%",
+        diagnosticoVerde: "Fricción mínima; transferencias por baja confianza bajo el límite del 15%.",
+        diagnosticoAmbar: "Reducción notable vs. línea base, pero aún ligeramente sobre el 15%.",
+        diagnosticoRojo: "Nivel elevado de derivaciones a humanos; revisar brechas de intención."
+      },
+      {
+        id: "cobertura_rag_pct",
+        numero: 7,
+        titulo: "Índice de Cobertura RAG",
+        categoria: "Calidad del Modelo",
+        unidad: "%",
+        formato: "percent",
+        direccion: "higher",
+        metaLabel: "> 90.0%",
+        baseLabel: "N/A",
+        diagnosticoVerde: "Base documental madura; >90% de preguntas respaldadas con certeza.",
+        diagnosticoAmbar: "Buena cobertura documental; faltan fichas específicas para cruzar el 90%.",
+        diagnosticoRojo: "Base de conocimiento incompleta; genera respuestas sin respaldo."
+      }
+    ];
+
+    // Estado de la aplicación
+    let selectedMonthIndex = 5; // Por defecto Mes 6 (Noviembre 2026)
+    let filtroSemaforoActual = "todos";
+    let charts = {};
+
+    // =========================================================================
+    // 2. FUNCIONES UTILITARIAS DE FORMATEO Y CÁLCULO DE SEMÁFOROS
+    // =========================================================================
+    function formatValue(val, formato) {
+      if (val === null || val === undefined) return "N/A";
+      if (formato === "currency") {
+        return "$" + val.toLocaleString("en-US", { minimumFractionDigits: 0, maximumFractionDigits: 0 });
+      }
+      if (formato === "percent") {
+        return val.toFixed(1) + "%";
+      }
+      return val.toLocaleString("en-US");
+    }
+
+    /**
+     * Evalúa el estado del semáforo y % de cumplimiento frente a la meta:
+     * - Para "higher" (mayor es mejor):
+     *   - Verde: valor >= meta
+     *   - Ámbar: valor >= 0.85 * meta
+     *   - Rojo: valor < 0.85 * meta
+     * - Para "lower" (menor es mejor, ej. Escalamiento < 15.0%):
+     *   - Verde: valor <= meta (<= 15.0%)
+     *   - Ámbar: valor <= meta * 1.15 (<= 17.25%)
+     *   - Rojo: valor > meta * 1.15
+     */
+    function evaluarSemaforo(kpi, valorActual, meta) {
+      let estado = "rojo";
+      let cumplimientoPct = 0;
+      let brechaTexto = "";
+
+      if (kpi.direccion === "higher") {
+        cumplimientoPct = (valorActual / meta) * 100;
+        const diff = valorActual - meta;
+
+        if (valorActual >= meta) {
+          estado = "verde";
+          brechaTexto = "+" + formatValue(diff, kpi.formato);
+        } else if (valorActual >= meta * 0.85) {
+          estado = "ambar";
+          brechaTexto = formatValue(diff, kpi.formato);
+        } else {
+          estado = "rojo";
+          brechaTexto = formatValue(diff, kpi.formato);
+        }
+      } else {
+        // Menor es mejor (Tasa de escalamiento crítico < 15.0%)
+        // Cumplimiento: si valor <= meta es 100%+; si es mayor, proporcional inverso
+        cumplimientoPct = valorActual <= meta
+          ? Math.min(135, (meta / Math.max(valorActual, 1)) * 100)
+          : (meta / valorActual) * 100;
+
+        const diff = valorActual - meta; // negativo significa que está por debajo de la meta (bueno)
+        if (valorActual <= meta) {
+          estado = "verde";
+          brechaTexto = diff.toFixed(1) + "% (Bajo límite)";
+        } else if (valorActual <= meta * 1.15) {
+          estado = "ambar";
+          brechaTexto = "+" + diff.toFixed(1) + "% sobre límite";
+        } else {
+          estado = "rojo";
+          brechaTexto = "+" + diff.toFixed(1) + "% sobre límite";
+        }
+      }
+
+      const estilos = {
+        verde: {
+          badgeBg: "bg-emerald-50 text-emerald-700 border-emerald-200",
+          dot: "bg-emerald-500",
+          bar: "bg-emerald-500",
+          borderTop: "border-t-emerald-500",
+          label: "Meta Cumplida",
+          diagnostico: kpi.diagnosticoVerde
+        },
+        ambar: {
+          badgeBg: "bg-amber-50 text-amber-700 border-amber-200",
+          dot: "bg-amber-500",
+          bar: "bg-amber-500",
+          borderTop: "border-t-amber-500",
+          label: "En Progreso",
+          diagnostico: kpi.diagnosticoAmbar
+        },
+        rojo: {
+          badgeBg: "bg-rose-50 text-rose-700 border-rose-200",
+          dot: "bg-rose-500",
+          bar: "bg-rose-500",
+          borderTop: "border-t-rose-500",
+          label: "Bajo Meta",
+          diagnostico: kpi.diagnosticoRojo
+        }
+      };
+
+      return {
+        estado,
+        cumplimientoPct: Math.round(cumplimientoPct),
+        brechaTexto,
+        estilo: estilos[estado]
+      };
+    }
+
+    function calcularDeltaAnterior(kpi, idx) {
+      const actual = datasetIA.serie_mensual[idx][kpi.id];
+      const previo = idx === 0
+        ? datasetIA.linea_base[kpi.id]
+        : datasetIA.serie_mensual[idx - 1][kpi.id];
+      const refLabel = idx === 0 ? "vs Base" : "vs Mes ant.";
+
+      if (previo === null || previo === undefined) {
+        return { texto: "Inicio medición", positivo: true };
+      }
+
+      const diff = actual - previo;
+      const esMejora = kpi.direccion === "higher" ? diff >= 0 : diff <= 0;
+
+      if (kpi.formato === "percent") {
+        const signo = diff > 0 ? "+" : "";
+        return {
+          texto: `${signo}${diff.toFixed(1)} pp ${refLabel}`,
+          positivo: esMejora
+        };
+      } else if (kpi.formato === "currency") {
+        if (previo === 0) {
+          return { texto: `+$${actual} ${refLabel}`, positivo: true };
+        }
+        const pct = ((actual - previo) / previo) * 100;
+        const signo = pct > 0 ? "+" : "";
+        return {
+          texto: `${signo}${pct.toFixed(0)}% ${refLabel}`,
+          positivo: esMejora
+        };
+      } else {
+        const signo = diff > 0 ? "+" : "";
+        return {
+          texto: `${signo}${diff} citas ${refLabel}`,
+          positivo: esMejora
+        };
+      }
+    }
+
+    // =========================================================================
+    // 3. RENDERIZADO DE SELECTOR DE MESES Y NARRATIVA
+    // =========================================================================
+    function renderMonthSelector() {
+      const container = document.getElementById("monthSelectorContainer");
+      container.innerHTML = datasetIA.serie_mensual.map((item, idx) => {
+        const active = idx === selectedMonthIndex;
+        return `
+          <button
+            onclick="selectMonth(${idx})"
+            class="px-3 py-1.5 rounded-lg text-xs font-semibold whitespace-nowrap transition-all ${
+              active
+                ? "bg-slate-900 text-white shadow-xs"
+                : "text-slate-600 hover:text-slate-900 hover:bg-white/60"
+            }"
+          >
+            ${item.etiqueta} <span class="hidden sm:inline opacity-75">(${item.corto})</span>
+          </button>
+        `;
+      }).join("");
+    }
+
+    function renderResumenYNarrativa() {
+      const data = datasetIA.serie_mensual[selectedMonthIndex];
+      const base = datasetIA.linea_base;
+
+      document.getElementById("badgeMesActivo").textContent = `${data.etiqueta} · ${data.corto}`;
+      document.getElementById("tituloPeriodo").textContent = data.nombreMes;
+      document.getElementById("lblMesTabla").textContent = data.nombreMes;
+
+      // Conversaciones y delta vs Línea Base
+      const convDeltaPct = (((data.conversaciones_totales - base.conversaciones_totales) / base.conversaciones_totales) * 100).toFixed(1);
+      document.getElementById("ctxConversaciones").textContent = data.conversaciones_totales.toLocaleString("en-US");
+      document.getElementById("ctxConversacionesDelta").textContent = `+${convDeltaPct}% vs Línea Base (${base.conversaciones_totales})`;
+
+      // Leads absolutos estimados (conversaciones * tasa_calificacion_leads_pct)
+      const leadsAbs = Math.round(data.conversaciones_totales * (data.tasa_calificacion_leads_pct / 100));
+      const leadsBase = Math.round(base.conversaciones_totales * (base.tasa_calificacion_leads_pct / 100));
+      document.getElementById("ctxLeadsAbsolutos").textContent = leadsAbs.toLocaleString("en-US");
+      document.getElementById("ctxLeadsDelta").textContent = `vs ${leadsBase} leads en Línea Base`;
+
+      // Conteo de metas cumplidas
+      let verdes = 0;
+      kpiDefinitions.forEach(kpi => {
+        const ev = evaluarSemaforo(kpi, data[kpi.id], datasetIA.metas_objetivo[kpi.id]);
+        if (ev.estado === "verde") verdes++;
+      });
+
+      const scoreBadge = document.getElementById("scoreGlobalBadge");
+      scoreBadge.textContent = `${verdes} / 7 Metas Cumplidas`;
+      if (verdes >= 5) {
+        scoreBadge.className = "px-3 py-1 rounded-full font-bold bg-emerald-500/20 text-emerald-300 border border-emerald-400/30";
+      } else if (verdes >= 2) {
+        scoreBadge.className = "px-3 py-1 rounded-full font-bold bg-amber-500/20 text-amber-300 border border-amber-400/30";
+      } else {
+        scoreBadge.className = "px-3 py-1 rounded-full font-bold bg-rose-500/20 text-rose-300 border border-rose-400/30";
+      }
+
+      // Narrativa NLG
+      document.getElementById("narrativaContenido").innerHTML = `
+        <p>${data.narrativa.resumen}</p>
+        <p>${data.narrativa.detalle}</p>
+      `;
+
+      document.getElementById("narrativaRecomendacion").innerHTML = `
+        <div class="w-6 h-6 rounded-full bg-amber-100 text-amber-700 flex items-center justify-center shrink-0 mt-0.5">
+          <svg xmlns="http://www.w3.org/2000/svg" class="w-3.5 h-3.5" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2.5">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M9.663 17h4.673M12 3v1m6.364 1.636l-.707.707M21 12h-1M4 12H3m3.343-5.657l-.707-.707m2.828 9.9a5 5 0 117.072 0l-.548.547A3.374 3.374 0 0014 18.469V19a2 2 0 11-4 0v-.531c0-.895-.356-1.754-.988-2.386l-.548-.547z" />
+          </svg>
+        </div>
+        <div class="text-xs text-amber-950 leading-relaxed">
+          <span class="font-bold uppercase tracking-wide text-amber-800 block mb-0.5">Acción Recomendada para Dirección:</span>
+          ${data.narrativa.recomendacion}
+        </div>
+      `;
+    }
+
+    // =========================================================================
+    // 4. RENDERIZADO DE TARJETAS DE KPI (SECCIÓN 1)
+    // =========================================================================
+    function renderKPICards() {
+      const data = datasetIA.serie_mensual[selectedMonthIndex];
+      const grid = document.getElementById("kpiCardsGrid");
+
+      grid.innerHTML = kpiDefinitions.map(kpi => {
+        const valor = data[kpi.id];
+        const meta = datasetIA.metas_objetivo[kpi.id];
+        const ev = evaluarSemaforo(kpi, valor, meta);
+        const delta = calcularDeltaAnterior(kpi, selectedMonthIndex);
+        const barWidth = Math.min(100, Math.max(8, ev.cumplimientoPct));
+
+        return `
+          <article class="bg-white rounded-2xl p-5 border border-slate-200 border-t-4 ${ev.estilo.borderTop} shadow-sm card-hover flex flex-col justify-between">
+            <div>
+              <!-- Cabecera tarjeta -->
+              <div class="flex items-start justify-between gap-2">
+                <div>
+                  <span class="text-[11px] font-semibold uppercase tracking-wider text-slate-400">KPI ${kpi.numero} · ${kpi.categoria}</span>
+                  <h3 class="text-sm font-bold text-slate-800 mt-0.5 leading-snug">${kpi.titulo}</h3>
+                </div>
+                <span class="inline-flex items-center gap-1.5 px-2 py-0.5 rounded-full text-[11px] font-semibold border shrink-0 ${ev.estilo.badgeBg}">
+                  <span class="w-1.5 h-1.5 rounded-full ${ev.estilo.dot}"></span>
+                  ${ev.estilo.label}
+                </span>
+              </div>
+
+              <!-- Valor Principal -->
+              <div class="mt-4 flex items-baseline justify-between gap-2">
+                <span class="text-2xl sm:text-3xl font-extrabold text-slate-900 tracking-tight">
+                  ${formatValue(valor, kpi.formato)}
+                </span>
+                <span class="text-xs font-semibold px-2 py-0.5 rounded-md ${
+                  delta.positivo ? "bg-emerald-50 text-emerald-700" : "bg-rose-50 text-rose-700"
+                }">
+                  ${delta.texto}
+                </span>
+              </div>
+            </div>
+
+            <!-- Barra de progreso y referencias -->
+            <div class="mt-4 pt-3 border-t border-slate-100">
+              <div class="flex items-center justify-between text-[11px] text-slate-500 mb-1.5">
+                <span>Base: <strong class="text-slate-700">${kpi.baseLabel}</strong></span>
+                <span>Meta: <strong class="text-slate-900">${kpi.metaLabel}</strong></span>
+              </div>
+              <div class="w-full h-2 bg-slate-100 rounded-full overflow-hidden">
+                <div class="h-full ${ev.estilo.bar} rounded-full transition-all duration-500" style="width: ${barWidth}%"></div>
+              </div>
+              <div class="flex items-center justify-between text-[11px] mt-1.5">
+                <span class="text-slate-400">Cumplimiento meta</span>
+                <span class="font-bold text-slate-700">${ev.cumplimientoPct}%</span>
+              </div>
+            </div>
+          </article>
+        `;
+      }).join("");
+    }
+
+    // =========================================================================
+    // 5. RENDERIZADO DE SEMÁFOROS FRENTE A LA META (SECCIÓN 3)
+    // =========================================================================
+    function renderTablaSemaforos() {
+      const data = datasetIA.serie_mensual[selectedMonthIndex];
+      const tbody = document.getElementById("tablaSemaforosBody");
+
+      const rows = kpiDefinitions.map(kpi => {
+        const valor = data[kpi.id];
+        const meta = datasetIA.metas_objetivo[kpi.id];
+        const ev = evaluarSemaforo(kpi, valor, meta);
+
+        if (filtroSemaforoActual !== "todos" && ev.estado !== filtroSemaforoActual) {
+          return "";
+        }
+
+        const barWidth = Math.min(100, Math.max(6, ev.cumplimientoPct));
+
+        return `
+          <tr class="hover:bg-slate-50/90 transition-colors">
+            <td class="py-3.5 px-4 sm:px-6 whitespace-nowrap">
+              <span class="inline-flex items-center gap-2 px-2.5 py-1 rounded-full text-xs font-bold border ${ev.estilo.badgeBg}">
+                <span class="w-2.5 h-2.5 rounded-full ${ev.estilo.dot}"></span>
+                ${ev.estilo.label}
+              </span>
+            </td>
+            <td class="py-3.5 px-4">
+              <div class="font-bold text-slate-900 text-xs sm:text-sm">${kpi.numero}. ${kpi.titulo}</div>
+              <div class="text-[11px] text-slate-400">${kpi.categoria}</div>
+            </td>
+            <td class="py-3.5 px-4 text-right font-medium text-slate-500 whitespace-nowrap">
+              ${kpi.baseLabel}
+            </td>
+            <td class="py-3.5 px-4 text-right font-extrabold text-slate-900 whitespace-nowrap">
+              ${formatValue(valor, kpi.formato)}
+            </td>
+            <td class="py-3.5 px-4 text-right font-semibold text-indigo-700 whitespace-nowrap">
+              ${kpi.metaLabel}
+            </td>
+            <td class="py-3.5 px-4 text-right font-bold whitespace-nowrap ${
+              ev.estado === "verde" ? "text-emerald-600" : ev.estado === "ambar" ? "text-amber-600" : "text-rose-600"
+            }">
+              ${ev.brechaTexto}
+            </td>
+            <td class="py-3.5 px-4">
+              <div class="flex items-center gap-2">
+                <div class="w-full h-2 bg-slate-100 rounded-full overflow-hidden">
+                  <div class="h-full ${ev.estilo.bar} rounded-full" style="width: ${barWidth}%"></div>
+                </div>
+                <span class="text-xs font-bold text-slate-700 w-10 text-right">${ev.cumplimientoPct}%</span>
+              </div>
+            </td>
+            <td class="py-3.5 px-4 sm:px-6 text-xs text-slate-600 max-w-xs leading-relaxed">
+              ${ev.estilo.diagnostico}
+            </td>
+          </tr>
+        `;
+      }).join("");
+
+      tbody.innerHTML = rows || `
+        <tr>
+          <td colspan="8" class="py-8 text-center text-sm text-slate-500">
+            No hay indicadores en estado <strong class="uppercase">${filtroSemaforoActual}</strong> para el mes seleccionado.
+          </td>
+        </tr>
+      `;
+    }
+
+    function filtrarSemaforos(estado) {
+      filtroSemaforoActual = estado;
+      document.querySelectorAll(".filtro-btn").forEach(btn => {
+        const isCurrent = btn.getAttribute("data-filter") === estado;
+        btn.className = isCurrent
+          ? "filtro-btn px-3 py-1.5 rounded-lg text-xs font-semibold bg-slate-900 text-white transition"
+          : "filtro-btn px-3 py-1.5 rounded-lg text-xs font-semibold text-slate-600 hover:bg-slate-100 transition";
+      });
+      renderTablaSemaforos();
+    }
+
+    // =========================================================================
+    // 6. GRÁFICOS DE TENDENCIA CON CHART.JS (SECCIÓN 2)
+    // =========================================================================
+    function initCharts() {
+      const labelsConBase = ["Base (Pre-IA)", ...datasetIA.serie_mensual.map(m => `${m.etiqueta} (${m.corto})`)];
+      const base = datasetIA.linea_base;
+      const serie = datasetIA.serie_mensual;
+
+      Chart.defaults.font.family = "'Inter', sans-serif";
+      Chart.defaults.color = "#64748b";
+
+      // --- GRÁFICO 1: IMPACTO FINANCIERO (Ahorro Neto & Pipeline) ---
+      const ctxFin = document.getElementById("chartFinanciero").getContext("2d");
+      charts.financiero = new Chart(ctxFin, {
+        type: "bar",
+        data: {
+          labels: labelsConBase,
+          datasets: [
+            {
+              type: "line",
+              label: "Pipeline Generado ($ USD)",
+              data: [base.pipeline_generado_usd, ...serie.map(m => m.pipeline_generado_usd)],
+              borderColor: "#4f46e5",
+              backgroundColor: "rgba(79, 70, 229, 0.12)",
+              borderWidth: 3,
+              pointBackgroundColor: "#4f46e5",
+              pointRadius: 4,
+              tension: 0.3,
+              yAxisID: "yPipeline"
+            },
+            {
+              type: "line",
+              label: "Meta Pipeline ($15,000)",
+              data: Array(7).fill(15000),
+              borderColor: "#818cf8",
+              borderDash: [6, 6],
+              borderWidth: 1.5,
+              pointRadius: 0,
+              fill: false,
+              yAxisID: "yPipeline"
+            },
+            {
+              type: "bar",
+              label: "Ahorro Operativo Neto ($ USD)",
+              data: [base.ahorro_operativo_neto_usd, ...serie.map(m => m.ahorro_operativo_neto_usd)],
+              backgroundColor: "rgba(16, 185, 129, 0.85)",
+              borderRadius: 6,
+              barPercentage: 0.55,
+              yAxisID: "yAhorro"
+            },
+            {
+              type: "line",
+              label: "Meta Ahorro ($1,500)",
+              data: Array(7).fill(1500),
+              borderColor: "#059669",
+              borderDash: [4, 4],
+              borderWidth: 1.5,
+              pointRadius: 0,
+              fill: false,
+              yAxisID: "yAhorro"
+            }
+          ]
+        },
+        options: {
+          responsive: true,
+          maintainAspectRatio: false,
+          interaction: { mode: "index", intersect: false },
+          plugins: {
+            legend: { position: "bottom", labels: { boxWidth: 12, usePointStyle: true, font: { size: 11 } } },
+            tooltip: {
+              callbacks: {
+                label: (ctx) => `${ctx.dataset.label}: $${ctx.parsed.y.toLocaleString("en-US")}`
+              }
+            }
+          },
+          scales: {
+            x: { grid: { display: false }, ticks: { font: { size: 11 } } },
+            yPipeline: {
+              type: "linear",
+              position: "left",
+              beginAtZero: true,
+              suggestedMax: 18500,
+              grid: { color: "#f1f5f9" },
+              ticks: {
+                font: { size: 11 },
+                callback: (val) => "$" + (val / 1000) + "k"
+              },
+              title: { display: true, text: "Pipeline ($)", font: { size: 11, weight: "600" }, color: "#4f46e5" }
+            },
+            yAhorro: {
+              type: "linear",
+              position: "right",
+              beginAtZero: true,
+              suggestedMax: 2000,
+              grid: { drawOnChartArea: false },
+              ticks: {
+                font: { size: 11 },
+                callback: (val) => "$" + val
+              },
+              title: { display: true, text: "Ahorro Neto ($)", font: { size: 11, weight: "600" }, color: "#059669" }
+            }
+          }
+        }
+      });
+
+      // --- GRÁFICO 2: EFICIENCIA OPERATIVA Y CALIDAD (%) ---
+      const ctxOp = document.getElementById("chartOperativo").getContext("2d");
+      charts.operativo = new Chart(ctxOp, {
+        type: "line",
+        data: {
+          labels: labelsConBase,
+          datasets: [
+            {
+              label: "Cobertura RAG (%)",
+              data: [base.cobertura_rag_pct, ...serie.map(m => m.cobertura_rag_pct)],
+              borderColor: "#0ea5e9",
+              backgroundColor: "#0ea5e9",
+              borderWidth: 2.5,
+              pointRadius: 4,
+              tension: 0.3,
+              spanGaps: false
+            },
+            {
+              label: "Tasa de Deflexión (%)",
+              data: [base.tasa_deflexion_pct, ...serie.map(m => m.tasa_deflexion_pct)],
+              borderColor: "#10b981",
+              backgroundColor: "#10b981",
+              borderWidth: 3,
+              pointRadius: 4,
+              tension: 0.3
+            },
+            {
+              label: "Calificación de Leads (%)",
+              data: [base.tasa_calificacion_leads_pct, ...serie.map(m => m.tasa_calificacion_leads_pct)],
+              borderColor: "#6366f1",
+              backgroundColor: "#6366f1",
+              borderWidth: 2.5,
+              pointRadius: 4,
+              tension: 0.3
+            },
+            {
+              label: "Escalamiento Crítico (% - Meta <15%)",
+              data: [base.tasa_escalamiento_critico_pct, ...serie.map(m => m.tasa_escalamiento_critico_pct)],
+              borderColor: "#f43f5e",
+              backgroundColor: "#f43f5e",
+              borderWidth: 2.5,
+              borderDash: [5, 3],
+              pointRadius: 4,
+              tension: 0.3
+            }
+          ]
+        },
+        options: {
+          responsive: true,
+          maintainAspectRatio: false,
+          interaction: { mode: "index", intersect: false },
+          plugins: {
+            legend: { position: "bottom", labels: { boxWidth: 12, usePointStyle: true, font: { size: 11 } } },
+            tooltip: {
+              callbacks: {
+                label: (ctx) => ctx.parsed.y !== null ? `${ctx.dataset.label}: ${ctx.parsed.y.toFixed(1)}%` : `${ctx.dataset.label}: N/A`
+              }
+            }
+          },
+          scales: {
+            x: { grid: { display: false }, ticks: { font: { size: 11 } } },
+            y: {
+              beginAtZero: true,
+              max: 100,
+              grid: { color: "#f1f5f9" },
+              ticks: {
+                font: { size: 11 },
+                callback: (val) => val + "%"
+              }
+            }
+          }
+        }
+      });
+
+      // --- GRÁFICO 3: VOLUMEN DE CONVERSACIONES VS. CITAS AGENDADAS ---
+      const ctxVol = document.getElementById("chartVolumenCitas").getContext("2d");
+      charts.volumen = new Chart(ctxVol, {
+        type: "bar",
+        data: {
+          labels: labelsConBase,
+          datasets: [
+            {
+              type: "bar",
+              label: "Conversaciones Totales",
+              data: [base.conversaciones_totales, ...serie.map(m => m.conversaciones_totales)],
+              backgroundColor: "rgba(148, 163, 184, 0.35)",
+              borderColor: "rgba(100, 116, 139, 0.5)",
+              borderWidth: 1,
+              borderRadius: 6,
+              barPercentage: 0.45,
+              yAxisID: "yConv"
+            },
+            {
+              type: "line",
+              label: "Citas Agendadas Efectivas",
+              data: [base.citas_agendadas, ...serie.map(m => m.citas_agendadas)],
+              borderColor: "#1e3a8a",
+              backgroundColor: "rgba(30, 58, 138, 0.1)",
+              borderWidth: 3,
+              pointBackgroundColor: "#1e3a8a",
+              pointRadius: 5,
+              fill: true,
+              tension: 0.3,
+              yAxisID: "yCitas"
+            },
+            {
+              type: "line",
+              label: "Meta Citas Mensuales (60)",
+              data: Array(7).fill(60),
+              borderColor: "#f59e0b",
+              borderDash: [6, 5],
+              borderWidth: 2,
+              pointRadius: 0,
+              fill: false,
+              yAxisID: "yCitas"
+            }
+          ]
+        },
+        options: {
+          responsive: true,
+          maintainAspectRatio: false,
+          interaction: { mode: "index", intersect: false },
+          plugins: {
+            legend: { position: "bottom", labels: { boxWidth: 12, usePointStyle: true, font: { size: 11 } } }
+          },
+          scales: {
+            x: { grid: { display: false }, ticks: { font: { size: 11 } } },
+            yConv: {
+              type: "linear",
+              position: "left",
+              beginAtZero: true,
+              suggestedMax: 2100,
+              grid: { color: "#f1f5f9" },
+              ticks: { font: { size: 11 } },
+              title: { display: true, text: "Conversaciones", font: { size: 11, weight: "600" } }
+            },
+            yCitas: {
+              type: "linear",
+              position: "right",
+              beginAtZero: true,
+              suggestedMax: 75,
+              grid: { drawOnChartArea: false },
+              ticks: { font: { size: 11 } },
+              title: { display: true, text: "Citas Agendadas", font: { size: 11, weight: "600" }, color: "#1e3a8a" }
+            }
+          }
+        }
+      });
+    }
+
+    // =========================================================================
+    // 7. CONTROLADOR DE ACTUALIZACIÓN INTERACTIVA
+    // =========================================================================
+    function selectMonth(index) {
+      selectedMonthIndex = index;
+      renderMonthSelector();
+      renderResumenYNarrativa();
+      renderKPICards();
+      renderTablaSemaforos();
+    }
+
+    window.addEventListener("DOMContentLoaded", () => {
+      renderMonthSelector();
+      renderResumenYNarrativa();
+      renderKPICards();
+      renderTablaSemaforos();
+      initCharts();
+    });
+  </script>
+</body>
+</html>

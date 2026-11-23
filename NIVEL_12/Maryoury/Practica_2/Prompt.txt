@@ -1,0 +1,1 @@
+Implementación de un asistente conversacional conectado a la base de conocimientos de la empresa (catálogos, políticas, preguntas frecuentes) e integrado a WhatsApp, Instagram y web, con capacidad de agendar citas o calificar prospectos en el CRM.

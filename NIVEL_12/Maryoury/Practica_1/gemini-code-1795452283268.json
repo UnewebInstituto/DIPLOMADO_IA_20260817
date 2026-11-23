@@ -1,0 +1,74 @@
+{
+  "periodo_actual": "Mes 6 (Noviembre 2026)",
+  "comparativa_anterior": "Mes 5 (Octubre 2026)",
+  "resumen_operativo": {
+    "conversaciones_totales": 2100,
+    "chats_resueltos_ia": 1743,
+    "horas_hombre_liberadas": 232.4,
+    "costo_plataforma_usd": 295.0
+  },
+  "kpis": {
+    "1_roi_pct": {
+      "actual": 4403.7,
+      "mes_anterior": 3962.1,
+      "meta": 3800.0
+    },
+    "2_ahorro_operativo_usd": {
+      "actual": 3486.0,
+      "mes_anterior": 2924.0,
+      "variacion_mom_pct": 19.2,
+      "meta": 3200.0
+    },
+    "3_pipeline_generado_usd": {
+      "actual": 9800.0,
+      "mes_anterior": 8450.0,
+      "linea_base": 1800.0,
+      "crecimiento_vs_base_pct": 444.4,
+      "superacion_meta_pct": 15.3,
+      "meta": 8500.0
+    },
+    "4_tasa_contencion_pct": {
+      "actual": 83.0,
+      "mes_anterior": 79.0,
+      "meta": 80.0
+    },
+    "5_captura_fuera_horario_pct": {
+      "actual": 41.0,
+      "mes_anterior": 38.0,
+      "linea_base": 5.0,
+      "meta": 35.0
+    },
+    "6_tasa_escalado_pct": {
+      "actual": 17.0,
+      "mes_anterior": 21.0,
+      "meta": 20.0
+    },
+    "7_brechas_rag_cantidad": {
+      "actual": 15,
+      "mes_anterior": 24,
+      "mes_1_inicial": 68,
+      "reduccion_desde_mes1_pct": 77.9,
+      "meta": 15
+    }
+  },
+  "desempeno_canales_mes6": [
+    {
+      "Canal": "WhatsApp",
+      "Conversaciones": 1218,
+      "Leads Calificados": 268,
+      "Citas Agendadas": 94
+    },
+    {
+      "Canal": "Instagram",
+      "Conversaciones": 567,
+      "Leads Calificados": 79,
+      "Citas Agendadas": 28
+    },
+    {
+      "Canal": "Web",
+      "Conversaciones": 315,
+      "Leads Calificados": 57,
+      "Citas Agendadas": 20
+    }
+  ]
+}

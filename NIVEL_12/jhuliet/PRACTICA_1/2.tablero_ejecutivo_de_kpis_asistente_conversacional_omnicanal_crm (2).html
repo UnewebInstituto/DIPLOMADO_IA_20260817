@@ -1,0 +1,1338 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Tablero de Rendimiento: Asistente Conversacional Omnicanal & CRM</title>
+  
+  <!-- Tailwind CSS -->
+  <script src="https://cdn.tailwindcss.com"></script>
+  
+  <!-- Google Fonts: Inter -->
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&display=swap" rel="stylesheet" />
+  
+  <!-- Chart.js -->
+  <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.3/dist/chart.umd.min.js"></script>
+
+  <script>
+    tailwind.config = {
+      theme: {
+        extend: {
+          fontFamily: {
+            sans: ['Inter', 'system-ui', 'sans-serif'],
+          },
+          colors: {
+            navy: {
+              950: '#070D19',
+              900: '#0F172A',
+              800: '#1E293B',
+              700: '#334155',
+            }
+          }
+        }
+      }
+    };
+  </script>
+
+  <style>
+    body {
+      font-family: 'Inter', sans-serif;
+      background-color: #F8FAFC;
+      color: #0F172A;
+    }
+
+    /* Animaciones suaves para luces de semáforo */
+    @keyframes pulse-green {
+      0%, 100% { box-shadow: 0 0 0 0 rgba(16, 185, 129, 0.55); }
+      50% { box-shadow: 0 0 0 6px rgba(16, 185, 129, 0); }
+    }
+    @keyframes pulse-amber {
+      0%, 100% { box-shadow: 0 0 0 0 rgba(245, 158, 11, 0.55); }
+      50% { box-shadow: 0 0 0 6px rgba(245, 158, 11, 0); }
+    }
+    @keyframes pulse-red {
+      0%, 100% { box-shadow: 0 0 0 0 rgba(244, 63, 94, 0.55); }
+      50% { box-shadow: 0 0 0 6px rgba(244, 63, 94, 0); }
+    }
+
+    .light-green {
+      animation: pulse-green 2.4s infinite;
+    }
+    .light-amber {
+      animation: pulse-amber 2.4s infinite;
+    }
+    .light-red {
+      animation: pulse-red 2.4s infinite;
+    }
+
+    /* Scrollbar sutil en tablas responsivas sin desbordar página */
+    .custom-scrollbar::-webkit-scrollbar {
+      height: 6px;
+    }
+    .custom-scrollbar::-webkit-scrollbar-track {
+      background: #F1F5F9;
+      border-radius: 9999px;
+    }
+    .custom-scrollbar::-webkit-scrollbar-thumb {
+      background: #CBD5E1;
+      border-radius: 9999px;
+    }
+    .custom-scrollbar::-webkit-scrollbar-thumb:hover {
+      background: #94A3B8;
+    }
+  </style>
+</head>
+<body class="antialiased selection:bg-indigo-600 selection:text-white overflow-x-hidden">
+
+  <!-- ENCABEZADO EJECUTIVO Y CONTROLES INTERACTIVOS -->
+  <header class="bg-gradient-to-r from-navy-950 via-navy-900 to-slate-900 text-white border-b border-slate-800 shadow-lg">
+    <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-6">
+      <div class="flex flex-col lg:flex-row lg:items-center lg:justify-between gap-5">
+        
+        <!-- Título y contexto -->
+        <div class="space-y-1.5">
+          <div class="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-indigo-500/15 border border-indigo-400/30 text-indigo-300 text-xs font-semibold tracking-wide uppercase">
+            <span class="w-2 h-2 rounded-full bg-emerald-400 animate-ping"></span>
+            Asistente IA Omnicanal + Integración CRM
+          </div>
+          <h1 class="text-2xl sm:text-3xl font-extrabold tracking-tight text-white">
+            Tablero de Rendimiento: Asistente Conversacional Omnicanal & CRM
+          </h1>
+          <p class="text-slate-300 text-sm sm:text-base max-w-3xl">
+            Seguimiento de 6 meses frente a Línea Base (Mes 0) y Metas Objetivo
+          </p>
+        </div>
+
+        <!-- Resumen rápido de conversaciones (Dinámico según filtro) -->
+        <div class="flex flex-wrap sm:flex-nowrap items-stretch gap-3">
+          <div class="bg-slate-800/80 backdrop-blur border border-slate-700/80 rounded-2xl px-4 py-3 flex-1 sm:min-w-[165px]">
+            <p class="text-[11px] uppercase tracking-wider text-slate-400 font-semibold" id="lbl-conv-mes">Conversaciones (Jun)</p>
+            <div class="flex items-baseline gap-2 mt-1">
+              <span class="text-2xl font-extrabold text-white" id="val-conv-mes">3,637</span>
+              <span class="text-xs font-medium text-emerald-400" id="badge-conv-var">+29.2% vs M1</span>
+            </div>
+            <p class="text-[11px] text-slate-400 mt-0.5" id="sub-conv-canal">Canal: Consolidado</p>
+          </div>
+
+          <div class="bg-slate-800/80 backdrop-blur border border-slate-700/80 rounded-2xl px-4 py-3 flex-1 sm:min-w-[175px]">
+            <p class="text-[11px] uppercase tracking-wider text-slate-400 font-semibold" id="lbl-conv-acum">Acumulado 6 Meses (M1–M6)</p>
+            <div class="flex items-baseline gap-2 mt-1">
+              <span class="text-2xl font-extrabold text-indigo-300" id="val-conv-acum">19,322</span>
+              <span class="text-xs font-medium text-slate-300">chats</span>
+            </div>
+            <p class="text-[11px] text-slate-400 mt-0.5" id="sub-kpi-cumplidos">7 de 7 KPIs en meta</p>
+          </div>
+
+          <div class="flex sm:flex-col justify-center gap-2">
+            <button type="button" id="btn-toggle-json" class="px-3.5 py-2 rounded-xl bg-indigo-600/90 hover:bg-indigo-500 text-white text-xs font-semibold border border-indigo-400/30 transition flex items-center justify-center gap-1.5 shadow-sm">
+              <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M10 20l4-16m4 4l4 4-4 4M6 16l-4-4 4-4" />
+              </svg>
+              <span>Inspeccionar JSON</span>
+            </button>
+            <button type="button" id="btn-download-json" class="px-3.5 py-2 rounded-xl bg-slate-800 hover:bg-slate-700 text-slate-200 text-xs font-semibold border border-slate-600/80 transition flex items-center justify-center gap-1.5">
+              <svg class="w-4 h-4 text-emerald-400" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 16v1a3 3 0 003 3h10a3 3 0 003-3v-1m-4-4l-4 4m0 0l-4-4m4 4V4" />
+              </svg>
+              <span>Descargar JSON</span>
+            </button>
+          </div>
+        </div>
+      </div>
+
+      <!-- Visor colapsable de JSON del mes seleccionado -->
+      <div id="header-json-drawer" class="hidden mt-5 pt-4 border-t border-slate-800">
+        <div class="bg-slate-950/90 border border-slate-700/80 rounded-2xl p-4">
+          <div class="flex items-center justify-between mb-2">
+            <span class="text-xs font-bold uppercase tracking-wider text-indigo-300" id="header-json-title">
+              Payload JSON del Corte Mensual
+            </span>
+            <button type="button" id="btn-close-json" class="text-xs text-slate-400 hover:text-white px-2 py-1 rounded-lg hover:bg-slate-800">
+              Cerrar ✕
+            </button>
+          </div>
+          <pre id="header-json-content" class="text-xs text-emerald-300 font-mono overflow-x-auto max-h-64 custom-scrollbar leading-relaxed"></pre>
+        </div>
+      </div>
+
+      <!-- BARRA DE FILTROS INTERACTIVOS -->
+      <div class="mt-6 pt-5 border-t border-slate-800/90 flex flex-col md:flex-row md:items-center justify-between gap-4">
+        
+        <!-- Filtro de Canal -->
+        <div class="flex flex-col sm:flex-row sm:items-center gap-2.5">
+          <span class="text-xs font-semibold uppercase tracking-wider text-slate-400 flex items-center gap-1.5">
+            <svg class="w-4 h-4 text-indigo-400" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+              <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M8 12h.01M12 12h.01M16 12h.01M21 12c0 4.418-4.03 8-9 8a9.863 9.863 0 01-4.255-.949L3 20l1.395-3.72C3.512 15.042 3 13.574 3 12c0-4.418 4.03-8 9-8s9 3.582 9 8z" />
+            </svg>
+            Canal:
+          </span>
+          <div id="channel-filters" class="inline-flex flex-wrap gap-1.5 bg-slate-900/90 p-1.5 rounded-xl border border-slate-700/70">
+            <button type="button" data-channel="consolidado" class="channel-btn px-3.5 py-2 rounded-lg text-xs sm:text-sm font-semibold transition-all bg-indigo-600 text-white shadow-sm">
+              Todos (Consolidado)
+            </button>
+            <button type="button" data-channel="whatsapp" class="channel-btn px-3.5 py-2 rounded-lg text-xs sm:text-sm font-medium transition-all text-slate-300 hover:text-white hover:bg-slate-800">
+              WhatsApp
+            </button>
+            <button type="button" data-channel="instagram" class="channel-btn px-3.5 py-2 rounded-lg text-xs sm:text-sm font-medium transition-all text-slate-300 hover:text-white hover:bg-slate-800">
+              Instagram
+            </button>
+            <button type="button" data-channel="web" class="channel-btn px-3.5 py-2 rounded-lg text-xs sm:text-sm font-medium transition-all text-slate-300 hover:text-white hover:bg-slate-800">
+              Web
+            </button>
+          </div>
+        </div>
+
+        <!-- Selector de Mes de Corte -->
+        <div class="flex flex-col sm:flex-row sm:items-center gap-2.5">
+          <span class="text-xs font-semibold uppercase tracking-wider text-slate-400 flex items-center gap-1.5">
+            <svg class="w-4 h-4 text-emerald-400" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+              <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M8 7V3m8 4V3m-9 8h10M5 21h14a2 2 0 002-2V7a2 2 0 00-2-2H5a2 2 0 00-2 2v12a2 2 0 002 2z" />
+            </svg>
+            Mes de Corte:
+          </span>
+          <div id="month-filters" class="grid grid-cols-3 sm:flex gap-1.5 bg-slate-900/90 p-1.5 rounded-xl border border-slate-700/70">
+            <button type="button" data-month="0" class="month-btn px-3 py-2 rounded-lg text-xs font-medium transition-all text-slate-300 hover:text-white hover:bg-slate-800">
+              Mes 1 (Ene)
+            </button>
+            <button type="button" data-month="1" class="month-btn px-3 py-2 rounded-lg text-xs font-medium transition-all text-slate-300 hover:text-white hover:bg-slate-800">
+              Mes 2 (Feb)
+            </button>
+            <button type="button" data-month="2" class="month-btn px-3 py-2 rounded-lg text-xs font-medium transition-all text-slate-300 hover:text-white hover:bg-slate-800">
+              Mes 3 (Mar)
+            </button>
+            <button type="button" data-month="3" class="month-btn px-3 py-2 rounded-lg text-xs font-medium transition-all text-slate-300 hover:text-white hover:bg-slate-800">
+              Mes 4 (Abr)
+            </button>
+            <button type="button" data-month="4" class="month-btn px-3 py-2 rounded-lg text-xs font-medium transition-all text-slate-300 hover:text-white hover:bg-slate-800">
+              Mes 5 (May)
+            </button>
+            <button type="button" data-month="5" class="month-btn px-3 py-2 rounded-lg text-xs font-semibold transition-all bg-emerald-600 text-white shadow-sm">
+              Mes 6 (Jun)
+            </button>
+          </div>
+        </div>
+
+      </div>
+    </div>
+  </header>
+
+  <!-- CONTENIDO PRINCIPAL -->
+  <main class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-8 space-y-10">
+
+    <!-- SECCIÓN 1: TARJETAS CON LOS 7 INDICADORES PRINCIPALES -->
+    <section aria-labelledby="sec-kpis-title">
+      <div class="flex flex-col sm:flex-row sm:items-end justify-between gap-2 mb-5">
+        <div>
+          <span class="text-xs font-bold uppercase tracking-wider text-indigo-600">Sección 1 · Indicadores Clave de Desempeño</span>
+          <h2 id="sec-kpis-title" class="text-xl sm:text-2xl font-bold text-slate-900 mt-0.5">
+            Tarjetas de los 7 KPIs Principales
+          </h2>
+        </div>
+        <p class="text-xs sm:text-sm text-slate-500" id="kpi-section-subtitle">
+          Mostrando corte a <strong class="text-slate-800">Mes 6 (Junio)</strong> · Canal <strong class="text-slate-800">Todos (Consolidado)</strong>
+        </p>
+      </div>
+
+      <!-- Grid responsivo de 7 tarjetas -->
+      <div id="kpi-cards-grid" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 gap-5">
+        <!-- Renderizado dinámicamente mediante JS -->
+      </div>
+    </section>
+
+    <!-- SECCIÓN 2: GRÁFICOS DE TENDENCIA -->
+    <section aria-labelledby="sec-charts-title" class="space-y-6">
+      <div class="flex flex-col sm:flex-row sm:items-end justify-between gap-2">
+        <div>
+          <span class="text-xs font-bold uppercase tracking-wider text-indigo-600">Sección 2 · Evolución Temporal (M1 – M6)</span>
+          <h2 id="sec-charts-title" class="text-xl sm:text-2xl font-bold text-slate-900 mt-0.5">
+            Gráficos de Tendencia y Volumetría
+          </h2>
+        </div>
+        <p class="text-xs sm:text-sm text-slate-500">
+          Comparativa mensual frente a Línea Base (Mes 0) y Meta Objetivo
+        </p>
+      </div>
+
+      <!-- Gráfico 1: Evolución de KPIs Porcentuales -->
+      <div class="bg-white rounded-2xl border border-slate-200/90 shadow-sm p-5 sm:p-6">
+        <div class="flex flex-col lg:flex-row lg:items-center justify-between gap-4 pb-4 border-b border-slate-100">
+          <div>
+            <div class="flex items-center gap-2">
+              <span class="px-2.5 py-0.5 rounded-md bg-indigo-50 text-indigo-700 text-xs font-bold">Gráfico A</span>
+              <h3 class="text-base sm:text-lg font-bold text-slate-900">
+                Evolución Mensual de KPIs Porcentuales (KPI-1, 2, 3, 4, 6 y 7)
+              </h3>
+            </div>
+            <p class="text-xs sm:text-sm text-slate-500 mt-1">
+              Selecciona un indicador específico para visualizar su <span class="font-semibold text-slate-700">Línea Base (Mes 0)</span> y su <span class="font-semibold text-emerald-700">línea punteada de Meta</span>, o compara los 6 indicadores en conjunto.
+            </p>
+          </div>
+
+          <!-- Selector de enfoque para Gráfico 1 -->
+          <div class="flex flex-wrap items-center gap-2">
+            <label for="trend-kpi-select" class="text-xs font-semibold text-slate-600">Enfoque del gráfico:</label>
+            <select id="trend-kpi-select" class="bg-slate-50 border border-slate-300 text-slate-800 text-xs sm:text-sm font-semibold rounded-xl px-3.5 py-2 focus:outline-none focus:ring-2 focus:ring-indigo-500">
+              <option value="all">Todos los KPIs porcentuales (Vista general)</option>
+              <option value="kpi1">KPI-1: Resolución Autónoma (Base 25% → Meta 65%)</option>
+              <option value="kpi2">KPI-2: Fidelidad Base Conocimiento (Base 78% → Meta 96%)</option>
+              <option value="kpi3">KPI-3: Calificación de Prospectos (Base 30% → Meta 60%)</option>
+              <option value="kpi4">KPI-4: Agendamiento Completado (Base 12% → Meta 28%)</option>
+              <option value="kpi6">KPI-6: Handoff Limpio (Base 45% → Meta 90%)</option>
+              <option value="kpi7">KPI-7: Conversión a Oportunidad CRM (Base 8% → Meta 18%)</option>
+            </select>
+          </div>
+        </div>
+
+        <!-- Píldoras interactivas rápidas para resaltar KPI -->
+        <div id="kpi-pills-bar" class="flex flex-wrap gap-2 mt-4">
+          <!-- Generadas dinámicamente -->
+        </div>
+
+        <div class="relative w-full h-[320px] sm:h-[370px] mt-4">
+          <canvas id="chartPercentKPIs"></canvas>
+        </div>
+      </div>
+
+      <!-- Fila de 2 gráficos: Velocidad de Respuesta (KPI-5) y Volumen de Conversaciones -->
+      <div class="grid grid-cols-1 lg:grid-cols-2 gap-6">
+        
+        <!-- Gráfico 2: Tendencia de Velocidad de Respuesta (KPI-5) -->
+        <div class="bg-white rounded-2xl border border-slate-200/90 shadow-sm p-5 sm:p-6 flex flex-col justify-between">
+          <div>
+            <div class="flex items-start justify-between gap-3">
+              <div>
+                <div class="flex items-center gap-2">
+                  <span class="px-2.5 py-0.5 rounded-md bg-amber-50 text-amber-700 text-xs font-bold">Gráfico B</span>
+                  <h3 class="text-base sm:text-lg font-bold text-slate-900">
+                    Velocidad de Primera Respuesta (KPI-5)
+                  </h3>
+                </div>
+                <p class="text-xs text-slate-500 mt-1">
+                  Evolución en segundos (Mes 1 a Mes 6) frente a la <strong>Meta ≤ 5.0 seg</strong> (menor es mejor).
+                </p>
+              </div>
+            </div>
+
+            <!-- Tarjeta destacada de mejora frente a los 480s de línea base -->
+            <div class="mt-4 bg-gradient-to-r from-navy-900 to-slate-800 text-white rounded-xl p-3.5 sm:p-4 flex flex-wrap items-center justify-between gap-3">
+              <div class="flex items-center gap-3">
+                <div class="w-10 h-10 rounded-xl bg-emerald-500/20 border border-emerald-400/30 flex items-center justify-center text-emerald-300 shrink-0">
+                  <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M13 10V3L4 14h7v7l9-11h-7z" />
+                  </svg>
+                </div>
+                <div>
+                  <p class="text-[11px] uppercase tracking-wider text-slate-300 font-semibold">Impacto vs. Línea Base (480.0 seg / 8 min)</p>
+                  <p class="text-sm sm:text-base font-bold text-white" id="frt-highlight-text">
+                    Reducción de <span class="text-emerald-400">-475.4 seg (-99.0%)</span> en el tiempo de espera
+                  </p>
+                </div>
+              </div>
+              <div class="text-right">
+                <span class="text-xs text-slate-400 block">Corte actual</span>
+                <span class="text-lg font-extrabold text-emerald-400" id="frt-current-badge">4.6 seg</span>
+              </div>
+            </div>
+          </div>
+
+          <div class="relative w-full h-[260px] sm:h-[280px] mt-4">
+            <canvas id="chartFRT"></canvas>
+          </div>
+        </div>
+
+        <!-- Gráfico 3: Volumen de Conversaciones por Canal -->
+        <div class="bg-white rounded-2xl border border-slate-200/90 shadow-sm p-5 sm:p-6 flex flex-col justify-between">
+          <div>
+            <div class="flex items-start justify-between gap-3">
+              <div>
+                <div class="flex items-center gap-2">
+                  <span class="px-2.5 py-0.5 rounded-md bg-emerald-50 text-emerald-700 text-xs font-bold">Gráfico C</span>
+                  <h3 class="text-base sm:text-lg font-bold text-slate-900">
+                    Volumen Mensual de Conversaciones por Canal
+                  </h3>
+                </div>
+                <p class="text-xs text-slate-500 mt-1">
+                  Distribución mensual de interacciones atendidas en WhatsApp, Instagram y Web (Mes 1 – Mes 6).
+                </p>
+              </div>
+              <div class="inline-flex rounded-lg bg-slate-100 p-1 text-xs">
+                <button type="button" id="btn-vol-stacked" class="px-2.5 py-1 rounded-md font-semibold bg-white text-slate-800 shadow-sm transition">
+                  Apiladas
+                </button>
+                <button type="button" id="btn-vol-grouped" class="px-2.5 py-1 rounded-md font-medium text-slate-600 hover:text-slate-900 transition">
+                  Agrupadas
+                </button>
+              </div>
+            </div>
+
+            <!-- Totales rápidos por canal -->
+            <div class="grid grid-cols-3 gap-2.5 mt-4">
+              <div class="rounded-xl bg-emerald-50/80 border border-emerald-200/70 px-3 py-2">
+                <span class="text-[11px] font-semibold text-emerald-800 block">WhatsApp (6M)</span>
+                <span class="text-sm sm:text-base font-extrabold text-emerald-950">8,279</span>
+                <span class="text-[11px] text-emerald-700 ml-1">(42.8%)</span>
+              </div>
+              <div class="rounded-xl bg-pink-50/80 border border-pink-200/70 px-3 py-2">
+                <span class="text-[11px] font-semibold text-pink-800 block">Instagram (6M)</span>
+                <span class="text-sm sm:text-base font-extrabold text-pink-950">6,459</span>
+                <span class="text-[11px] text-pink-700 ml-1">(33.4%)</span>
+              </div>
+              <div class="rounded-xl bg-indigo-50/80 border border-indigo-200/70 px-3 py-2">
+                <span class="text-[11px] font-semibold text-indigo-800 block">Web (6M)</span>
+                <span class="text-sm sm:text-base font-extrabold text-indigo-950">4,584</span>
+                <span class="text-[11px] text-indigo-700 ml-1">(23.7%)</span>
+              </div>
+            </div>
+          </div>
+
+          <div class="relative w-full h-[260px] sm:h-[280px] mt-4">
+            <canvas id="chartVolume"></canvas>
+          </div>
+        </div>
+
+      </div>
+    </section>
+
+    <!-- SECCIÓN 3: SEMÁFOROS FRENTE A LA META (MATRIZ DE ESTADO) -->
+    <section aria-labelledby="sec-traffic-title" class="space-y-5">
+      <div class="flex flex-col md:flex-row md:items-end justify-between gap-3">
+        <div>
+          <span class="text-xs font-bold uppercase tracking-wider text-indigo-600">Sección 3 · Control Ejecutivo de Cumplimiento</span>
+          <h2 id="sec-traffic-title" class="text-xl sm:text-2xl font-bold text-slate-900 mt-0.5">
+            Semáforos frente a la Meta (Matriz de Estado)
+          </h2>
+        </div>
+
+        <!-- Leyenda de reglas del semáforo -->
+        <div class="flex flex-wrap items-center gap-3 bg-white px-4 py-2.5 rounded-xl border border-slate-200 text-xs">
+          <span class="font-semibold text-slate-700">Criterio de Cierre de Brecha:</span>
+          <span class="inline-flex items-center gap-1.5 text-emerald-700 font-medium">
+            <span class="w-2.5 h-2.5 rounded-full bg-emerald-500"></span>
+            Meta Cumplida (≥100%)
+          </span>
+          <span class="inline-flex items-center gap-1.5 text-amber-700 font-medium">
+            <span class="w-2.5 h-2.5 rounded-full bg-amber-500"></span>
+            En Progreso (75% – 99.9%)
+          </span>
+          <span class="inline-flex items-center gap-1.5 text-rose-700 font-medium">
+            <span class="w-2.5 h-2.5 rounded-full bg-rose-500"></span>
+            Rezago (&lt;75%)
+          </span>
+        </div>
+      </div>
+
+      <!-- Tabla Matriz de Semáforos -->
+      <div class="bg-white rounded-2xl border border-slate-200/90 shadow-sm overflow-hidden">
+        <div class="overflow-x-auto custom-scrollbar">
+          <table class="w-full text-left border-collapse min-w-[780px]">
+            <thead>
+              <tr class="bg-navy-900 text-white text-xs uppercase tracking-wider">
+                <th class="py-3.5 px-4 font-semibold">Semáforo y Estado</th>
+                <th class="py-3.5 px-4 font-semibold">Indicador (KPI)</th>
+                <th class="py-3.5 px-4 font-semibold text-right">Línea Base (M0)</th>
+                <th class="py-3.5 px-4 font-semibold text-right" id="th-actual-month">Valor Actual (M6)</th>
+                <th class="py-3.5 px-4 font-semibold text-right">Meta (M6)</th>
+                <th class="py-3.5 px-4 font-semibold text-right">Brecha vs. Meta</th>
+                <th class="py-3.5 px-4 font-semibold w-52">% Cumplimiento (Base → Meta)</th>
+              </tr>
+            </thead>
+            <tbody id="traffic-table-body" class="divide-y divide-slate-200 text-sm">
+              <!-- Filas generadas dinámicamente -->
+            </tbody>
+          </table>
+        </div>
+      </div>
+    </section>
+
+    <!-- SECCIÓN 4: MOTOR DE NARRATIVA EJECUTIVA EN TRES PÁRRAFOS -->
+    <section aria-labelledby="sec-narrative-title" class="space-y-5">
+      <div class="flex flex-col md:flex-row md:items-end justify-between gap-3">
+        <div>
+          <span class="text-xs font-bold uppercase tracking-wider text-indigo-600">Sección 4 · Síntesis Interpretativa Automatizada</span>
+          <h2 id="sec-narrative-title" class="text-xl sm:text-2xl font-bold text-slate-900 mt-0.5">
+            Motor de Narrativa Ejecutiva en Tres Párrafos
+          </h2>
+        </div>
+        <div class="flex flex-wrap items-center gap-2.5">
+          <div class="flex items-center gap-2 text-xs font-semibold" id="insight-counters">
+            <!-- Badges dinámicos de conteo verde/ámbar/rojo -->
+          </div>
+          <button type="button" id="btn-copy-narrative" class="inline-flex items-center gap-1.5 px-4 py-2 rounded-xl bg-navy-900 hover:bg-indigo-700 text-white text-xs font-semibold shadow-sm transition">
+            <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+              <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M8 5H6a2 2 0 00-2 2v12a2 2 0 002 2h10a2 2 0 002-2v-1M8 5a2 2 0 002 2h2a2 2 0 002-2M8 5a2 2 0 012-2h2a2 2 0 012 2m0 0h2a2 2 0 012 2v3m2 4H10m0 0l3-3m-3 3l3 3" />
+            </svg>
+            <span id="copy-narrative-label">Copiar Narrativa</span>
+          </button>
+        </div>
+      </div>
+
+      <!-- Contenedor Principal de los 3 Párrafos -->
+      <div class="bg-white rounded-2xl border border-slate-200/90 shadow-sm overflow-hidden">
+        <div class="bg-gradient-to-r from-navy-900 to-slate-800 px-5 sm:px-6 py-4 flex flex-col sm:flex-row sm:items-center justify-between gap-2 text-white">
+          <div class="flex items-center gap-2.5">
+            <span class="w-2.5 h-2.5 rounded-full bg-indigo-400"></span>
+            <h3 class="text-sm sm:text-base font-bold" id="narrative-header-title">
+              Reporte Narrativo · Mes 6 (Junio) · Todos (Consolidado)
+            </h3>
+          </div>
+          <span class="text-[11px] font-mono text-indigo-200 bg-slate-900/70 px-2.5 py-1 rounded-lg border border-slate-700">
+            generarNarrativaMensual(datosMes)
+          </span>
+        </div>
+
+        <div class="p-5 sm:p-6 grid grid-cols-1 lg:grid-cols-3 gap-5" id="narrative-paragraphs-container">
+          <!-- Párrafo 1: Qué pasó -->
+          <div class="rounded-2xl bg-slate-50/90 border border-slate-200/80 p-5 flex flex-col justify-between">
+            <div>
+              <div class="flex items-center gap-2 mb-3">
+                <span class="w-7 h-7 rounded-lg bg-indigo-600 text-white text-xs font-extrabold flex items-center justify-center">1</span>
+                <h4 class="text-sm font-extrabold uppercase tracking-wide text-indigo-950">Qué pasó</h4>
+              </div>
+              <p id="narrative-p1" class="text-sm text-slate-700 leading-relaxed"></p>
+            </div>
+            <div class="mt-4 pt-3 border-t border-slate-200/70 text-[11px] font-medium text-slate-400">
+              Síntesis cuantitativa, volumetría e hitos del periodo
+            </div>
+          </div>
+
+          <!-- Párrafo 2: Por qué -->
+          <div class="rounded-2xl bg-slate-50/90 border border-slate-200/80 p-5 flex flex-col justify-between">
+            <div>
+              <div class="flex items-center gap-2 mb-3">
+                <span class="w-7 h-7 rounded-lg bg-sky-600 text-white text-xs font-extrabold flex items-center justify-center">2</span>
+                <h4 class="text-sm font-extrabold uppercase tracking-wide text-sky-950">Por qué</h4>
+              </div>
+              <p id="narrative-p2" class="text-sm text-slate-700 leading-relaxed"></p>
+            </div>
+            <div class="mt-4 pt-3 border-t border-slate-200/70 text-[11px] font-medium text-slate-400">
+              Diagnóstico causal: RAG, latencia, intención por canal y CRM
+            </div>
+          </div>
+
+          <!-- Párrafo 3: Qué decisión se recomienda -->
+          <div class="rounded-2xl bg-emerald-50/50 border border-emerald-200/80 p-5 flex flex-col justify-between">
+            <div>
+              <div class="flex items-center gap-2 mb-3">
+                <span class="w-7 h-7 rounded-lg bg-emerald-600 text-white text-xs font-extrabold flex items-center justify-center">3</span>
+                <h4 class="text-sm font-extrabold uppercase tracking-wide text-emerald-950">Qué decisión se recomienda</h4>
+              </div>
+              <p id="narrative-p3" class="text-sm text-slate-800 leading-relaxed"></p>
+            </div>
+            <div class="mt-4 pt-3 border-t border-emerald-200/70 text-[11px] font-medium text-emerald-700">
+              Plan de acción priorizado para el siguiente ciclo operativo
+            </div>
+          </div>
+        </div>
+
+        <!-- Desplegable técnico con el payload exacto enviado a generarNarrativaMensual(datosMes) -->
+        <div class="border-t border-slate-200 bg-slate-50/60 px-5 sm:px-6 py-3.5">
+          <details class="group">
+            <summary class="flex items-center justify-between cursor-pointer text-xs font-bold text-slate-700 hover:text-indigo-700 select-none">
+              <span class="flex items-center gap-2">
+                <svg class="w-4 h-4 text-indigo-600 transition-transform group-open:rotate-90" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                  <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 5l7 7-7 7" />
+                </svg>
+                Ver payload de datos enviado a la función <code class="px-1.5 py-0.5 rounded bg-slate-200/80 text-slate-800 font-mono">generarNarrativaMensual(datosMes)</code>
+              </span>
+              <span class="text-[11px] font-medium text-slate-400">Clic para expandir / contraer</span>
+            </summary>
+            <div class="mt-3 bg-navy-950 text-emerald-300 rounded-xl p-4 overflow-x-auto custom-scrollbar border border-slate-800">
+              <pre id="narrative-payload-pre" class="text-xs font-mono leading-relaxed"></pre>
+            </div>
+          </details>
+        </div>
+      </div>
+    </section>
+
+  </main>
+
+  <!-- PIE DE PÁGINA -->
+  <footer class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-6 border-t border-slate-200 text-xs text-slate-500 flex flex-col sm:flex-row items-center justify-between gap-2">
+    <p>Tablero Ejecutivo de Seguimiento · Iniciativa Asistente Conversacional Omnicanal + CRM</p>
+    <p>Fuente: simulacion_6_meses_kpis_asistente.xlsx (Resumen_KPIs_Metas &amp; Detalle_Por_Canal)</p>
+  </footer>
+
+  <!-- LÓGICA DE DATOS, GRÁFICOS E INTERACTIVIDAD -->
+  <script>
+    // =========================================================================
+    // 1. DATASET EXACTO DE 6 MESES SIMULADOS ('simulacion_6_meses_kpis_asistente.xlsx')
+    // =========================================================================
+    const MONTHS = [
+      { short: 'Mes 1 (Ene)', code: 'M1', full: 'Mes 1 (Enero)' },
+      { short: 'Mes 2 (Feb)', code: 'M2', full: 'Mes 2 (Febrero)' },
+      { short: 'Mes 3 (Mar)', code: 'M3', full: 'Mes 3 (Marzo)' },
+      { short: 'Mes 4 (Abr)', code: 'M4', full: 'Mes 4 (Abril)' },
+      { short: 'Mes 5 (May)', code: 'M5', full: 'Mes 5 (Mayo)' },
+      { short: 'Mes 6 (Jun)', code: 'M6', full: 'Mes 6 (Junio)' }
+    ];
+
+    const CHANNEL_LABELS = {
+      consolidado: 'Todos (Consolidado)',
+      whatsapp: 'WhatsApp',
+      instagram: 'Instagram',
+      web: 'Web'
+    };
+
+    const CONVERSATIONS = {
+      whatsapp:    [1211, 1275, 1344, 1389, 1509, 1551],
+      instagram:   [931,  972,  1028, 1084, 1181, 1263],
+      web:         [673,  710,  724,  754,  823,  823],
+      consolidado: [2815, 2957, 3096, 3227, 3513, 3637]
+    };
+
+    const KPIS = [
+      {
+        id: 'KPI-1',
+        key: 'kpi1',
+        name: 'Tasa de Resolución Autónoma',
+        shortName: 'Resolución Autónoma',
+        unit: '%',
+        lowerIsBetter: false,
+        base: 25.0,
+        meta: 65.0,
+        color: '#4F46E5', // Indigo 600
+        data: {
+          consolidado: [33.3, 40.9, 49.2, 56.4, 60.4, 66.6],
+          whatsapp:    [32.9, 41.3, 49.2, 58.8, 62.5, 66.9],
+          instagram:   [32.3, 41.3, 48.6, 53.6, 58.9, 65.8],
+          web:         [35.2, 39.6, 50.0, 55.8, 58.7, 67.2]
+        }
+      },
+      {
+        id: 'KPI-2',
+        key: 'kpi2',
+        name: 'Fidelidad a Base de Conocimiento',
+        shortName: 'Fidelidad Base Conoc.',
+        unit: '%',
+        lowerIsBetter: false,
+        base: 78.0,
+        meta: 96.0,
+        color: '#0EA5E9', // Sky 500
+        data: {
+          consolidado: [81.6, 85.1, 88.9, 92.5, 94.0, 97.4],
+          whatsapp:    [82.1, 85.3, 88.5, 93.5, 94.0, 97.7],
+          instagram:   [80.6, 84.7, 88.8, 91.7, 93.7, 97.1],
+          web:         [81.9, 85.1, 89.6, 91.6, 94.3, 97.2]
+        }
+      },
+      {
+        id: 'KPI-3',
+        key: 'kpi3',
+        name: 'Tasa de Calificación de Prospectos',
+        shortName: 'Calificación Prospectos',
+        unit: '%',
+        lowerIsBetter: false,
+        base: 30.0,
+        meta: 60.0,
+        color: '#10B981', // Emerald 500
+        data: {
+          consolidado: [36.8, 41.7, 48.3, 52.8, 57.6, 61.4],
+          whatsapp:    [37.4, 43.6, 49.4, 53.8, 60.3, 64.5],
+          instagram:   [36.6, 39.6, 47.1, 52.3, 54.4, 57.6],
+          web:         [36.1, 41.2, 47.9, 51.5, 57.1, 61.4]
+        }
+      },
+      {
+        id: 'KPI-4',
+        key: 'kpi4',
+        name: 'Tasa de Agendamiento Completado',
+        shortName: 'Agendamiento Completado',
+        unit: '%',
+        lowerIsBetter: false,
+        base: 12.0,
+        meta: 28.0,
+        color: '#F59E0B', // Amber 500
+        data: {
+          consolidado: [15.9, 18.7, 21.6, 24.1, 26.8, 28.5],
+          whatsapp:    [16.4, 19.4, 22.6, 25.4, 28.0, 30.4],
+          instagram:   [14.9, 17.2, 19.7, 22.1, 24.4, 26.0],
+          web:         [16.5, 19.3, 22.4, 24.4, 28.0, 28.6]
+        }
+      },
+      {
+        id: 'KPI-5',
+        key: 'kpi5',
+        name: 'Tiempo de Primera Respuesta',
+        shortName: 'Primera Respuesta (FRT)',
+        unit: ' seg',
+        lowerIsBetter: true,
+        base: 480.0,
+        meta: 5.0,
+        color: '#EF4444', // Rose 500
+        data: {
+          consolidado: [13.5, 12.4, 10.0, 8.6, 5.5, 4.6],
+          whatsapp:    [13.5, 12.5, 9.1,  8.6, 4.7, 4.4],
+          instagram:   [15.3, 13.6, 11.4, 8.8, 6.3, 5.1],
+          web:         [11.0, 10.5, 9.6,  8.3, 6.0, 4.3]
+        }
+      },
+      {
+        id: 'KPI-6',
+        key: 'kpi6',
+        name: 'Tasa de Handoff Limpio',
+        shortName: 'Handoff Limpio',
+        unit: '%',
+        lowerIsBetter: false,
+        base: 45.0,
+        meta: 90.0,
+        color: '#8B5CF6', // Violet 500
+        data: {
+          consolidado: [54.3, 62.9, 72.0, 78.1, 85.6, 92.3],
+          whatsapp:    [54.4, 62.6, 71.5, 78.0, 86.8, 93.3],
+          instagram:   [52.7, 64.0, 73.4, 77.8, 83.8, 91.7],
+          web:         [56.4, 62.1, 71.1, 78.8, 85.9, 91.2]
+        }
+      },
+      {
+        id: 'KPI-7',
+        key: 'kpi7',
+        name: 'Conversión a Oportunidad en CRM',
+        shortName: 'Conversión CRM',
+        unit: '%',
+        lowerIsBetter: false,
+        base: 8.0,
+        meta: 18.0,
+        color: '#EC4899', // Pink 500
+        data: {
+          consolidado: [10.4, 12.4, 14.1, 15.9, 17.0, 18.6],
+          whatsapp:    [10.4, 13.2, 15.2, 17.1, 18.2, 19.7],
+          instagram:   [10.3, 11.8, 12.8, 14.7, 15.6, 17.3],
+          web:         [10.4, 11.9, 14.1, 15.3, 17.0, 18.5]
+        }
+      }
+    ];
+
+    // Estado de la aplicación
+    let state = {
+      channel: 'consolidado',
+      monthIdx: 5, // Por defecto Mes 6 (Jun)
+      focusedPercentKpi: 'all', // 'all' o 'kpi1', 'kpi2', etc.
+      volumeStacked: true
+    };
+
+    // Instancias de Chart.js
+    let chartPercent = null;
+    let chartFRT = null;
+    let chartVolume = null;
+
+    // =========================================================================
+    // 2. FUNCIONES DE CÁLCULO Y EVALUACIÓN DE SEMÁFORO (CIERRE DE BRECHA BASE -> META)
+    // =========================================================================
+    function evaluateKPI(kpi, value) {
+      let closurePct = 0; // % de cumplimiento del recorrido Base -> Meta
+      let gapText = '';
+      let varBaseText = '';
+
+      if (kpi.lowerIsBetter) {
+        // Caso FRT: Base 480.0s, Meta 5.0s (Menor es mejor)
+        closurePct = ((kpi.base - value) / (kpi.base - kpi.meta)) * 100;
+        const diffMeta = value - kpi.meta;
+        gapText = diffMeta <= 0
+          ? `${diffMeta.toFixed(1)} seg (Meta superada)`
+          : `+${diffMeta.toFixed(1)} seg sobre meta`;
+
+        const diffBase = value - kpi.base;
+        varBaseText = `${diffBase.toFixed(1)} seg`;
+      } else {
+        // Caso porcentajes: Mayor es mejor
+        closurePct = ((value - kpi.base) / (kpi.meta - kpi.base)) * 100;
+        const diffMeta = value - kpi.meta;
+        gapText = diffMeta >= 0
+          ? `+${diffMeta.toFixed(1)} pp`
+          : `${diffMeta.toFixed(1)} pp`;
+
+        const diffBase = value - kpi.base;
+        varBaseText = `${diffBase >= 0 ? '+' : ''}${diffBase.toFixed(1)} pp`;
+      }
+
+      const clampedClosure = Math.max(0, closurePct);
+
+      // Regla de Semáforo solicitada:
+      // Verde: Meta cumplida/superada (>= 100% de cierre de brecha)
+      // Ámbar: En progreso (>= 75% y < 100% de cierre de brecha)
+      // Rojo: Rezago (< 75% de cierre de brecha)
+      let status = 'red';
+      let label = 'Rezago';
+      let badgeClasses = 'bg-rose-50 text-rose-700 border-rose-200';
+      let dotClasses = 'bg-rose-500 light-red';
+      let barColor = 'bg-rose-500';
+
+      if (clampedClosure >= 100) {
+        status = 'green';
+        label = 'Meta Cumplida';
+        badgeClasses = 'bg-emerald-50 text-emerald-700 border-emerald-200';
+        dotClasses = 'bg-emerald-500 light-green';
+        barColor = 'bg-emerald-500';
+      } else if (clampedClosure >= 75) {
+        status = 'amber';
+        label = 'En Progreso';
+        badgeClasses = 'bg-amber-50 text-amber-700 border-amber-200';
+        dotClasses = 'bg-amber-500 light-amber';
+        barColor = 'bg-amber-500';
+      }
+
+      return {
+        value,
+        closurePct: clampedClosure,
+        gapText,
+        varBaseText,
+        status,
+        label,
+        badgeClasses,
+        dotClasses,
+        barColor
+      };
+    }
+
+    function formatValue(kpi, val) {
+      return `${val.toFixed(1)}${kpi.unit}`;
+    }
+
+    // Construye el objeto estructurado del mes/canal seleccionado
+    function buildDatosMesPayload() {
+      const monthObj = MONTHS[state.monthIdx];
+      const convArr = CONVERSATIONS[state.channel];
+      const convActual = convArr[state.monthIdx];
+      const convAnterior = state.monthIdx > 0 ? convArr[state.monthIdx - 1] : null;
+      const varConvMesAnteriorPct = convAnterior
+        ? Number((((convActual - convAnterior) / convAnterior) * 100).toFixed(1))
+        : null;
+      const convAcumulado6M = convArr.reduce((acc, v) => acc + v, 0);
+
+      const indicadores = KPIS.map(kpi => {
+        const series = kpi.data[state.channel];
+        const valorActual = series[state.monthIdx];
+        const valorAnterior = state.monthIdx > 0 ? series[state.monthIdx - 1] : null;
+        const evalRes = evaluateKPI(kpi, valorActual);
+
+        return {
+          id: kpi.id,
+          nombre: kpi.name,
+          unidad: kpi.unit.trim(),
+          menorEsMejor: kpi.lowerIsBetter,
+          lineaBase: kpi.base,
+          valorMesAnterior: valorAnterior,
+          valorActual: valorActual,
+          metaMes6: kpi.meta,
+          variacionVsBase: evalRes.varBaseText,
+          variacionVsMesAnterior: valorAnterior !== null
+            ? Number((valorActual - valorAnterior).toFixed(1))
+            : null,
+          brechaVsMeta: evalRes.gapText,
+          cumplimientoCierreBrechaPct: Number(evalRes.closurePct.toFixed(1)),
+          semaforo: evalRes.status,
+          estado: evalRes.label
+        };
+      });
+
+      return {
+        proyecto: 'Asistente Conversacional Omnicanal + CRM',
+        fuente: 'simulacion_6_meses_kpis_asistente.xlsx',
+        periodo: {
+          indiceMes: state.monthIdx + 1,
+          codigo: monthObj.code,
+          nombre: monthObj.full
+        },
+        canal: {
+          clave: state.channel,
+          nombre: CHANNEL_LABELS[state.channel]
+        },
+        volumetria: {
+          conversacionesMes: convActual,
+          conversacionesMesAnterior: convAnterior,
+          variacionIntermensualPct: varConvMesAnteriorPct,
+          acumulado6Meses: convAcumulado6M
+        },
+        resumenSemaforos: {
+          verdes: indicadores.filter(i => i.semaforo === 'green').map(i => i.id),
+          ambares: indicadores.filter(i => i.semaforo === 'amber').map(i => i.id),
+          rojos: indicadores.filter(i => i.semaforo === 'red').map(i => i.id)
+        },
+        indicadores
+      };
+    }
+
+    // =========================================================================
+    // 3. MOTOR DE NARRATIVA EJECUTIVA EN TRES PÁRRAFOS (FUNCIÓN PURA)
+    // =========================================================================
+    function generarNarrativaMensual(datosMes) {
+      const { periodo, canal, volumetria, resumenSemaforos, indicadores } = datosMes;
+      const kpiMap = Object.fromEntries(indicadores.map(k => [k.id, k]));
+
+      // --- PÁRRAFO 1: QUÉ PASÓ ---
+      const varVolTexto = volumetria.variacionIntermensualPct !== null
+        ? `un crecimiento del ${volumetria.variacionIntermensualPct >= 0 ? '+' : ''}${volumetria.variacionIntermensualPct}% respecto al mes anterior (${volumetria.conversacionesMesAnterior.toLocaleString('es-ES')} chats)`
+        : `marcando el arranque operativo de la iniciativa frente al acumulado de ${volumetria.acumulado6Meses.toLocaleString('es-ES')} conversaciones proyectadas en 6 meses`;
+
+      const verdesCount = resumenSemaforos.verdes.length;
+      const ambaresCount = resumenSemaforos.ambares.length;
+      const rojosCount = resumenSemaforos.rojos.length;
+
+      // Identificar el indicador con mayor avance de cierre de brecha (excluyendo FRT si todos están altos, o destacando hitos)
+      const ordenadosPorAvance = [...indicadores].sort(
+        (a, b) => b.cumplimientoCierreBrechaPct - a.cumplimientoCierreBrechaPct
+      );
+      const top1 = ordenadosPorAvance[0];
+      const top2 = ordenadosPorAvance[1];
+
+      let estadoGlobalTexto = '';
+      if (verdesCount === 7) {
+        estadoGlobalTexto = `se alcanza el cumplimiento pleno con los 7 indicadores en verde (100% de metas superadas)`;
+      } else if (verdesCount > 0 || ambaresCount > 0) {
+        estadoGlobalTexto = `el tablero registra ${verdesCount} indicador(es) en verde (${resumenSemaforos.verdes.join(', ') || 'ninguno'}), ${ambaresCount} en ámbar en tramo final (${resumenSemaforos.ambares.join(', ') || 'ninguno'}) y ${rojosCount} en etapa de maduración (${resumenSemaforos.rojos.join(', ') || 'ninguno'})`;
+      } else {
+        estadoGlobalTexto = `los 7 indicadores inician su curva de ascenso desde la línea base, destacando el salto inmediato en latencia de respuesta`;
+      }
+
+      const parrafo1 =
+        `Durante ${periodo.nombre} en el canal ${canal.nombre}, el asistente gestionó ${volumetria.conversacionesMes.toLocaleString('es-ES')} conversaciones (${varVolTexto}). ` +
+        `En términos de cumplimiento frente a las metas de Mes 6, ${estadoGlobalTexto}. ` +
+        `Sobresalen ${top1.id} (${top1.nombre}) con ${top1.valorActual.toFixed(1)}${top1.unidad === 'seg' ? ' seg' : '%'} (${top1.cumplimientoCierreBrechaPct}% de cierre de brecha vs. línea base de ${top1.lineaBase.toFixed(1)}${top1.unidad === 'seg' ? ' seg' : '%'}) y ${top2.id} (${top2.nombre}) con ${top2.valorActual.toFixed(1)}${top2.unidad === 'seg' ? ' seg' : '%'}, mientras la conversión a oportunidad en CRM (KPI-7) se sitúa en ${kpiMap['KPI-7'].valorActual.toFixed(1)}% frente al ${kpiMap['KPI-7'].lineaBase.toFixed(1)}% inicial.`;
+
+      // --- PÁRRAFO 2: POR QUÉ ---
+      const k1 = kpiMap['KPI-1'];
+      const k2 = kpiMap['KPI-2'];
+      const k3 = kpiMap['KPI-3'];
+      const k5 = kpiMap['KPI-5'];
+      const k6 = kpiMap['KPI-6'];
+
+      let factorCanalTexto = '';
+      if (canal.clave === 'whatsapp') {
+        factorCanalTexto = `En WhatsApp, la alta intención transaccional de los usuarios favorece tanto la captura de campos de calificación (${k3.valorActual.toFixed(1)}%) como el agendamiento directo (${kpiMap['KPI-4'].valorActual.toFixed(1)}%).`;
+      } else if (canal.clave === 'instagram') {
+        factorCanalTexto = `En Instagram, el flujo responde a una audiencia mayoritariamente de descubrimiento y consultas rápidas de catálogo, lo que explica que los indicadores comerciales (KPI-3 en ${k3.valorActual.toFixed(1)}% y KPI-4 en ${kpiMap['KPI-4'].valorActual.toFixed(1)}%) evolucionen ligeramente por debajo de WhatsApp y Web pese a la alta precisión informativa (${k2.valorActual.toFixed(1)}%).`;
+      } else if (canal.clave === 'web') {
+        factorCanalTexto = `En el widget Web, los visitantes llegan con contexto de navegación activo, impulsando una sólida resolución autónoma (${k1.valorActual.toFixed(1)}%) y una latencia mínima de ${k5.valorActual.toFixed(1)} seg.`;
+      } else {
+        factorCanalTexto = `Al analizar la mezcla omnicanal, WhatsApp lidera la conversión comercial y agendamiento, Web aporta alta contención autoservicio e Instagram actúa como motor de captación temprana de demanda.`;
+      }
+
+      const parrafo2 =
+        `Este desempeño se explica por la correlación directa entre la maduración de la base de conocimiento (RAG) y la velocidad de atención: al elevar la fidelidad documental (KPI-2) a ${k2.valorActual.toFixed(1)}% y reducir el tiempo de primera respuesta (KPI-5) de ${k5.lineaBase.toFixed(1)} seg a ${k5.valorActual.toFixed(1)} seg, el asistente logró contener de forma autónoma el ${k1.valorActual.toFixed(1)}% de las consultas (KPI-1) sin fricción. ` +
+        `Asimismo, la estandarización de reglas de escalamiento elevó el handoff limpio (KPI-6) a ${k6.valorActual.toFixed(1)}%, evitando pérdida de contexto al transferir casos complejos al CRM. ` +
+        `${factorCanalTexto}`;
+
+      // --- PÁRRAFO 3: QUÉ DECISIÓN SE RECOMIENDA ---
+      const rezagados = [...resumenSemaforos.rojos, ...resumenSemaforos.ambares];
+      let parrafo3 = '';
+
+      if (rezagados.length === 0) {
+        parrafo3 =
+          `Dado que el 100% de los indicadores cumple o supera la meta en ${canal.nombre}, se recomienda consolidar la operación pasando de fase de despliegue a optimización continua: ` +
+          `(1) recalibrar al alza las metas del próximo semestre (llevando KPI-1 al 72% y KPI-7 al 21%), ` +
+          `(2) automatizar el re-entrenamiento semanal de la base de conocimiento ante cambios de catálogo o precios para sostener la fidelidad por encima del 97%, y ` +
+          `(3) activar secuencias proactivas de seguimiento post-cita en CRM para maximizar el cierre efectivo de las oportunidades generadas.`;
+      } else if (periodo.indiceMes <= 3) {
+        parrafo3 =
+          `Para acelerar el cierre de brecha en los indicadores aún en desarrollo (${rezagados.join(', ')}), se recomienda ejecutar tres acciones inmediatas en el siguiente ciclo: ` +
+          `(1) auditar los logs de conversaciones no resueltas para incorporar las 20 preguntas frecuentes faltantes en la base documental e impulsar KPI-1 y KPI-2, ` +
+          `(2) simplificar el flujo conversacional de captura de datos en ${canal.nombre} reduciendo preguntas obligatorias antes de ofrecer horarios de cita (KPI-3 y KPI-4), y ` +
+          `(3) optimizar los webhooks de sincronización con el CRM para bajar el tiempo de primera respuesta hacia el umbral objetivo de ≤ 5.0 seg.`;
+      } else {
+        parrafo3 =
+          `Con la base operativa ya estabilizada, el foco gerencial debe concentrarse en cerrar los últimos puntos porcentuales de ${rezagados.join(', ')}: ` +
+          `(1) implementar disparadores de calificación progresiva y ofertas de agendamiento en un clic dentro de ${canal.nombre} para empujar KPI-3, KPI-4 y KPI-7 hacia la zona verde, ` +
+          `(2) refinar los umbrales de confianza del modelo para evitar escalamientos innecesarios y sostener el handoff limpio sobre el 90%, y ` +
+          `(3) establecer alertas automáticas cuando la latencia supere los 5.0 seg en horas pico de tráfico.`;
+      }
+
+      return {
+        p1: parrafo1,
+        p2: parrafo2,
+        p3: parrafo3,
+        textoCompleto: `QUÉ PASÓ:\n${parrafo1}\n\nPOR QUÉ:\n${parrafo2}\n\nQUÉ DECISIÓN SE RECOMIENDA:\n${parrafo3}`
+      };
+    }
+
+    // =========================================================================
+    // 4. RENDERIZADO DE ENCABEZADO Y TARJETAS KPI
+    // =========================================================================
+    function renderHeaderStats() {
+      const convArr = CONVERSATIONS[state.channel];
+      const currentConv = convArr[state.monthIdx];
+      const prevConv = state.monthIdx > 0 ? convArr[state.monthIdx - 1] : null;
+      const total6MConv = convArr.reduce((a, b) => a + b, 0);
+      const growthPct = prevConv ? (((currentConv - prevConv) / prevConv) * 100).toFixed(1) : null;
+
+      const monthObj = MONTHS[state.monthIdx];
+      document.getElementById('lbl-conv-mes').textContent = `Conversaciones (${monthObj.code})`;
+      document.getElementById('val-conv-mes').textContent = currentConv.toLocaleString('es-ES');
+      
+      const badgeVar = document.getElementById('badge-conv-var');
+      if (state.monthIdx === 0) {
+        badgeVar.textContent = 'Mes inicial';
+        badgeVar.className = 'text-xs font-medium text-slate-300';
+      } else {
+        badgeVar.textContent = `+${growthPct}% vs ${MONTHS[state.monthIdx - 1].code}`;
+        badgeVar.className = 'text-xs font-medium text-emerald-400';
+      }
+
+      document.getElementById('sub-conv-canal').textContent = `Canal: ${CHANNEL_LABELS[state.channel]}`;
+      document.getElementById('lbl-conv-acum').textContent = `Acumulado 6 Meses (M1–M6)`;
+      document.getElementById('val-conv-acum').textContent = total6MConv.toLocaleString('es-ES');
+
+      // Contar KPIs cumplidos en el corte actual
+      let greenCount = 0;
+      KPIS.forEach(kpi => {
+        const val = kpi.data[state.channel][state.monthIdx];
+        if (evaluateKPI(kpi, val).status === 'green') greenCount++;
+      });
+      document.getElementById('sub-kpi-cumplidos').textContent = `${greenCount} de 7 KPIs en meta`;
+      document.getElementById('kpi-section-subtitle').innerHTML =
+        `Mostrando corte a <strong class="text-slate-800">${monthObj.full}</strong> · Canal <strong class="text-slate-800">${CHANNEL_LABELS[state.channel]}</strong>`;
+    }
+
+    function renderKPICards() {
+      const grid = document.getElementById('kpi-cards-grid');
+      grid.innerHTML = '';
+
+      KPIS.forEach(kpi => {
+        const val = kpi.data[state.channel][state.monthIdx];
+        const evalRes = evaluateKPI(kpi, val);
+
+        // Barra visual de cumplimiento de cierre de brecha Base -> Meta (tope 100% en ancho visual)
+        const visualBarWidth = Math.min(100, Math.max(4, evalRes.closurePct)).toFixed(1);
+
+        const card = document.createElement('article');
+        card.className = 'bg-white rounded-2xl border border-slate-200/90 shadow-sm hover:shadow-md transition-all p-5 flex flex-col justify-between';
+
+        card.innerHTML = `
+          <div>
+            <!-- Top Row: ID + Semáforo Badge -->
+            <div class="flex items-center justify-between gap-2">
+              <span class="inline-flex items-center px-2.5 py-0.5 rounded-lg text-xs font-bold bg-slate-100 text-slate-700 border border-slate-200/80">
+                ${kpi.id}
+              </span>
+              <span class="inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full text-[11px] font-semibold border ${evalRes.badgeClasses}">
+                <span class="w-2 h-2 rounded-full ${evalRes.dotClasses}"></span>
+                ${evalRes.label}
+              </span>
+            </div>
+
+            <!-- Nombre del KPI -->
+            <h3 class="text-sm font-bold text-slate-800 mt-3 leading-snug min-h-[40px]">
+              ${kpi.name}
+            </h3>
+
+            <!-- Valor actual + Variación vs Línea Base -->
+            <div class="mt-2 flex items-baseline justify-between gap-2">
+              <span class="text-2xl sm:text-3xl font-extrabold tracking-tight text-slate-900">
+                ${formatValue(kpi, val)}
+              </span>
+              <span class="inline-flex items-center gap-1 text-xs font-bold px-2 py-0.5 rounded-md bg-emerald-50 text-emerald-700">
+                ${kpi.lowerIsBetter ? '↓' : '↑'} ${evalRes.varBaseText}
+              </span>
+            </div>
+            <p class="text-[11px] text-slate-400 mt-0.5">Variación frente a Línea Base (M0)</p>
+          </div>
+
+          <!-- Footer de tarjeta: Base vs Meta + Mini barra de progreso -->
+          <div class="mt-4 pt-3.5 border-t border-slate-100 space-y-2">
+            <div class="flex items-center justify-between text-xs">
+              <span class="text-slate-500">Base: <strong class="text-slate-700">${formatValue(kpi, kpi.base)}</strong></span>
+              <span class="text-slate-500">Meta: <strong class="text-indigo-700">${kpi.lowerIsBetter ? '≤ ' : ''}${formatValue(kpi, kpi.meta)}</strong></span>
+            </div>
+
+            <!-- Barra de progreso hacia meta -->
+            <div class="w-full bg-slate-100 rounded-full h-2 overflow-hidden">
+              <div class="${evalRes.barColor} h-2 rounded-full transition-all duration-500" style="width: ${visualBarWidth}%"></div>
+            </div>
+
+            <div class="flex items-center justify-between text-[11px] text-slate-500">
+              <span>Cierre brecha: <strong class="text-slate-700">${evalRes.closurePct.toFixed(1)}%</strong></span>
+              <span class="font-medium ${evalRes.status === 'green' ? 'text-emerald-600' : 'text-slate-500'}">${evalRes.gapText}</span>
+            </div>
+          </div>
+        `;
+
+        grid.appendChild(card);
+      });
+    }
+
+    // =========================================================================
+    // 5. RENDERIZADO DE GRÁFICOS DE TENDENCIA (CHART.JS)
+    // =========================================================================
+    function evaluateKPI(kpi, value) {
+      let ratioPct = 0; // Porcentaje de cumplimiento respecto a la meta
+      let progressPct = 0; // Progreso recorrido entre Línea Base y Meta
+      let gapText = '';
+      let varBaseText = '';
+
+      if (kpi.lowerIsBetter) {
+        // Caso FRT: Base 480.0s, Meta 5.0s
+        // Si value <= 5.0s -> 100% cumplido. Si value > 5.0s -> meta / value * 100
+        ratioPct = value <= kpi.meta ? 100 : (kpi.meta / value) * 100;
+        progressPct = Math.min(100, Math.max(0, ((kpi.base - value) / (kpi.base - kpi.meta)) * 100));
+        
+        const diffMeta = value - kpi.meta;
+        gapText = diffMeta <= 0
+          ? `${diffMeta.toFixed(1)} seg (Superada)`
+          : `+${diffMeta.toFixed(1)} seg sobre meta`;
+
+        const diffBase = value - kpi.base;
+        varBaseText = `${diffBase.toFixed(1)} seg`;
+      } else {
+        // Caso porcentajes: mayor es mejor
+        ratioPct = (value / kpi.meta) * 100;
+        progressPct = Math.min(100, Math.max(0, ((value - kpi.base) / (kpi.meta - kpi.base)) * 100));
+        
+        const diffMeta = value - kpi.meta;
+        gapText = diffMeta >= 0
+          ? `+${diffMeta.toFixed(1)} pp`
+          : `${diffMeta.toFixed(1)} pp`;
+
+        const diffBase = value - kpi.base;
+        varBaseText = `${diffBase >= 0 ? '+' : ''}${diffBase.toFixed(1)} pp`;
+      }
+
+      // Regla de Semáforo:
+      // Verde: >= 100% del objetivo (o <= 5.0s en FRT)
+      // Amarillo: 85% - 99.9% del objetivo
+      // Rojo: < 85% del objetivo
+      let status = 'red';
+      let label = 'Requiere Atención';
+      let badgeClasses = 'bg-rose-50 text-rose-700 border-rose-200';
+      let dotClasses = 'bg-rose-500 light-red';
+      let barColor = 'bg-rose-500';
+
+      if (ratioPct >= 100) {
+        status = 'green';
+        label = 'Meta Cumplida';
+        badgeClasses = 'bg-emerald-50 text-emerald-700 border-emerald-200';
+        dotClasses = 'bg-emerald-500 light-green';
+        barColor = 'bg-emerald-500';
+      } else if (ratioPct >= 85) {
+        status = 'amber';
+        label = 'En Progreso';
+        badgeClasses = 'bg-amber-50 text-amber-700 border-amber-200';
+        dotClasses = 'bg-amber-500 light-amber';
+        barColor = 'bg-amber-500';
+      }
+
+      return {
+        value,
+        ratioPct,
+        progressPct,
+        gapText,
+        varBaseText,
+        status,
+        label,
+        badgeClasses,
+        dotClasses,
+        barColor
+      };
+    }
+
+    function formatValue(kpi, val) {
+      return `${val.toFixed(1)}${kpi.unit}`;
+    }
+
+    // =========================================================================
+    // 6. RENDERIZADO DE SEMÁFOROS Y MOTOR DE NARRATIVA EN TRES PÁRRAFOS
+    // =========================================================================
+    function renderTrafficLightSection() {
+      const tbody = document.getElementById('traffic-table-body');
+      tbody.innerHTML = '';
+
+      const monthObj = MONTHS[state.monthIdx];
+      document.getElementById('th-actual-month').textContent = `Valor Actual (${monthObj.code})`;
+
+      let greens = [];
+      let ambers = [];
+      let reds = [];
+
+      KPIS.forEach(kpi => {
+        const val = kpi.data[state.channel][state.monthIdx];
+        const res = evaluateKPI(kpi, val);
+
+        if (res.status === 'green') greens.push(kpi.id);
+        else if (res.status === 'amber') ambers.push(kpi.id);
+        else reds.push(kpi.id);
+
+        const barVisualWidth = Math.min(100, Math.max(4, res.closurePct)).toFixed(1);
+
+        const tr = document.createElement('tr');
+        tr.className = 'hover:bg-slate-50/90 transition-colors';
+
+        tr.innerHTML = `
+          <td class="py-3.5 px-4 whitespace-nowrap">
+            <div class="inline-flex items-center gap-2.5 px-3 py-1 rounded-full border text-xs font-bold ${res.badgeClasses}">
+              <span class="w-2.5 h-2.5 rounded-full ${res.dotClasses}"></span>
+              ${res.label}
+            </div>
+          </td>
+          <td class="py-3.5 px-4">
+            <div class="font-bold text-slate-900">${kpi.id} · ${kpi.name}</div>
+            <div class="text-xs text-slate-400">${kpi.lowerIsBetter ? 'Criterio: Menor o igual a meta' : 'Criterio: Mayor o igual a meta'}</div>
+          </td>
+          <td class="py-3.5 px-4 text-right font-medium text-slate-500 whitespace-nowrap">
+            ${formatValue(kpi, kpi.base)}
+          </td>
+          <td class="py-3.5 px-4 text-right font-extrabold text-slate-900 whitespace-nowrap">
+            ${formatValue(kpi, val)}
+          </td>
+          <td class="py-3.5 px-4 text-right font-semibold text-indigo-700 whitespace-nowrap">
+            ${kpi.lowerIsBetter ? '≤ ' : ''}${formatValue(kpi, kpi.meta)}
+          </td>
+          <td class="py-3.5 px-4 text-right font-semibold whitespace-nowrap ${
+            res.status === 'green' ? 'text-emerald-600' : res.status === 'amber' ? 'text-amber-600' : 'text-rose-600'
+          }">
+            ${res.gapText}
+          </td>
+          <td class="py-3.5 px-4">
+            <div class="flex items-center gap-2.5">
+              <div class="w-full bg-slate-100 rounded-full h-2.5 overflow-hidden">
+                <div class="${res.barColor} h-2.5 rounded-full transition-all duration-500" style="width: ${barVisualWidth}%"></div>
+              </div>
+              <span class="text-xs font-bold text-slate-700 w-12 text-right">${res.closurePct.toFixed(1)}%</span>
+            </div>
+          </td>
+        `;
+
+        tbody.appendChild(tr);
+      });
+
+      // Actualizar contadores de semáforos
+      document.getElementById('insight-counters').innerHTML = `
+        <span class="px-2.5 py-1 rounded-lg bg-emerald-50 text-emerald-700 border border-emerald-200">${greens.length} Verde</span>
+        <span class="px-2.5 py-1 rounded-lg bg-amber-50 text-amber-700 border border-amber-200">${ambers.length} Ámbar</span>
+        <span class="px-2.5 py-1 rounded-lg bg-rose-50 text-rose-700 border border-rose-200">${reds.length} Rojo</span>
+      `;
+    }
+
+    function renderNarrativeSection() {
+      const datosMes = buildDatosMesPayload();
+      const narrativa = generarNarrativaMensual(datosMes);
+      const jsonFormatted = JSON.stringify(datosMes, null, 2);
+
+      document.getElementById('narrative-header-title').textContent =
+        `Reporte Narrativo · ${datosMes.periodo.nombre} · ${datosMes.canal.nombre}`;
+      document.getElementById('narrative-p1').textContent = narrativa.p1;
+      document.getElementById('narrative-p2').textContent = narrativa.p2;
+      document.getElementById('narrative-p3').textContent = narrativa.p3;
+
+      // Actualizar tanto el visor JSON superior como el desplegable de la narrativa
+      document.getElementById('narrative-payload-pre').textContent = jsonFormatted;
+      document.getElementById('header-json-title').textContent =
+        `Payload JSON · ${datosMes.periodo.nombre} · ${datosMes.canal.nombre}`;
+      document.getElementById('header-json-content').textContent = jsonFormatted;
+    }
+
+    // =========================================================================
+    // 7. CONTROLADORES DE EVENTOS E INICIALIZACIÓN
+    // =========================================================================
+    function refreshDashboard() {
+      renderHeaderStats();
+      renderKPICards();
+      updatePercentChart();
+      updateFRTChart();
+      updateVolumeChart();
+      renderTrafficLightSection();
+      renderNarrativeSection();
+    }
+
+    document.addEventListener('DOMContentLoaded', () => {
+      // Botones de Canal
+      document.querySelectorAll('.channel-btn').forEach(btn => {
+        btn.addEventListener('click', () => {
+          state.channel = btn.dataset.channel;
+          document.querySelectorAll('.channel-btn').forEach(b => {
+            b.className = 'channel-btn px-3.5 py-2 rounded-lg text-xs sm:text-sm font-medium transition-all text-slate-300 hover:text-white hover:bg-slate-800';
+          });
+          btn.className = 'channel-btn px-3.5 py-2 rounded-lg text-xs sm:text-sm font-semibold transition-all bg-indigo-600 text-white shadow-sm';
+          refreshDashboard();
+        });
+      });
+
+      // Botones de Mes
+      document.querySelectorAll('.month-btn').forEach(btn => {
+        btn.addEventListener('click', () => {
+          state.monthIdx = parseInt(btn.dataset.month, 10);
+          document.querySelectorAll('.month-btn').forEach(b => {
+            b.className = 'month-btn px-3 py-2 rounded-lg text-xs font-medium transition-all text-slate-300 hover:text-white hover:bg-slate-800';
+          });
+          btn.className = 'month-btn px-3 py-2 rounded-lg text-xs font-semibold transition-all bg-emerald-600 text-white shadow-sm';
+          refreshDashboard();
+        });
+      });
+
+      // Selector desplegable de enfoque para Gráfico 1
+      document.getElementById('trend-kpi-select').addEventListener('change', (e) => {
+        state.focusedPercentKpi = e.target.value;
+        renderKPIFilterPills();
+        updatePercentChart();
+      });
+
+      // Alternador Apiladas / Agrupadas en Gráfico 3
+      const btnStacked = document.getElementById('btn-vol-stacked');
+      const btnGrouped = document.getElementById('btn-vol-grouped');
+
+      btnStacked.addEventListener('click', () => {
+        state.volumeStacked = true;
+        btnStacked.className = 'px-2.5 py-1 rounded-md font-semibold bg-white text-slate-800 shadow-sm transition';
+        btnGrouped.className = 'px-2.5 py-1 rounded-md font-medium text-slate-600 hover:text-slate-900 transition';
+        updateVolumeChart();
+      });
+
+      btnGrouped.addEventListener('click', () => {
+        state.volumeStacked = false;
+        btnGrouped.className = 'px-2.5 py-1 rounded-md font-semibold bg-white text-slate-800 shadow-sm transition';
+        btnStacked.className = 'px-2.5 py-1 rounded-md font-medium text-slate-600 hover:text-slate-900 transition';
+        updateVolumeChart();
+      });
+
+      // Inspeccionar / Cerrar / Descargar JSON del mes
+      const jsonDrawer = document.getElementById('header-json-drawer');
+      document.getElementById('btn-toggle-json').addEventListener('click', () => {
+        jsonDrawer.classList.toggle('hidden');
+      });
+      document.getElementById('btn-close-json').addEventListener('click', () => {
+        jsonDrawer.classList.add('hidden');
+      });
+      document.getElementById('btn-download-json').addEventListener('click', () => {
+        const payload = buildDatosMesPayload();
+        const blob = new Blob([JSON.stringify(payload, null, 2)], { type: 'application/json' });
+        const url = URL.createObjectURL(blob);
+        const a = document.createElement('a');
+        a.href = url;
+        a.download = `kpis_asistente_${payload.canal.clave}_${payload.periodo.codigo.toLowerCase()}.json`;
+        document.body.appendChild(a);
+        a.click();
+        document.body.removeChild(a);
+        URL.revokeObjectURL(url);
+      });
+
+      // Copiar Narrativa Ejecutiva al portapapeles (compatible con iframe)
+      document.getElementById('btn-copy-narrative').addEventListener('click', () => {
+        const datosMes = buildDatosMesPayload();
+        const narrativa = generarNarrativaMensual(datosMes);
+        const textoParaCopiar = `REPORTE EJECUTIVO — ${datosMes.proyecto.toUpperCase()} (${datosMes.periodo.nombre} | ${datosMes.canal.nombre})\n\n${narrativa.textoCompleto}`;
+
+        const textarea = document.createElement('textarea');
+        textarea.value = textoParaCopiar;
+        textarea.style.position = 'fixed';
+        textarea.style.opacity = '0';
+        document.body.appendChild(textarea);
+        textarea.select();
+        try {
+          document.execCommand('copy');
+          const labelEl = document.getElementById('copy-narrative-label');
+          labelEl.textContent = '¡Narrativa Copiada!';
+          setTimeout(() => {
+            labelEl.textContent = 'Copiar Narrativa';
+          }, 2200);
+        } catch (err) {
+          console.error('No se pudo copiar la narrativa:', err);
+        }
+        document.body.removeChild(textarea);
+      });
+
+      // Inicialización completa
+      renderKPIFilterPills();
+      refreshDashboard();
+    });
+  </script>
+</body>
+</html>

@@ -1,0 +1,98 @@
+{
+  "proyecto": "Asistente Conversacional PYME (WhatsApp, IG, Web)",
+  "moneda": "USD",
+  "linea_base": {
+    "periodo": "Pre-IA / Mes 0",
+    "conversaciones_totales": 800,
+    "ahorro_operativo_neto_usd": 0,
+    "pipeline_generado_usd": 0,
+    "tasa_deflexion_pct": 0.0,
+    "tasa_calificacion_leads_pct": 12.0,
+    "citas_agendadas": 18,
+    "tasa_escalamiento_critico_pct": 28.0,
+    "cobertura_rag_pct": null
+  },
+  "metas_objetivo": {
+    "ahorro_operativo_neto_usd_min": 1500,
+    "pipeline_generado_usd_min": 15000,
+    "tasa_deflexion_pct_min": 70.0,
+    "tasa_calificacion_leads_pct_min": 18.0,
+    "citas_agendadas_min": 60,
+    "tasa_escalamiento_critico_pct_max": 15.0,
+    "cobertura_rag_pct_min": 90.0
+  },
+  "serie_mensual": [
+    {
+      "mes": "2026-06",
+      "etiqueta": "Mes 1",
+      "conversaciones_totales": 950,
+      "ahorro_operativo_neto_usd": 201,
+      "pipeline_generado_usd": 6480,
+      "tasa_deflexion_pct": 46.0,
+      "tasa_calificacion_leads_pct": 12.6,
+      "citas_agendadas": 24,
+      "tasa_escalamiento_critico_pct": 24.0,
+      "cobertura_rag_pct": 78.0
+    },
+    {
+      "mes": "2026-07",
+      "etiqueta": "Mes 2",
+      "conversaciones_totales": 1120,
+      "ahorro_operativo_neto_usd": 477,
+      "pipeline_generado_usd": 9180,
+      "tasa_deflexion_pct": 55.0,
+      "tasa_calificacion_leads_pct": 15.2,
+      "citas_agendadas": 33,
+      "tasa_escalamiento_critico_pct": 19.5,
+      "cobertura_rag_pct": 83.5
+    },
+    {
+      "mes": "2026-08",
+      "etiqueta": "Mes 3",
+      "conversaciones_totales": 1300,
+      "ahorro_operativo_neto_usd": 795,
+      "pipeline_generado_usd": 11880,
+      "tasa_deflexion_pct": 62.0,
+      "tasa_calificacion_leads_pct": 16.9,
+      "citas_agendadas": 42,
+      "tasa_escalamiento_critico_pct": 16.2,
+      "cobertura_rag_pct": 87.0
+    },
+    {
+      "mes": "2026-09",
+      "etiqueta": "Mes 4",
+      "conversaciones_totales": 1480,
+      "ahorro_operativo_neto_usd": 1089,
+      "pipeline_generado_usd": 14040,
+      "tasa_deflexion_pct": 67.0,
+      "tasa_calificacion_leads_pct": 17.6,
+      "citas_agendadas": 51,
+      "tasa_escalamiento_critico_pct": 13.8,
+      "cobertura_rag_pct": 89.5
+    },
+    {
+      "mes": "2026-10",
+      "etiqueta": "Mes 5",
+      "conversaciones_totales": 1660,
+      "ahorro_operativo_neto_usd": 1363,
+      "pipeline_generado_usd": 15660,
+      "tasa_deflexion_pct": 70.5,
+      "tasa_calificacion_leads_pct": 17.5,
+      "citas_agendadas": 58,
+      "tasa_escalamiento_critico_pct": 12.1,
+      "cobertura_rag_pct": 91.2
+    },
+    {
+      "mes": "2026-11",
+      "etiqueta": "Mes 6",
+      "conversaciones_totales": 1850,
+      "ahorro_operativo_neto_usd": 1655,
+      "pipeline_generado_usd": 16740,
+      "tasa_deflexion_pct": 72.4,
+      "tasa_calificacion_leads_pct": 16.8,
+      "citas_agendadas": 64,
+      "tasa_escalamiento_critico_pct": 11.0,
+      "cobertura_rag_pct": 92.5
+    }
+  ]
+}

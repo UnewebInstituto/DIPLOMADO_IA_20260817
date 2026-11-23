@@ -1,0 +1,1310 @@
+<!-- ... existing code ... -->
+  <!-- Modal para Cargar / Editar JSON del Mes -->
+  <div id="json-modal" class="fixed inset-0 z-50 hidden bg-slate-900/60 backdrop-blur-sm flex items-center justify-center p-4">
+    <div class="bg-white rounded-2xl shadow-2xl max-w-2xl w-full border border-slate-200 overflow-hidden flex flex-col max-h-[90vh]">
+      <div class="px-6 py-4 bg-slate-900 text-white flex items-center justify-between">
+        <div class="flex items-center gap-2.5">
+          <span class="w-2.5 h-2.5 rounded-full bg-emerald-400"></span>
+          <h3 class="font-semibold text-base">Fuente de Datos JSON — Cargar o Editar Periodo</h3>
+        </div>
+        <button onclick="toggleJsonModal(false)" class="text-slate-400 hover:text-white p-1.5 rounded-lg transition-colors" aria-label="Cerrar modal">
+          <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M6 18L18 6M6 6l12 12"></path></svg>
+        </button>
+      </div>
+      <div class="px-6 py-3 bg-slate-100 border-b border-slate-200 flex flex-wrap items-center justify-between gap-2">
+        <span class="text-xs text-slate-600 font-medium">Pega un JSON mensual o sube un archivo <code class="bg-white px-1.5 py-0.5 rounded border border-slate-200">.json</code> compatible:</span>
+        <label class="cursor-pointer px-3 py-1.5 bg-white hover:bg-slate-50 text-slate-700 border border-slate-300 rounded-lg text-xs font-semibold transition-colors flex items-center gap-1.5 shadow-sm">
+          <svg class="w-3.5 h-3.5 text-indigo-600" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 16v1a3 3 0 003 3h10a3 3 0 003-3v-1m-4-8l-4-4m0 0L8 8m4-4v12"></path></svg>
+          <span>Subir archivo .json</span>
+          <input type="file" id="json-file-input" accept=".json,application/json" class="hidden" onchange="handleJsonFileUpload(event)">
+        </label>
+      </div>
+      <div class="p-4 flex-1 overflow-y-auto bg-slate-950">
+        <textarea id="json-editor" rows="16" spellcheck="false" class="w-full h-full bg-slate-950 text-emerald-300 font-mono text-xs leading-relaxed focus:outline-none resize-none"></textarea>
+      </div>
+      <div id="json-error-box" class="hidden px-6 py-2 bg-rose-50 border-t border-rose-200 text-rose-700 text-xs font-medium"></div>
+      <div class="px-6 py-3.5 bg-slate-50 border-t border-slate-200 flex flex-wrap items-center justify-between gap-2">
+        <button onclick="resetToAttachedJson()" class="px-3 py-2 text-slate-600 hover:text-slate-900 text-xs font-semibold transition-colors">
+          Restaurar Mes 6 (Anexo)
+        </button>
+        <div class="flex gap-2">
+          <button onclick="copyJsonPayload()" class="px-3.5 py-2 bg-slate-200 hover:bg-slate-300 text-slate-800 text-xs font-semibold rounded-lg transition-colors flex items-center gap-1.5">
+            <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M8 16H6a2 2 0 01-2-2V6a2 2 0 012-2h8a2 2 0 012 2v2m-6 12h8a2 2 0 002-2v-8a2 2 0 00-2-2h-8a2 2 0 00-2 2v8a2 2 0 002 2z"></path></svg>
+            Copiar
+          </button>
+          <button onclick="applyCustomJson()" class="px-4 py-2 bg-indigo-600 hover:bg-indigo-700 text-white text-xs font-semibold rounded-lg transition-colors flex items-center gap-1.5 shadow-sm">
+            <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M5 13l4 4L19 7"></path></svg>
+            Aplicar y Recalcular Tablero
+          </button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Header Ejecutivo -->
+  <header class="bg-slate-900 text-white border-b border-slate-800 sticky top-0 z-30 shadow-md">
+    <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-4">
+      <div class="flex flex-col lg:flex-row lg:items-center lg:justify-between gap-4">
+        <!-- Título e Identidad -->
+        <div class="flex items-start sm:items-center gap-3.5">
+          <div class="p-2.5 bg-indigo-600/20 border border-indigo-500/30 rounded-xl text-indigo-400 shrink-0">
+            <svg class="w-7 h-7" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+              <path stroke-linecap="round" stroke-linejoin="round" stroke-width="1.8" d="M9 19v-6a2 2 0 00-2-2H5a2 2 0 00-2 2v6a2 2 0 002 2h2a2 2 0 002-2zm0 0V9a2 2 0 012-2h2a2 2 0 012 2v10m-6 0a2 2 0 002 2h2a2 2 0 002-2m0 0V5a2 2 0 012-2h2a2 2 0 012 2v14a2 2 0 01-2 2h-2a2 2 0 01-2-2z"></path>
+            </svg>
+          </div>
+          <div>
+            <div class="flex flex-wrap items-center gap-2">
+              <h1 class="text-lg sm:text-xl font-bold tracking-tight text-white">
+                Dashboard Ejecutivo de Impacto IA — Asistente Omnicanal
+              </h1>
+              <span id="header-source-badge" class="inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full text-xs font-medium bg-emerald-500/15 text-emerald-300 border border-emerald-500/30">
+                <span class="w-1.5 h-1.5 rounded-full bg-emerald-400 animate-pulse"></span>
+                Fuente: JSON Anexo (Mes 6)
+              </span>
+            </div>
+            <p class="text-xs sm:text-sm text-slate-400 mt-0.5">
+              Canales: WhatsApp, Instagram y Web &bull; Base de Conocimientos (RAG) + Integración CRM
+            </p>
+          </div>
+        </div>
+
+        <!-- Controles: Selector de Mes + Cargar JSON + Exportar -->
+        <div class="flex flex-wrap items-center gap-2.5 no-print">
+          <div class="flex items-center bg-slate-800 border border-slate-700 rounded-xl px-3 py-1.5">
+            <label for="month-selector" class="text-xs font-medium text-slate-400 mr-2 whitespace-nowrap">Periodo:</label>
+            <select id="month-selector" class="bg-transparent text-sm font-semibold text-white focus:outline-none cursor-pointer pr-1">
+              <option value="1" class="bg-slate-900">Mes 1 — Junio 2026</option>
+              <option value="2" class="bg-slate-900">Mes 2 — Julio 2026</option>
+              <option value="3" class="bg-slate-900">Mes 3 — Agosto 2026</option>
+              <option value="4" class="bg-slate-900">Mes 4 — Septiembre 2026</option>
+              <option value="5" class="bg-slate-900">Mes 5 — Octubre 2026</option>
+              <option value="6" selected class="bg-slate-900">Mes 6 (Noviembre 2026) — Anexo</option>
+              <option value="custom" id="custom-month-option" class="bg-slate-900 hidden">JSON Personalizado</option>
+            </select>
+          </div>
+
+          <button onclick="toggleJsonModal(true)" class="px-3.5 py-2 bg-emerald-600/20 hover:bg-emerald-600/30 text-emerald-300 border border-emerald-500/40 rounded-xl text-xs sm:text-sm font-medium transition-colors flex items-center gap-1.5" title="Cargar o editar JSON mensual">
+            <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 16v1a3 3 0 003 3h10a3 3 0 003-3v-1m-4-8l-4-4m0 0L8 8m4-4v12"></path></svg>
+            <span>Cargar JSON</span>
+          </button>
+
+          <button onclick="downloadCSV()" class="px-3 py-2 bg-slate-800 hover:bg-slate-700 text-slate-200 border border-slate-700 rounded-xl text-xs sm:text-sm font-medium transition-colors flex items-center gap-1.5" title="Descargar dataset en CSV">
+            <svg class="w-4 h-4 text-sky-400" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 16v1a3 3 0 003 3h10a3 3 0 003-3v-1m-4-4l-4 4m0 0l-4-4m4 4V4"></path></svg>
+            <span>CSV</span>
+          </button>
+
+          <button onclick="window.print()" class="px-3.5 py-2 bg-indigo-600 hover:bg-indigo-500 text-white rounded-xl text-xs sm:text-sm font-medium transition-colors flex items-center gap-1.5 shadow-sm" title="Imprimir o guardar PDF">
+            <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M17 17h2a2 2 0 002-2v-4a2 2 0 00-2-2H5a2 2 0 00-2 2v4a2 2 0 002 2h2m2 4h6a2 2 0 002-2v-4a2 2 0 00-2-2H9a2 2 0 00-2 2v4a2 2 0 002 2zm8-12V5a2 2 0 00-2-2H9a2 2 0 00-2 2v4h10z"></path></svg>
+            <span>PDF</span>
+          </button>
+        </div>
+      </div>
+    </div>
+  </header>
+
+  <!-- Contenedor Principal -->
+  <main class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-6 sm:py-8 space-y-6 sm:space-y-8">
+
+    <!-- SECCIÓN 1: Tarjetas de Indicadores Principales + Sub-métricas -->
+    <section aria-label="Indicadores Principales">
+      <div class="flex flex-wrap items-center justify-between gap-2 mb-3">
+        <h2 class="text-xs font-bold uppercase tracking-wider text-slate-500">1. Tarjetas de Indicadores Principales (<span id="lbl-periodo-cards">Mes 6 (Noviembre 2026)</span>)</h2>
+        <span id="lbl-comparativa-header" class="text-xs text-slate-500 font-medium">Comparativa vs. Mes 5 (Octubre 2026)</span>
+      </div>
+
+      <!-- 4 Tarjetas Principales -->
+      <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4 sm:gap-5">
+        <!-- Card 1: ROI de la Iniciativa -->
+        <div class="bg-white rounded-2xl p-5 shadow-sm border border-slate-200/80 border-t-4 border-t-indigo-600 print-shadow-none flex flex-col justify-between">
+          <div>
+            <div class="flex items-center justify-between">
+              <span class="text-xs font-semibold uppercase tracking-wider text-slate-500">1. ROI de la Iniciativa</span>
+              <span class="p-1.5 bg-indigo-50 text-indigo-600 rounded-lg">
+                <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M13 7h8m0 0v8m0-8l-8 8-4-4-6 6"></path></svg>
+              </span>
+            </div>
+            <div class="mt-3 flex items-baseline gap-2">
+              <span id="kpi-roi-val" class="text-3xl font-extrabold text-slate-900 tracking-tight">4,403.7%</span>
+            </div>
+            <div id="kpi-roi-delta" class="mt-2 flex items-center gap-1.5 text-xs font-semibold text-emerald-600">
+              <span>▲ +441.6 pts vs 3,962.1%</span>
+            </div>
+          </div>
+          <div class="mt-4 pt-3 border-t border-slate-100 flex items-center justify-between text-xs text-slate-500">
+            <span>Meta: <strong id="kpi-roi-meta" class="text-slate-700">3,800.0%</strong></span>
+            <span>Costo IA: <strong id="kpi-roi-cost" class="text-slate-700">$295</strong></span>
+          </div>
+        </div>
+
+        <!-- Card 2: Ahorro Operativo -->
+        <div class="bg-white rounded-2xl p-5 shadow-sm border border-slate-200/80 border-t-4 border-t-emerald-600 print-shadow-none flex flex-col justify-between">
+          <div>
+            <div class="flex items-center justify-between">
+              <span class="text-xs font-semibold uppercase tracking-wider text-slate-500">2. Ahorro Operativo</span>
+              <span class="p-1.5 bg-emerald-50 text-emerald-600 rounded-lg">
+                <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 8c-1.657 0-3 .895-3 2s1.343 2 3 2 3 .895 3 2-1.343 2-3 2m0-8c1.11 0 2.08.402 2.599 1M12 8V7m0 1v8m0 0v1m0-1c-1.11 0-2.08-.402-2.599-1M21 12a9 9 0 11-18 0 9 9 0 0118 0z"></path></svg>
+              </span>
+            </div>
+            <div class="mt-3 flex items-baseline gap-2">
+              <span id="kpi-ahorro-val" class="text-3xl font-extrabold text-slate-900 tracking-tight">$3,486.0</span>
+              <span class="text-xs font-medium text-slate-400">USD</span>
+            </div>
+            <div id="kpi-ahorro-delta" class="mt-2 flex items-center gap-1.5 text-xs font-semibold text-emerald-600">
+              <span>▲ +19.2% MoM vs $2,924.0</span>
+            </div>
+          </div>
+          <div class="mt-4 pt-3 border-t border-slate-100 flex items-center justify-between text-xs text-slate-500">
+            <span><strong id="kpi-ahorro-horas" class="text-slate-700">232.4 hrs</strong> liberadas</span>
+            <span>Meta: <strong id="kpi-ahorro-meta" class="text-slate-700">$3,200.0</strong></span>
+          </div>
+        </div>
+
+        <!-- Card 3: Pipeline Generado -->
+        <div class="bg-white rounded-2xl p-5 shadow-sm border border-slate-200/80 border-t-4 border-t-violet-600 print-shadow-none flex flex-col justify-between">
+          <div>
+            <div class="flex items-center justify-between">
+              <span class="text-xs font-semibold uppercase tracking-wider text-slate-500">3. Pipeline Generado</span>
+              <span class="p-1.5 bg-violet-50 text-violet-600 rounded-lg">
+                <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M17 20h5v-2a3 3 0 00-5.356-1.857M17 20H7m10 0v-2c0-.656-.126-1.283-.356-1.857M7 20H2v-2a3 3 0 015.356-1.857M7 20v-2c0-.656.126-1.283.356-1.857m0 0a5.002 5.002 0 019.288 0M15 7a3 3 0 11-6 0 3 3 0 016 0z"></path></svg>
+              </span>
+            </div>
+            <div class="mt-3 flex items-baseline gap-2">
+              <span id="kpi-pipeline-val" class="text-3xl font-extrabold text-slate-900 tracking-tight">$9,800.0</span>
+              <span class="text-xs font-medium text-slate-400">USD</span>
+            </div>
+            <div id="kpi-pipeline-delta" class="mt-2 flex items-center gap-1.5 text-xs font-semibold text-emerald-600">
+              <span>▲ +16.0% MoM vs $8,450.0</span>
+            </div>
+          </div>
+          <div class="mt-4 pt-3 border-t border-slate-100 flex items-center justify-between text-xs text-slate-500">
+            <span id="kpi-pipeline-base" class="text-violet-700 font-semibold">+444.4% vs Base ($1,800)</span>
+            <span>Meta: <strong id="kpi-pipeline-meta" class="text-slate-700">$8,500.0</strong></span>
+          </div>
+        </div>
+
+        <!-- Card 4: Tasa de Contención IA -->
+        <div class="bg-white rounded-2xl p-5 shadow-sm border border-slate-200/80 border-t-4 border-t-sky-600 print-shadow-none flex flex-col justify-between">
+          <div>
+            <div class="flex items-center justify-between">
+              <span class="text-xs font-semibold uppercase tracking-wider text-slate-500">4. Tasa de Contención IA</span>
+              <span class="p-1.5 bg-sky-50 text-sky-600 rounded-lg">
+                <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 12l2 2 4-4m6 2a9 9 0 11-18 0 9 9 0 0118 0z"></path></svg>
+              </span>
+            </div>
+            <div class="mt-3 flex items-baseline gap-2">
+              <span id="kpi-contencion-val" class="text-3xl font-extrabold text-slate-900 tracking-tight">83.0%</span>
+            </div>
+            <div id="kpi-contencion-delta" class="mt-2 flex items-center gap-1.5 text-xs font-semibold text-emerald-600">
+              <span>▲ +4.0 pts vs 79.0% anterior</span>
+            </div>
+          </div>
+          <div class="mt-4 pt-3 border-t border-slate-100 flex items-center justify-between text-xs text-slate-500">
+            <span><strong id="kpi-contencion-chats" class="text-slate-700">1,743</strong> / <span id="kpi-total-chats">2,100</span> chats</span>
+            <span>Meta: <strong id="kpi-contencion-meta" class="text-slate-700">80.0%</strong></span>
+          </div>
+        </div>
+      </div>
+
+      <!-- Barra de 3 Sub-tarjetas Operativas Complementarias -->
+      <div class="grid grid-cols-1 sm:grid-cols-3 gap-4 mt-4">
+        <div class="bg-white rounded-xl px-4 py-3 shadow-sm border border-slate-200/80 flex items-center justify-between print-shadow-none">
+          <div>
+            <span class="text-[11px] font-semibold uppercase tracking-wider text-slate-400">5. Captura Fuera de Horario</span>
+            <div class="flex items-baseline gap-2 mt-0.5">
+              <span id="sub-fuera-val" class="text-lg font-extrabold text-slate-900">41.0%</span>
+              <span id="sub-fuera-base" class="text-xs font-medium text-emerald-600">vs 5.0% línea base</span>
+            </div>
+          </div>
+          <span id="sub-fuera-meta" class="text-xs font-semibold px-2.5 py-1 rounded-lg bg-amber-50 text-amber-700 border border-amber-200/70">Meta: 35.0%</span>
+        </div>
+
+        <div class="bg-white rounded-xl px-4 py-3 shadow-sm border border-slate-200/80 flex items-center justify-between print-shadow-none">
+          <div>
+            <span class="text-[11px] font-semibold uppercase tracking-wider text-slate-400">6. Tasa de Escalado a Humano</span>
+            <div class="flex items-baseline gap-2 mt-0.5">
+              <span id="sub-escalado-val" class="text-lg font-extrabold text-slate-900">17.0%</span>
+              <span id="sub-escalado-prev" class="text-xs font-medium text-emerald-600">▼ -4.0 pts vs 21.0%</span>
+            </div>
+          </div>
+          <span id="sub-escalado-meta" class="text-xs font-semibold px-2.5 py-1 rounded-lg bg-slate-100 text-slate-700">Meta: ≤ 20.0%</span>
+        </div>
+
+        <div class="bg-white rounded-xl px-4 py-3 shadow-sm border border-slate-200/80 flex items-center justify-between print-shadow-none">
+          <div>
+            <span class="text-[11px] font-semibold uppercase tracking-wider text-slate-400">7. Brechas de Conocimiento RAG</span>
+            <div class="flex items-baseline gap-2 mt-0.5">
+              <span id="sub-brechas-val" class="text-lg font-extrabold text-slate-900">15</span>
+              <span id="sub-brechas-red" class="text-xs font-medium text-emerald-600">-77.9% desde Mes 1</span>
+            </div>
+          </div>
+          <span id="sub-brechas-meta" class="text-xs font-semibold px-2.5 py-1 rounded-lg bg-amber-50 text-amber-700 border border-amber-200/70">Meta: ≤ 15</span>
+        </div>
+      </div>
+    </section>
+
+    <!-- SECCIÓN 2: Gráficos de Tendencia y Desempeño Omnicanal -->
+    <section aria-label="Gráficos de Tendencia y Canales">
+      <div class="flex items-center justify-between mb-3">
+        <h2 class="text-xs font-bold uppercase tracking-wider text-slate-500">2. Gráficos de Tendencia (6 Meses + Línea Base) y Desempeño Omnicanal</h2>
+      </div>
+
+      <div class="grid grid-cols-1 lg:grid-cols-12 gap-5">
+        <!-- Gráfico 1: Barras Agrupadas Financieras (4 cols) -->
+        <div class="lg:col-span-4 bg-white rounded-2xl p-5 shadow-sm border border-slate-200/80 print-shadow-none flex flex-col">
+          <div class="mb-3">
+            <h3 class="text-sm font-bold text-slate-900">Tendencia Financiera (USD)</h3>
+            <p class="text-xs text-slate-500 mt-0.5">Ahorro Operativo vs. Pipeline (Base a Mes 6)</p>
+          </div>
+          <div class="relative flex-1 min-h-[250px] w-full">
+            <canvas id="financialChart"></canvas>
+          </div>
+        </div>
+
+        <!-- Gráfico 2: Líneas Operativas (4 cols) -->
+        <div class="lg:col-span-4 bg-white rounded-2xl p-5 shadow-sm border border-slate-200/80 print-shadow-none flex flex-col">
+          <div class="mb-3">
+            <h3 class="text-sm font-bold text-slate-900">Tendencia Operativa y Autonomía (%)</h3>
+            <p class="text-xs text-slate-500 mt-0.5">Contención IA, Fuera de Horario y Escalado</p>
+          </div>
+          <div class="relative flex-1 min-h-[250px] w-full">
+            <canvas id="operationalChart"></canvas>
+          </div>
+        </div>
+
+        <!-- Gráfico 3: Desempeño Omnicanal del Mes (4 cols) -->
+        <div class="lg:col-span-4 bg-white rounded-2xl p-5 shadow-sm border border-slate-200/80 print-shadow-none flex flex-col justify-between">
+          <div>
+            <div class="flex items-center justify-between">
+              <h3 class="text-sm font-bold text-slate-900">Desempeño Omnicanal</h3>
+              <span id="badge-canal-mes" class="text-[11px] font-semibold px-2 py-0.5 rounded-md bg-indigo-50 text-indigo-700 border border-indigo-100">Mes 6 (Nov)</span>
+            </div>
+            <p class="text-xs text-slate-500 mt-0.5">Conversaciones, Leads Calificados y Citas en CRM</p>
+          </div>
+
+          <div class="relative h-[165px] w-full my-2">
+            <canvas id="channelChart"></canvas>
+          </div>
+
+          <!-- Tabla compacta de conversión por canal -->
+          <div class="space-y-1.5 pt-2.5 border-t border-slate-100 text-xs" id="channel-breakdown-list">
+            <!-- Se llena dinámicamente por JS desde desempeno_canales_mes6 -->
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- SECCIÓN 3 Y 4: Semáforo frente a la Meta (7 KPIs) + Narrativa Ejecutiva en 3 Párrafos -->
+    <section aria-label="Semáforo de Metas y Narrativa Ejecutiva" class="grid grid-cols-1 lg:grid-cols-12 gap-6">
+
+      <!-- Tabla de Semáforo (6 cols) -->
+      <div class="lg:col-span-6 bg-white rounded-2xl shadow-sm border border-slate-200/80 print-shadow-none overflow-hidden flex flex-col">
+        <div class="px-5 py-4 border-b border-slate-100 flex flex-wrap items-center justify-between gap-2">
+          <div>
+            <h2 class="text-sm font-bold text-slate-900">3. Semáforos frente a la Meta (7 KPIs)</h2>
+            <p class="text-xs text-slate-500 mt-0.5">Evaluación para <span id="lbl-periodo-semaforo" class="font-semibold text-slate-700">Mes 6 (Noviembre 2026)</span></p>
+          </div>
+          <div class="flex items-center gap-2 text-[11px] font-medium text-slate-500">
+            <span class="inline-flex items-center gap-1"><span class="w-2 h-2 rounded-full bg-emerald-500"></span>Superado</span>
+            <span class="inline-flex items-center gap-1"><span class="w-2 h-2 rounded-full bg-amber-500"></span>En límite/Ámbar</span>
+            <span class="inline-flex items-center gap-1"><span class="w-2 h-2 rounded-full bg-rose-500"></span>Bajo meta</span>
+          </div>
+        </div>
+
+        <div class="overflow-x-auto flex-1">
+          <table class="w-full text-left border-collapse">
+            <thead>
+              <tr class="bg-slate-50/80 text-[11px] font-bold uppercase tracking-wider text-slate-500 border-b border-slate-200/80">
+                <th class="py-3 px-4">KPI Estratégico</th>
+                <th class="py-3 px-2.5 text-right">Actual</th>
+                <th class="py-3 px-2.5 text-right">Meta</th>
+                <th class="py-3 px-2.5 w-28">Cumplim.</th>
+                <th class="py-3 px-4 text-center">Semáforo</th>
+              </tr>
+            </thead>
+            <tbody id="semaforo-tbody" class="divide-y divide-slate-100 text-xs">
+              <!-- Filas generadas dinámicamente -->
+            </tbody>
+          </table>
+        </div>
+      </div>
+
+      <!-- Panel de Narrativa Automática en 3 Párrafos (6 cols) -->
+      <div class="lg:col-span-6 bg-gradient-to-br from-slate-900 via-slate-900 to-indigo-950 text-white rounded-2xl shadow-md border border-slate-800 p-5 sm:p-6 flex flex-col justify-between print-shadow-none">
+        <div>
+          <div class="flex flex-wrap items-center justify-between gap-2 pb-4 border-b border-slate-800">
+            <div class="flex items-center gap-2.5">
+              <div class="p-2 bg-indigo-500/20 border border-indigo-400/30 rounded-xl text-indigo-300">
+                <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 12h6m-6 4h6m2 5H7a2 2 0 01-2-2V5a2 2 0 012-2h5.586a1 1 0 01.707.293l5.414 5.414a1 1 0 01.293.707V19a2 2 0 01-2 2z"></path></svg>
+              </div>
+              <div>
+                <h2 class="text-sm font-bold text-white">4. Narrativa Ejecutiva Automática (3 Párrafos)</h2>
+                <p class="text-[11px] text-indigo-300">Diagnóstico estructurado: Qué pasó &bull; Por qué &bull; Decisiones</p>
+              </div>
+            </div>
+            <span id="narrative-badge" class="text-[11px] font-semibold px-2.5 py-1 rounded-full bg-white/10 text-slate-200">
+              Mes 6 (Noviembre 2026)
+            </span>
+          </div>
+
+          <!-- Contenido de los 3 Párrafos -->
+          <div id="narrative-content" class="mt-4 space-y-4 text-xs sm:text-[13px] leading-relaxed text-slate-200">
+            <!-- Párrafos 1, 2 y 3 generados dinámicamente -->
+          </div>
+        </div>
+
+        <!-- Barra de acciones de la narrativa -->
+        <div class="mt-6 pt-4 border-t border-slate-800 flex flex-wrap items-center justify-between gap-2 no-print">
+          <span class="text-[11px] text-slate-400">Generado dinámicamente desde el JSON activo</span>
+
+          <div class="flex items-center gap-2">
+            <button onclick="toggleJsonModal(true)" class="px-3 py-2 bg-slate-800 hover:bg-slate-700 text-indigo-300 border border-slate-700 rounded-xl text-xs font-medium transition-colors flex items-center gap-1.5">
+              <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M10 20l4-16m4 4l4 4-4 4M6 16l-4-4 4-4"></path></svg>
+              <span>Editar JSON</span>
+            </button>
+
+            <button onclick="copyNarrativeText()" class="px-3.5 py-2 bg-indigo-600 hover:bg-indigo-500 text-white rounded-xl text-xs font-medium transition-colors flex items-center gap-1.5 shadow-sm">
+              <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M8 5H6a2 2 0 00-2 2v12a2 2 0 002 2h10a2 2 0 002-2v-1M8 5a2 2 0 002 2h2a2 2 0 002-2M8 5a2 2 0 012-2h2a2 2 0 012 2m0 0h2a2 2 0 012 2v3m2 4H10m0 0l3-3m-3 3l3 3"></path></svg>
+              <span>Copiar Narrativa</span>
+            </button>
+          </div>
+        </div>
+      </div>
+
+    </section>
+
+    <!-- Footer técnico -->
+    <footer class="pt-2 pb-6 text-center text-xs text-slate-400">
+      Dashboard Ejecutivo de Impacto IA &bull; Sincronizado con esquema JSON de 7 KPIs y Desempeño Omnicanal
+    </footer>
+  </main>
+
+  <script>
+    // =========================================================================
+    // 1. ARCHIVO JSON ANEXO (gemini-code-1795452283268.json - Mes 6)
+    // =========================================================================
+    const ATTACHED_MONTH6_JSON = {
+      "periodo_actual": "Mes 6 (Noviembre 2026)",
+      "comparativa_anterior": "Mes 5 (Octubre 2026)",
+      "resumen_operativo": {
+        "conversaciones_totales": 2100,
+        "chats_resueltos_ia": 1743,
+        "horas_hombre_liberadas": 232.4,
+        "costo_plataforma_usd": 295.0
+      },
+      "kpis": {
+        "1_roi_pct": {
+          "actual": 4403.7,
+          "mes_anterior": 3962.1,
+          "meta": 3800.0
+        },
+        "2_ahorro_operativo_usd": {
+          "actual": 3486.0,
+          "mes_anterior": 2924.0,
+          "variacion_mom_pct": 19.2,
+          "meta": 3200.0
+        },
+        "3_pipeline_generado_usd": {
+          "actual": 9800.0,
+          "mes_anterior": 8450.0,
+          "linea_base": 1800.0,
+          "crecimiento_vs_base_pct": 444.4,
+          "superacion_meta_pct": 15.3,
+          "meta": 8500.0
+        },
+        "4_tasa_contencion_pct": {
+          "actual": 83.0,
+          "mes_anterior": 79.0,
+          "meta": 80.0
+        },
+        "5_captura_fuera_horario_pct": {
+          "actual": 41.0,
+          "mes_anterior": 38.0,
+          "linea_base": 5.0,
+          "meta": 35.0
+        },
+        "6_tasa_escalado_pct": {
+          "actual": 17.0,
+          "mes_anterior": 21.0,
+          "meta": 20.0
+        },
+        "7_brechas_rag_cantidad": {
+          "actual": 15,
+          "mes_anterior": 24,
+          "mes_1_inicial": 68,
+          "reduccion_desde_mes1_pct": 77.9,
+          "meta": 15
+        }
+      },
+      "desempeno_canales_mes6": [
+        {
+          "Canal": "WhatsApp",
+          "Conversaciones": 1218,
+          "Leads Calificados": 268,
+          "Citas Agendadas": 94
+        },
+        {
+          "Canal": "Instagram",
+          "Conversaciones": 567,
+          "Leads Calificados": 79,
+          "Citas Agendadas": 28
+        },
+        {
+          "Canal": "Web",
+          "Conversaciones": 315,
+          "Leads Calificados": 57,
+          "Citas Agendadas": 20
+        }
+      ]
+    };
+
+    // Serie histórica de 6 meses + Línea base para los gráficos de tendencia
+    const HISTORICAL_SERIES = [
+      { id: 0, corto: "Base", periodo: "Línea Base (Pre-IA)", chats: 1100, chats_ia: 0, costo: 0, roi: 0.0, ahorro: 0, pipeline: 1800, contencion: 0.0, fuera_horario: 5.0, escalado: 100.0, brechas: 0 },
+      { id: 1, corto: "Jun (M1)", periodo: "Mes 1 (Junio 2026)", chats: 1250, chats_ia: 725, costo: 220, roi: 2104.5, ahorro: 1450, pipeline: 3400, contencion: 58.0, fuera_horario: 22.0, escalado: 42.0, brechas: 68 },
+      { id: 2, corto: "Jul (M2)", periodo: "Mes 2 (Julio 2026)", chats: 1380, chats_ia: 897, costo: 235, roi: 2642.1, ahorro: 1794, pipeline: 4650, contencion: 65.0, fuera_horario: 26.0, escalado: 35.0, brechas: 52 },
+      { id: 3, corto: "Ago (M3)", periodo: "Mes 3 (Agosto 2026)", chats: 1520, chats_ia: 1079, costo: 250, roi: 3123.2, ahorro: 2158, pipeline: 5900, contencion: 71.0, fuera_horario: 30.0, escalado: 29.0, brechas: 41 },
+      { id: 4, corto: "Sep (M4)", periodo: "Mes 4 (Septiembre 2026)", chats: 1690, chats_ia: 1268, costo: 265, roi: 3574.0, ahorro: 2536, pipeline: 7200, contencion: 75.0, fuera_horario: 34.0, escalado: 25.0, brechas: 33 },
+      { id: 5, corto: "Oct (M5)", periodo: "Mes 5 (Octubre 2026)", chats: 1850, chats_ia: 1462, costo: 280, roi: 3962.1, ahorro: 2924, pipeline: 8450, contencion: 79.0, fuera_horario: 38.0, escalado: 21.0, brechas: 24 },
+      { id: 6, corto: "Nov (M6)", periodo: "Mes 6 (Noviembre 2026)", chats: 2100, chats_ia: 1743, costo: 295, roi: 4403.7, ahorro: 3486, pipeline: 9800, contencion: 83.0, fuera_horario: 41.0, escalado: 17.0, brechas: 15 }
+    ];
+
+    let activeJsonPayload = JSON.parse(JSON.stringify(ATTACHED_MONTH6_JSON));
+    let activeMonthIndex = 6;
+    let financialChartInstance = null;
+    let operationalChartInstance = null;
+    let channelChartInstance = null;
+
+    // =========================================================================
+    // 2. UTILIDADES DE FORMATO Y CONVERSIÓN DE ESQUEMA JSON
+    // =========================================================================
+    function formatCurrency(val, decimals = 1) {
+      return "$" + Number(val).toLocaleString("en-US", {
+        minimumFractionDigits: decimals,
+        maximumFractionDigits: decimals
+      });
+    }
+
+    function formatPct(val, decimals = 1) {
+      return Number(val).toLocaleString("en-US", {
+        minimumFractionDigits: decimals,
+        maximumFractionDigits: decimals
+      }) + "%";
+    }
+
+    function showToast(message) {
+      const toast = document.getElementById("toast-notification");
+      document.getElementById("toast-message").textContent = message;
+      toast.classList.remove("translate-y-20", "opacity-0");
+      setTimeout(() => {
+        toast.classList.add("translate-y-20", "opacity-0");
+      }, 3200);
+    }
+
+    // Construye un objeto JSON completo con el mismo esquema del archivo anexo para los meses 1-5
+    function buildMonthJsonFromHistory(monthId) {
+      if (monthId === 6) {
+        return JSON.parse(JSON.stringify(ATTACHED_MONTH6_JSON));
+      }
+      const curr = HISTORICAL_SERIES.find(m => m.id === monthId);
+      const prev = HISTORICAL_SERIES.find(m => m.id === monthId - 1);
+      const base = HISTORICAL_SERIES[0];
+
+      const ahorroMom = prev.ahorro > 0 ? Number((((curr.ahorro - prev.ahorro) / prev.ahorro) * 100).toFixed(1)) : 0;
+      const pipeVsBase = Number((((curr.pipeline - base.pipeline) / base.pipeline) * 100).toFixed(1));
+      const pipeVsMeta = Number((((curr.pipeline - 8500) / 8500) * 100).toFixed(1));
+      const redBrechas = Number((((68 - curr.brechas) / 68) * 100).toFixed(1));
+
+      const waChats = Math.round(curr.chats * 0.58);
+      const igChats = Math.round(curr.chats * 0.27);
+      const webChats = curr.chats - waChats - igChats;
+
+      const waLeads = Math.round(waChats * 0.22);
+      const igLeads = Math.round(igChats * 0.14);
+      const webLeads = Math.round(webChats * 0.18);
+
+      return {
+        periodo_actual: curr.periodo,
+        comparativa_anterior: prev.periodo,
+        resumen_operativo: {
+          conversaciones_totales: curr.chats,
+          chats_resueltos_ia: curr.chats_ia,
+          horas_hombre_liberadas: Number(((curr.chats_ia * 8) / 60).toFixed(1)),
+          costo_plataforma_usd: curr.costo
+        },
+        kpis: {
+          "1_roi_pct": { actual: curr.roi, mes_anterior: prev.roi, meta: 3800.0 },
+          "2_ahorro_operativo_usd": { actual: curr.ahorro, mes_anterior: prev.ahorro, variacion_mom_pct: ahorroMom, meta: 3200.0 },
+          "3_pipeline_generado_usd": {
+            actual: curr.pipeline,
+            mes_anterior: prev.pipeline,
+            linea_base: 1800.0,
+            crecimiento_vs_base_pct: pipeVsBase,
+            superacion_meta_pct: pipeVsMeta,
+            meta: 8500.0
+          },
+          "4_tasa_contencion_pct": { actual: curr.contencion, mes_anterior: prev.contencion, meta: 80.0 },
+          "5_captura_fuera_horario_pct": { actual: curr.fuera_horario, mes_anterior: prev.fuera_horario, linea_base: 5.0, meta: 35.0 },
+          "6_tasa_escalado_pct": { actual: curr.escalado, mes_anterior: prev.escalado, meta: 20.0 },
+          "7_brechas_rag_cantidad": { actual: curr.brechas, mes_anterior: prev.brechas, mes_1_inicial: 68, reduccion_desde_mes1_pct: redBrechas, meta: 15 }
+        },
+        desempeno_canales_mes6: [
+          { "Canal": "WhatsApp", "Conversaciones": waChats, "Leads Calificados": waLeads, "Citas Agendadas": Math.round(waLeads * 0.35) },
+          { "Canal": "Instagram", "Conversaciones": igChats, "Leads Calificados": igLeads, "Citas Agendadas": Math.round(igLeads * 0.35) },
+          { "Canal": "Web", "Conversaciones": webChats, "Leads Calificados": webLeads, "Citas Agendadas": Math.round(webLeads * 0.35) }
+        ]
+      };
+    }
+
+    function getChannelsArray(jsonObj) {
+      // Soporta 'desempeno_canales_mes6' (clave del anexo) o 'desempeno_canales'
+      return jsonObj.desempeno_canales_mes6 || jsonObj.desempeno_canales || [];
+    }
+
+    // =========================================================================
+    // 3. ACTUALIZACIÓN DE TARJETAS KPI (SECCIÓN 1)
+    // =========================================================================
+    function updateKpiCards(data) {
+      const op = data.resumen_operativo;
+      const k = data.kpis;
+
+      document.getElementById("lbl-periodo-cards").textContent = data.periodo_actual;
+      document.getElementById("lbl-comparativa-header").textContent = `Comparativa vs. ${data.comparativa_anterior}`;
+
+      // 1. ROI
+      const roi = k["1_roi_pct"];
+      document.getElementById("kpi-roi-val").textContent = formatPct(roi.actual, 1);
+      document.getElementById("kpi-roi-meta").textContent = formatPct(roi.meta, 1);
+      document.getElementById("kpi-roi-cost").textContent = "$" + Math.round(op.costo_plataforma_usd).toLocaleString("en-US");
+      const diffRoi = (roi.actual - roi.mes_anterior).toFixed(1);
+      const roiPositive = Number(diffRoi) >= 0;
+      document.getElementById("kpi-roi-delta").innerHTML = `
+        <span class="${roiPositive ? 'text-emerald-600' : 'text-rose-600'}">
+          ${roiPositive ? '▲ +' : '▼ '}${diffRoi} pts vs ${formatPct(roi.mes_anterior, 1)} anterior
+        </span>
+      `;
+
+      // 2. Ahorro Operativo
+      const ahorro = k["2_ahorro_operativo_usd"];
+      document.getElementById("kpi-ahorro-val").textContent = formatCurrency(ahorro.actual, 1);
+      document.getElementById("kpi-ahorro-meta").textContent = formatCurrency(ahorro.meta, 1);
+      document.getElementById("kpi-ahorro-horas").textContent = `${Number(op.horas_hombre_liberadas).toFixed(1)} hrs`;
+      const momAhorro = ahorro.variacion_mom_pct !== undefined
+        ? ahorro.variacion_mom_pct
+        : Number((((ahorro.actual - ahorro.mes_anterior) / (ahorro.mes_anterior || 1)) * 100).toFixed(1));
+      const ahorroPos = momAhorro >= 0;
+      document.getElementById("kpi-ahorro-delta").innerHTML = `
+        <span class="${ahorroPos ? 'text-emerald-600' : 'text-rose-600'}">
+          ${ahorroPos ? '▲ +' : '▼ '}${momAhorro}% MoM vs ${formatCurrency(ahorro.mes_anterior, 1)}
+        </span>
+      `;
+
+      // 3. Pipeline Generado
+      const pipe = k["3_pipeline_generado_usd"];
+      document.getElementById("kpi-pipeline-val").textContent = formatCurrency(pipe.actual, 1);
+      document.getElementById("kpi-pipeline-meta").textContent = formatCurrency(pipe.meta, 1);
+      const baseVal = pipe.linea_base || 1800;
+      const vsBasePct = pipe.crecimiento_vs_base_pct !== undefined
+        ? pipe.crecimiento_vs_base_pct
+        : Number((((pipe.actual - baseVal) / baseVal) * 100).toFixed(1));
+      document.getElementById("kpi-pipeline-base").textContent = `+${vsBasePct}% vs Base ($${baseVal.toLocaleString("en-US")})`;
+      const momPipe = Number((((pipe.actual - pipe.mes_anterior) / (pipe.mes_anterior || 1)) * 100).toFixed(1));
+      const pipePos = momPipe >= 0;
+      document.getElementById("kpi-pipeline-delta").innerHTML = `
+        <span class="${pipePos ? 'text-emerald-600' : 'text-rose-600'}">
+          ${pipePos ? '▲ +' : '▼ '}${momPipe}% MoM vs ${formatCurrency(pipe.mes_anterior, 1)}
+        </span>
+      `;
+
+      // 4. Tasa de Contención
+      const cont = k["4_tasa_contencion_pct"];
+      document.getElementById("kpi-contencion-val").textContent = formatPct(cont.actual, 1);
+      document.getElementById("kpi-contencion-meta").textContent = formatPct(cont.meta, 1);
+      document.getElementById("kpi-contencion-chats").textContent = Number(op.chats_resueltos_ia).toLocaleString("en-US");
+      document.getElementById("kpi-total-chats").textContent = Number(op.conversaciones_totales).toLocaleString("en-US");
+      const diffCont = (cont.actual - cont.mes_anterior).toFixed(1);
+      const contPos = Number(diffCont) >= 0;
+      document.getElementById("kpi-contencion-delta").innerHTML = `
+        <span class="${contPos ? 'text-emerald-600' : 'text-rose-600'}">
+          ${contPos ? '▲ +' : '▼ '}${diffCont} pts vs ${formatPct(cont.mes_anterior, 1)} anterior
+        </span>
+      `;
+
+      // Sub-tarjetas 5, 6 y 7
+      const fuera = k["5_captura_fuera_horario_pct"];
+      document.getElementById("sub-fuera-val").textContent = formatPct(fuera.actual, 1);
+      document.getElementById("sub-fuera-base").textContent = `vs ${formatPct(fuera.linea_base || 5.0, 1)} línea base`;
+      document.getElementById("sub-fuera-meta").textContent = `Meta: ${formatPct(fuera.meta, 1)}`;
+
+      const esc = k["6_tasa_escalado_pct"];
+      const diffEsc = (esc.actual - esc.mes_anterior).toFixed(1);
+      document.getElementById("sub-escalado-val").textContent = formatPct(esc.actual, 1);
+      document.getElementById("sub-escalado-prev").textContent = `${Number(diffEsc) <= 0 ? '▼ ' : '▲ +'}${diffEsc} pts vs ${formatPct(esc.mes_anterior, 1)}`;
+      document.getElementById("sub-escalado-meta").textContent = `Meta: ≤ ${formatPct(esc.meta, 1)}`;
+
+      const brechas = k["7_brechas_rag_cantidad"];
+      const redM1 = brechas.reduccion_desde_mes1_pct !== undefined
+        ? brechas.reduccion_desde_mes1_pct
+        : Number((((68 - brechas.actual) / 68) * 100).toFixed(1));
+      document.getElementById("sub-brechas-val").textContent = brechas.actual;
+      document.getElementById("sub-brechas-red").textContent = `-${redM1}% desde Mes 1 (${brechas.mes_1_inicial || 68})`;
+      document.getElementById("sub-brechas-meta").textContent = `Meta: ≤ ${brechas.meta}`;
+    }
+
+    // =========================================================================
+    // 4. GRÁFICOS DE TENDENCIA Y OMNICANALIDAD (SECCIÓN 2)
+    // =========================================================================
+    function initCharts() {
+      const labels = HISTORICAL_SERIES.map(d => d.corto);
+
+      // Gráfico 1: Barras Agrupadas (Ahorro vs Pipeline) + Meta
+      const ctxFin = document.getElementById("financialChart").getContext("2d");
+      financialChartInstance = new Chart(ctxFin, {
+        type: "bar",
+        data: {
+          labels,
+          datasets: [
+            {
+              label: "Ahorro Operativo ($)",
+              data: HISTORICAL_SERIES.map(d => d.ahorro),
+              backgroundColor: "#10b981",
+              borderRadius: 5,
+              barPercentage: 0.78,
+              categoryPercentage: 0.72
+            },
+            {
+              label: "Pipeline Generado ($)",
+              data: HISTORICAL_SERIES.map(d => d.pipeline),
+              backgroundColor: "#6366f1",
+              borderRadius: 5,
+              barPercentage: 0.78,
+              categoryPercentage: 0.72
+            },
+            {
+              label: "Meta Pipeline ($8,500)",
+              data: HISTORICAL_SERIES.map(() => 8500),
+              type: "line",
+              borderColor: "#f59e0b",
+              borderWidth: 2,
+              borderDash: [5, 5],
+              pointRadius: 0,
+              fill: false
+            }
+          ]
+        },
+        options: {
+          responsive: true,
+          maintainAspectRatio: false,
+          interaction: { mode: "index", intersect: false },
+          plugins: {
+            legend: {
+              position: "top",
+              labels: { boxWidth: 10, usePointStyle: true, font: { size: 10.5, family: "Inter" } }
+            },
+            tooltip: {
+              callbacks: {
+                label: (ctx) => `${ctx.dataset.label}: $${ctx.parsed.y.toLocaleString("en-US")}`
+              }
+            }
+          },
+          scales: {
+            y: {
+              beginAtZero: true,
+              grid: { color: "#f1f5f9" },
+              ticks: { font: { size: 10.5 }, callback: (val) => "$" + (val / 1000) + "k" }
+            },
+            x: {
+              grid: { display: false },
+              ticks: { font: { size: 10.5 } }
+            }
+          }
+        }
+      });
+
+      // Gráfico 2: Líneas Operativas (Meses 1 a 6)
+      const activeMonths = HISTORICAL_SERIES.slice(1);
+      const ctxOp = document.getElementById("operationalChart").getContext("2d");
+      operationalChartInstance = new Chart(ctxOp, {
+        type: "line",
+        data: {
+          labels: activeMonths.map(d => d.corto),
+          datasets: [
+            {
+              label: "Contención IA (%)",
+              data: activeMonths.map(d => d.contencion),
+              borderColor: "#0284c7",
+              backgroundColor: "rgba(2, 132, 199, 0.08)",
+              borderWidth: 2.5,
+              pointRadius: 4,
+              fill: true,
+              tension: 0.3
+            },
+            {
+              label: "Fuera Horario (%)",
+              data: activeMonths.map(d => d.fuera_horario),
+              borderColor: "#f59e0b",
+              backgroundColor: "#f59e0b",
+              borderWidth: 2,
+              pointRadius: 3.5,
+              tension: 0.3
+            },
+            {
+              label: "Escalado (%)",
+              data: activeMonths.map(d => d.escalado),
+              borderColor: "#ef4444",
+              backgroundColor: "#ef4444",
+              borderWidth: 2,
+              borderDash: [4, 4],
+              pointRadius: 3.5,
+              tension: 0.3
+            }
+          ]
+        },
+        options: {
+          responsive: true,
+          maintainAspectRatio: false,
+          interaction: { mode: "index", intersect: false },
+          plugins: {
+            legend: {
+              position: "top",
+              labels: { boxWidth: 10, usePointStyle: true, font: { size: 10.5, family: "Inter" } }
+            },
+            tooltip: {
+              callbacks: {
+                label: (ctx) => `${ctx.dataset.label}: ${ctx.parsed.y.toFixed(1)}%`
+              }
+            }
+          },
+          scales: {
+            y: {
+              min: 0,
+              max: 100,
+              grid: { color: "#f1f5f9" },
+              ticks: { font: { size: 10.5 }, callback: (val) => val + "%" }
+            },
+            x: {
+              grid: { display: false },
+              ticks: { font: { size: 10.5 } }
+            }
+          }
+        }
+      });
+
+      // Gráfico 3: Barras Horizontales Comparativas por Canal (Conversaciones, Leads y Citas)
+      const ctxChan = document.getElementById("channelChart").getContext("2d");
+      channelChartInstance = new Chart(ctxChan, {
+        type: "bar",
+        data: {
+          labels: ["WhatsApp", "Instagram", "Web"],
+          datasets: [
+            {
+              label: "Conversaciones",
+              data: [1218, 567, 315],
+              backgroundColor: "#6366f1",
+              borderRadius: 4
+            },
+            {
+              label: "Leads Calificados",
+              data: [268, 79, 57],
+              backgroundColor: "#10b981",
+              borderRadius: 4
+            },
+            {
+              label: "Citas Agendadas",
+              data: [94, 28, 20],
+              backgroundColor: "#f59e0b",
+              borderRadius: 4
+            }
+          ]
+        },
+        options: {
+          indexAxis: "y",
+          responsive: true,
+          maintainAspectRatio: false,
+          interaction: { mode: "index", intersect: false },
+          plugins: {
+            legend: {
+              position: "top",
+              labels: { boxWidth: 9, usePointStyle: true, font: { size: 10, family: "Inter" } }
+            }
+          },
+          scales: {
+            x: {
+              beginAtZero: true,
+              grid: { color: "#f1f5f9" },
+              ticks: { font: { size: 10 } }
+            },
+            y: {
+              grid: { display: false },
+              ticks: { font: { size: 11, weight: "600" } }
+            }
+          }
+        }
+      });
+    }
+
+    function updateCharts(data, monthIdx) {
+      // Actualizar último punto de tendencia si se cargó un JSON personalizado o del mes seleccionado
+      const ahorroSeries = HISTORICAL_SERIES.map(d => d.ahorro);
+      const pipeSeries = HISTORICAL_SERIES.map(d => d.pipeline);
+      if (monthIdx === "custom") {
+        ahorroSeries[6] = data.kpis["2_ahorro_operativo_usd"].actual;
+        pipeSeries[6] = data.kpis["3_pipeline_generado_usd"].actual;
+      }
+
+      const highlightIdx = monthIdx === "custom" ? 6 : Number(monthIdx);
+      financialChartInstance.data.datasets[0].data = ahorroSeries;
+      financialChartInstance.data.datasets[1].data = pipeSeries;
+      financialChartInstance.data.datasets[2].data = HISTORICAL_SERIES.map(() => data.kpis["3_pipeline_generado_usd"].meta);
+      financialChartInstance.data.datasets[0].backgroundColor = HISTORICAL_SERIES.map((_, i) => i === highlightIdx ? "#059669" : "rgba(16, 185, 129, 0.5)");
+      financialChartInstance.data.datasets[1].backgroundColor = HISTORICAL_SERIES.map((_, i) => i === highlightIdx ? "#4f46e5" : "rgba(99, 102, 241, 0.5)");
+      financialChartInstance.update();
+
+      // Actualizar gráfico operativo
+      const activeMonths = HISTORICAL_SERIES.slice(1);
+      const contSeries = activeMonths.map(d => d.contencion);
+      const fueraSeries = activeMonths.map(d => d.fuera_horario);
+      const escSeries = activeMonths.map(d => d.escalado);
+      if (monthIdx === "custom") {
+        contSeries[5] = data.kpis["4_tasa_contencion_pct"].actual;
+        fueraSeries[5] = data.kpis["5_captura_fuera_horario_pct"].actual;
+        escSeries[5] = data.kpis["6_tasa_escalado_pct"].actual;
+      }
+      operationalChartInstance.data.datasets[0].data = contSeries;
+      operationalChartInstance.data.datasets[1].data = fueraSeries;
+      operationalChartInstance.data.datasets[2].data = escSeries;
+      const opHighlight = highlightIdx - 1;
+      operationalChartInstance.data.datasets.forEach(ds => {
+        ds.pointRadius = activeMonths.map((_, i) => i === opHighlight ? 6.5 : 3.5);
+      });
+      operationalChartInstance.update();
+
+      // Actualizar gráfico y resumen de canales desde el JSON
+      document.getElementById("badge-canal-mes").textContent = data.periodo_actual.split("(")[0].trim();
+      const channels = getChannelsArray(data);
+      channelChartInstance.data.labels = channels.map(c => c.Canal);
+      channelChartInstance.data.datasets[0].data = channels.map(c => c["Conversaciones"]);
+      channelChartInstance.data.datasets[1].data = channels.map(c => c["Leads Calificados"]);
+      channelChartInstance.data.datasets[2].data = channels.map(c => c["Citas Agendadas"]);
+      channelChartInstance.update();
+
+      const totalConv = channels.reduce((acc, c) => acc + (Number(c["Conversaciones"]) || 0), 0) || 1;
+      const dotColors = ["#10b981", "#ec4899", "#6366f1", "#f59e0b"];
+
+      document.getElementById("channel-breakdown-list").innerHTML = channels.map((c, idx) => {
+        const sharePct = Math.round(((c["Conversaciones"] || 0) / totalConv) * 100);
+        const convRate = c["Conversaciones"] > 0 ? ((c["Leads Calificados"] / c["Conversaciones"]) * 100).toFixed(1) : "0.0";
+        return `
+          <div class="flex items-center justify-between py-1">
+            <div class="flex items-center gap-2">
+              <span class="w-2.5 h-2.5 rounded-full shrink-0" style="background-color: ${dotColors[idx % dotColors.length]}"></span>
+              <span class="font-semibold text-slate-800">${c.Canal}</span>
+              <span class="text-[11px] text-slate-400">(${sharePct}%)</span>
+            </div>
+            <div class="text-right">
+              <span class="font-bold text-slate-900">${Number(c["Conversaciones"]).toLocaleString("en-US")}</span>
+              <span class="text-[11px] text-slate-500 ml-1">&bull; ${c["Leads Calificados"]} leads (${convRate}%) &bull; <strong>${c["Citas Agendadas"]} citas</strong></span>
+            </div>
+          </div>
+        `;
+      }).join("");
+    }
+
+    // =========================================================================
+    // 5. SEMÁFORO DE 7 KPIS FRENTE A LA META (SECCIÓN 3)
+    // =========================================================================
+    function evaluateTrafficLight(actual, target, inverse = false) {
+      let ratio = 0;
+      if (!inverse) {
+        ratio = target > 0 ? (actual / target) * 100 : 100;
+      } else {
+        ratio = actual === 0 ? 120 : (target / actual) * 100;
+      }
+
+      let status = "ROJO";
+      let subLabel = "Bajo meta";
+      let badgeClass = "bg-rose-50 text-rose-700 border-rose-200";
+      let dotClass = "bg-rose-500";
+      let barClass = "bg-rose-500";
+
+      // Si es métrica inversa y está exactamente en el límite (ej. 15 == 15 brechas RAG), marcar Ámbar (En límite)
+      if (inverse && actual === target) {
+        status = "ÁMBAR";
+        subLabel = "En límite";
+        badgeClass = "bg-amber-50 text-amber-700 border-amber-200";
+        dotClass = "bg-amber-500";
+        barClass = "bg-amber-500";
+      } else if (ratio >= 100) {
+        status = "VERDE";
+        subLabel = inverse ? "Óptimo" : "Superado";
+        badgeClass = "bg-emerald-50 text-emerald-700 border-emerald-200";
+        dotClass = "bg-emerald-500";
+        barClass = "bg-emerald-500";
+      } else if (ratio >= 85) {
+        status = "ÁMBAR";
+        subLabel = "Cerca de meta";
+        badgeClass = "bg-amber-50 text-amber-700 border-amber-200";
+        dotClass = "bg-amber-500";
+        barClass = "bg-amber-500";
+      }
+
+      return {
+        ratio,
+        displayPct: ratio.toFixed(1) + "%",
+        status,
+        subLabel,
+        badgeClass,
+        dotClass,
+        barClass
+      };
+    }
+
+    function updateSemaforoTable(data) {
+      document.getElementById("lbl-periodo-semaforo").textContent = data.periodo_actual;
+      const k = data.kpis;
+
+      const rows = [
+        {
+          name: "1. ROI de la Iniciativa",
+          actualStr: formatPct(k["1_roi_pct"].actual, 1),
+          targetStr: formatPct(k["1_roi_pct"].meta, 1),
+          eval: evaluateTrafficLight(k["1_roi_pct"].actual, k["1_roi_pct"].meta, false)
+        },
+        {
+          name: "2. Ahorro Operativo ($)",
+          actualStr: "$" + Math.round(k["2_ahorro_operativo_usd"].actual).toLocaleString("en-US"),
+          targetStr: "$" + Math.round(k["2_ahorro_operativo_usd"].meta).toLocaleString("en-US"),
+          eval: evaluateTrafficLight(k["2_ahorro_operativo_usd"].actual, k["2_ahorro_operativo_usd"].meta, false)
+        },
+        {
+          name: "3. Pipeline Generado ($)",
+          actualStr: "$" + Math.round(k["3_pipeline_generado_usd"].actual).toLocaleString("en-US"),
+          targetStr: "$" + Math.round(k["3_pipeline_generado_usd"].meta).toLocaleString("en-US"),
+          eval: evaluateTrafficLight(k["3_pipeline_generado_usd"].actual, k["3_pipeline_generado_usd"].meta, false)
+        },
+        {
+          name: "4. Tasa de Contención IA",
+          actualStr: formatPct(k["4_tasa_contencion_pct"].actual, 1),
+          targetStr: formatPct(k["4_tasa_contencion_pct"].meta, 1),
+          eval: evaluateTrafficLight(k["4_tasa_contencion_pct"].actual, k["4_tasa_contencion_pct"].meta, false)
+        },
+        {
+          name: "5. Captura Fuera de Horario",
+          actualStr: formatPct(k["5_captura_fuera_horario_pct"].actual, 1),
+          targetStr: formatPct(k["5_captura_fuera_horario_pct"].meta, 1),
+          eval: evaluateTrafficLight(k["5_captura_fuera_horario_pct"].actual, k["5_captura_fuera_horario_pct"].meta, false)
+        },
+        {
+          name: "6. Tasa de Escalado",
+          hint: "Menor es mejor",
+          actualStr: formatPct(k["6_tasa_escalado_pct"].actual, 1),
+          targetStr: "≤ " + formatPct(k["6_tasa_escalado_pct"].meta, 1),
+          eval: evaluateTrafficLight(k["6_tasa_escalado_pct"].actual, k["6_tasa_escalado_pct"].meta, true)
+        },
+        {
+          name: "7. Brechas RAG",
+          hint: "Menor es mejor",
+          actualStr: `${k["7_brechas_rag_cantidad"].actual} brechas`,
+          targetStr: `≤ ${k["7_brechas_rag_cantidad"].meta} brechas`,
+          eval: evaluateTrafficLight(k["7_brechas_rag_cantidad"].actual, k["7_brechas_rag_cantidad"].meta, true)
+        }
+      ];
+
+      document.getElementById("semaforo-tbody").innerHTML = rows.map(r => {
+        const barWidth = Math.min(Math.round((r.eval.ratio / 115) * 100), 100);
+        return `
+          <tr class="hover:bg-slate-50/90 transition-colors">
+            <td class="py-3 px-4 font-semibold text-slate-800">
+              <div>${r.name}</div>
+              ${r.hint ? `<span class="text-[10px] font-normal text-slate-400">(${r.hint})</span>` : ""}
+            </td>
+            <td class="py-3 px-2.5 text-right font-bold text-slate-900">${r.actualStr}</td>
+            <td class="py-3 px-2.5 text-right text-slate-500 font-medium">${r.targetStr}</td>
+            <td class="py-3 px-2.5">
+              <div class="flex items-center gap-1.5">
+                <div class="w-full bg-slate-100 rounded-full h-2 overflow-hidden">
+                  <div class="h-2 rounded-full progress-fill ${r.eval.barClass}" style="width: ${barWidth}%"></div>
+                </div>
+                <span class="text-[11px] font-semibold text-slate-600 w-10 text-right">${r.eval.displayPct}</span>
+              </div>
+            </td>
+            <td class="py-3 px-4 text-center">
+              <span class="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full text-[11px] font-bold border ${r.eval.badgeClass} whitespace-nowrap">
+                <span class="w-1.5 h-1.5 rounded-full ${r.eval.dotClass}"></span>
+                ${r.eval.status} (${r.eval.subLabel})
+              </span>
+            </td>
+          </tr>
+        `;
+      }).join("");
+    }
+
+    // =========================================================================
+    // 6. GENERADOR DE NARRATIVA EN 3 PÁRRAFOS (QUÉ PASÓ, POR QUÉ, DECISIONES)
+    // =========================================================================
+    function generateThreeParagraphNarrative(data) {
+      document.getElementById("narrative-badge").textContent = data.periodo_actual;
+
+      const op = data.resumen_operativo;
+      const k = data.kpis;
+      const channels = getChannelsArray(data);
+
+      const roi = k["1_roi_pct"];
+      const ahorro = k["2_ahorro_operativo_usd"];
+      const pipe = k["3_pipeline_generado_usd"];
+      const cont = k["4_tasa_contencion_pct"];
+      const fuera = k["5_captura_fuera_horario_pct"];
+      const esc = k["6_tasa_escalado_pct"];
+      const brechas = k["7_brechas_rag_cantidad"];
+
+      // Canal líder en leads/citas
+      const topChannel = [...channels].sort((a, b) => (b["Leads Calificados"] || 0) - (a["Leads Calificados"] || 0))[0] || {
+        Canal: "WhatsApp",
+        "Leads Calificados": 268,
+        "Citas Agendadas": 94
+      };
+      const secondChannel = channels[1] || { Canal: "Instagram", Conversaciones: 567 };
+
+      const ahorroMomPct = ahorro.variacion_mom_pct !== undefined
+        ? ahorro.variacion_mom_pct
+        : Number((((ahorro.actual - ahorro.mes_anterior) / (ahorro.mes_anterior || 1)) * 100).toFixed(1));
+
+      const pipeVsBasePct = pipe.crecimiento_vs_base_pct !== undefined
+        ? pipe.crecimiento_vs_base_pct
+        : Number((((pipe.actual - (pipe.linea_base || 1800)) / (pipe.linea_base || 1800)) * 100).toFixed(1));
+
+      const brechasRedPct = brechas.reduccion_desde_mes1_pct !== undefined
+        ? brechas.reduccion_desde_mes1_pct
+        : Number((((68 - brechas.actual) / 68) * 100).toFixed(1));
+
+      const cumplieronMeta = [
+        roi.actual >= roi.meta,
+        ahorro.actual >= ahorro.meta,
+        pipe.actual >= pipe.meta,
+        cont.actual >= cont.meta,
+        fuera.actual >= fuera.meta,
+        esc.actual <= esc.meta,
+        brechas.actual <= brechas.meta
+      ].filter(Boolean).length;
+
+      // PÁRRAFO 1: QUÉ PASÓ
+      const p1 = `En <strong>${data.periodo_actual}</strong>, el asistente omnicanal gestionó <strong>${Number(op.conversaciones_totales).toLocaleString("en-US")} conversaciones</strong> y resolvió de forma autónoma el <strong>${formatPct(cont.actual, 1)}</strong> (${Number(op.chats_resueltos_ia).toLocaleString("en-US")} chats), superando la meta del ${formatPct(cont.meta, 1)}. En el plano financiero, la iniciativa generó un <strong>ahorro operativo de $${Math.round(ahorro.actual).toLocaleString("en-US")} USD</strong> (${ahorroMomPct >= 0 ? "+" : ""}${ahorroMomPct}% vs. ${data.comparativa_anterior}) y un <strong>pipeline comercial de $${Math.round(pipe.actual).toLocaleString("en-US")} USD</strong> (+${pipeVsBasePct}% frente a la línea base), alcanzando un <strong>ROI de ${formatPct(roi.actual, 1)}</strong> (vs. meta de ${formatPct(roi.meta, 1)}) y cumpliendo ${cumplieronMeta} de los 7 objetivos estratégicos.`;
+
+      // PÁRRAFO 2: POR QUÉ PASÓ
+      const p2 = `Este desempeño responde a tres factores operativos clave: en primer lugar, la maduración de la base de conocimientos redujo las brechas RAG en un <strong>${brechasRedPct}%</strong> desde el inicio (bajando de ${brechas.mes_1_inicial || 68} a <strong>${brechas.actual} brechas</strong>), lo que disminuyó los escalados a agentes humanos al <strong>${formatPct(esc.actual, 1)}</strong> (vs. ${formatPct(esc.mes_anterior, 1)} anterior) y liberó <strong>${Number(op.horas_hombre_liberadas).toFixed(1)} horas-hombre</strong>. En segundo lugar, la disponibilidad ininterrumpida 24/7 permitió capturar el <strong>${formatPct(fuera.actual, 1)}</strong> de las oportunidades fuera de horario laboral (frente al ${formatPct(fuera.linea_base || 5.0, 1)} histórico). Finalmente, <strong>${topChannel.Canal}</strong> consolidó la conversión comercial aportando <strong>${topChannel["Leads Calificados"]} leads calificados</strong> y <strong>${topChannel["Citas Agendadas"]} citas agendadas</strong> en el CRM.`;
+
+      // PÁRRAFO 3: QUÉ DECISIONES SE RECOMIENDAN
+      const nuevaMetaContencion = Math.min(90, Math.round(cont.actual + 3));
+      const nuevaMetaPipeline = Math.round(pipe.actual * 1.12);
+      const p3 = `Con base en estos resultados, se recomiendan tres decisiones ejecutivas inmediatas: <strong>1)</strong> Documentar e indexar las <strong>${brechas.actual} brechas RAG residuales</strong> detectadas en el mes para sacar este indicador de zona límite (ámbar) y elevar la contención autónoma por encima del ${nuevaMetaContencion}%; <strong>2)</strong> Escalar las campañas de pauta y flujos de calificación directa en <strong>${topChannel.Canal}</strong> e <strong>${secondChannel.Canal}</strong> para capitalizar el alto porcentaje de captura nocturna; y <strong>3)</strong> Recalibrar al alza las metas del próximo trimestre (fijando el pipeline objetivo en torno a <strong>$${nuevaMetaPipeline.toLocaleString("en-US")} USD</strong>) manteniendo controlado el costo operativo en ~$${Math.round(op.costo_plataforma_usd)} USD/mes.`;
+
+      document.getElementById("narrative-content").innerHTML = `
+        <div class="bg-white/5 border border-white/10 rounded-xl p-3.5">
+          <div class="text-[11px] font-bold uppercase tracking-wider text-emerald-300 mb-1">1. Qué pasó (Resultados del periodo)</div>
+          <p class="text-slate-200">${p1}</p>
+        </div>
+        <div class="bg-white/5 border border-white/10 rounded-xl p-3.5">
+          <div class="text-[11px] font-bold uppercase tracking-wider text-sky-300 mb-1">2. Por qué pasó (Causas y palancas)</div>
+          <p class="text-slate-200">${p2}</p>
+        </div>
+        <div class="bg-white/5 border border-white/10 rounded-xl p-3.5">
+          <div class="text-[11px] font-bold uppercase tracking-wider text-amber-300 mb-1">3. Qué decisiones se recomiendan (Plan de acción)</div>
+          <p class="text-slate-200">${p3}</p>
+        </div>
+      `;
+
+      // Sincronizar editor JSON del modal
+      document.getElementById("json-editor").value = JSON.stringify(data, null, 2);
+    }
+
+    // =========================================================================
+    // 7. CONTROLADORES DE INTERACCIÓN, CARGA DE JSON Y EXPORTACIÓN
+    // =========================================================================
+    function renderDashboardFromJson(jsonData, monthIdx = 6) {
+      activeJsonPayload = jsonData;
+      activeMonthIndex = monthIdx;
+
+      updateKpiCards(jsonData);
+      updateCharts(jsonData, monthIdx);
+      updateSemaforoTable(jsonData);
+      generateThreeParagraphNarrative(jsonData);
+    }
+
+    function toggleJsonModal(show) {
+      const modal = document.getElementById("json-modal");
+      const errBox = document.getElementById("json-error-box");
+      errBox.classList.add("hidden");
+      if (show) {
+        document.getElementById("json-editor").value = JSON.stringify(activeJsonPayload, null, 2);
+        modal.classList.remove("hidden");
+      } else {
+        modal.classList.add("hidden");
+      }
+    }
+
+    function validateMonthlyJson(parsed) {
+      if (!parsed || typeof parsed !== "object") throw new Error("El archivo no contiene un objeto JSON válido.");
+      if (!parsed.periodo_actual || !parsed.resumen_operativo || !parsed.kpis) {
+        throw new Error("Faltan bloques obligatorios ('periodo_actual', 'resumen_operativo' o 'kpis').");
+      }
+      const requiredKpis = [
+        "1_roi_pct",
+        "2_ahorro_operativo_usd",
+        "3_pipeline_generado_usd",
+        "4_tasa_contencion_pct",
+        "5_captura_fuera_horario_pct",
+        "6_tasa_escalado_pct",
+        "7_brechas_rag_cantidad"
+      ];
+      for (const key of requiredKpis) {
+        if (!parsed.kpis[key] || typeof parsed.kpis[key].actual !== "number") {
+          throw new Error(`El KPI '${key}' falta o no tiene un valor numérico en 'actual'.`);
+        }
+      }
+    }
+
+    function applyCustomJson() {
+      const rawText = document.getElementById("json-editor").value;
+      const errBox = document.getElementById("json-error-box");
+      try {
+        const parsed = JSON.parse(rawText);
+        validateMonthlyJson(parsed);
+        errBox.classList.add("hidden");
+
+        // Activar opción personalizada en el selector
+        const customOpt = document.getElementById("custom-month-option");
+        customOpt.textContent = `${parsed.periodo_actual} (JSON Cargado)`;
+        customOpt.classList.remove("hidden");
+        document.getElementById("month-selector").value = "custom";
+
+        const badge = document.getElementById("header-source-badge");
+        badge.innerHTML = `<span class="w-1.5 h-1.5 rounded-full bg-amber-400 animate-pulse"></span>Fuente: JSON Personalizado`;
+
+        renderDashboardFromJson(parsed, "custom");
+        toggleJsonModal(false);
+        showToast("Tablero y narrativa actualizados con el nuevo JSON");
+      } catch (e) {
+        errBox.textContent = "Error al procesar JSON: " + e.message;
+        errBox.classList.remove("hidden");
+      }
+    }
+
+    function handleJsonFileUpload(event) {
+      const file = event.target.files[0];
+      if (!file) return;
+      const reader = new FileReader();
+      reader.onload = (e) => {
+        document.getElementById("json-editor").value = e.target.result;
+        applyCustomJson();
+      };
+      reader.readAsText(file);
+      event.target.value = "";
+    }
+
+    function resetToAttachedJson() {
+      document.getElementById("custom-month-option").classList.add("hidden");
+      document.getElementById("month-selector").value = "6";
+      const badge = document.getElementById("header-source-badge");
+      badge.innerHTML = `<span class="w-1.5 h-1.5 rounded-full bg-emerald-400 animate-pulse"></span>Fuente: JSON Anexo (Mes 6)`;
+      renderDashboardFromJson(JSON.parse(JSON.stringify(ATTACHED_MONTH6_JSON)), 6);
+      toggleJsonModal(false);
+      showToast("Restaurado al archivo JSON anexo (Mes 6)");
+    }
+
+    function copyTextFallback(text, successMsg) {
+      const textarea = document.createElement("textarea");
+      textarea.value = text;
+      textarea.style.position = "fixed";
+      textarea.style.opacity = "0";
+      document.body.appendChild(textarea);
+      textarea.select();
+      try {
+        document.execCommand("copy");
+        showToast(successMsg);
+      } catch (err) {
+        showToast("No se pudo copiar al portapapeles");
+      }
+      document.body.removeChild(textarea);
+    }
+
+    function copyNarrativeText() {
+      const blocks = document.querySelectorAll("#narrative-content > div");
+      const formattedText = Array.from(blocks).map(div => {
+        const title = div.querySelector("div").innerText;
+        const body = div.querySelector("p").innerText;
+        return `${title}\n${body}`;
+      }).join("\n\n");
+      copyTextFallback(formattedText, "Narrativa de 3 párrafos copiada al portapapeles");
+    }
+
+    function copyJsonPayload() {
+      const jsonStr = document.getElementById("json-editor").value;
+      copyTextFallback(jsonStr, "JSON copiado al portapapeles");
+    }
+
+    function downloadCSV() {
+      const headers = [
+        "Periodo",
+        "Chats_Totales",
+        "Chats_IA",
+        "Costo_IA_USD",
+        "ROI_Pct",
+        "Ahorro_Operativo_USD",
+        "Pipeline_Generado_USD",
+        "Tasa_Contencion_Pct",
+        "Captura_Fuera_Horario_Pct",
+        "Tasa_Escalado_Pct",
+        "Brechas_RAG"
+      ];
+
+      const rows = HISTORICAL_SERIES.map(d => [
+        `"${d.periodo}"`,
+        d.chats,
+        d.chats_ia,
+        d.costo,
+        d.roi,
+        d.ahorro,
+        d.pipeline,
+        d.contencion,
+        d.fuera_horario,
+        d.escalado,
+        d.brechas
+      ].join(","));
+
+      const csvContent = "\uFEFF" + [headers.join(","), ...rows].join("\n");
+      const blob = new Blob([csvContent], { type: "text/csv;charset=utf-8;" });
+      const url = URL.createObjectURL(blob);
+      const link = document.createElement("a");
+      link.href = url;
+      link.setAttribute("download", "dataset_impacto_ia_6_meses.csv");
+      document.body.appendChild(link);
+      link.click();
+      document.body.removeChild(link);
+      URL.revokeObjectURL(url);
+      showToast("Archivo CSV descargado correctamente");
+    }
+
+    // =========================================================================
+    // 8. INICIALIZACIÓN AL CARGAR LA PÁGINA
+    // =========================================================================
+    window.addEventListener("DOMContentLoaded", () => {
+      initCharts();
+      renderDashboardFromJson(ATTACHED_MONTH6_JSON, 6);
+
+      document.getElementById("month-selector").addEventListener("change", (e) => {
+        const val = e.target.value;
+        if (val === "custom") return;
+        const mId = Number(val);
+        const badge = document.getElementById("header-source-badge");
+        badge.innerHTML = mId === 6
+          ? `<span class="w-1.5 h-1.5 rounded-full bg-emerald-400 animate-pulse"></span>Fuente: JSON Anexo (Mes 6)`
+          : `<span class="w-1.5 h-1.5 rounded-full bg-sky-400"></span>Serie Histórica (Mes ${mId})`;
+        renderDashboardFromJson(buildMonthJsonFromHistory(mId), mId);
+      });
+
+      document.addEventListener("keydown", (e) => {
+        if (e.key === "Escape") toggleJsonModal(false);
+      });
+    });
+  </script>
+</body>
+</html>

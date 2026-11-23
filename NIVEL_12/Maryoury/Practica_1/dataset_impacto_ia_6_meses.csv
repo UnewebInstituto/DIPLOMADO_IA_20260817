@@ -1,0 +1,9 @@
+﻿Periodo,Conversaciones_Totales,Chats_Resueltos_IA,Costo_IA_USD,1_ROI_Iniciativa,2_Ahorro_Operativo_USD,3_Pipeline_Generado_USD,4_Tasa_Contencion_IA,5_Captura_Fuera_Horario,6_Tasa_Escalado_Humano,7_Brechas_Conocimiento_RAG
+Línea Base (Pre-IA),1100,0,0,0.0,0.0,1800,0.0,0.05,1.0,0
+Mes 1 (Jun),1250,725,220,21.0455,1450.0,3400,0.58,0.22,0.42,68
+Mes 2 (Jul),1380,897,235,26.4213,1794.0,4650,0.65,0.26,0.35,52
+Mes 3 (Ago),1520,1079,250,31.232,2158.0,5900,0.71,0.3,0.29,41
+Mes 4 (Sep),1690,1268,265,35.7396,2536.0,7200,0.75,0.34,0.25,33
+Mes 5 (Oct),1850,1462,280,39.6214,2924.0,8450,0.79,0.38,0.21,24
+Mes 6 (Nov),2100,1743,295,44.0373,3486.0,9800,0.83,0.41,0.17,15
+Meta Objetivo,2000,1600,300,38.0,3200.0,8500,0.8,0.35,0.2,15
