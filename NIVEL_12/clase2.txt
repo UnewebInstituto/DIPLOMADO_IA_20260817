@@ -1,0 +1,838 @@
+Para diseñar un **Dashboard Ejecutivo de Impacto de IA**, primero necesitas aterrizar una iniciativa que genere datos medibles rápidamente y justifique la inversión ante la dirección. En el entorno de las **PYMES**, el éxito radica en elegir casos de uso de **alto impacto operativo y baja barrera de entrada** (evitando desarrollos desde cero que consuman meses de presupuesto).
+
+Estas son las **5 iniciativas de IA más rentables y viables para PYMES**, junto con los KPIs exactos que alimentarían tu tablero ejecutivo:
+
+---
+
+### 1. Agente de Atención al Cliente y Calificación de Leads (24/7)
+
+Implementación de un asistente conversacional conectado a la base de conocimientos de la empresa (catálogos, políticas, preguntas frecuentes) e integrado a WhatsApp, Instagram y web, con capacidad de agendar citas o calificar prospectos en el CRM.
+
+* **Por qué funciona en PYMES:** Ataca directamente el cuello de botella comercial sin ampliar la nómina de soporte.
+* **KPIs clave para el Dashboard:**
+* **Tasa de deflexión (Resolución autónoma):** % de consultas resueltas sin intervención humana (Meta ideal: 60% - 75%).
+* **Tiempo de primera respuesta (FRT):** Reducción de horas/minutos a menos de 5 segundos.
+* **Tasa de conversión de leads calificados por IA:** Comparativa de cierre frente a leads tradicionales.
+* **Costo por conversación:** Ahorro directo frente al costo operativo por hora de un agente humano.
+
+
+
+### 2. Automatización Inteligente de Back-Office y Procesamiento Documental (IDP)
+
+Uso de modelos multimodales y flujos automatizados para extraer datos de facturas de proveedores, órdenes de compra, comprobantes de pago o recibos, validarlos y registrarlos automáticamente en el ERP o software contable.
+
+* **Por qué funciona en PYMES:** Elimina el error humano en la carga manual de datos y libera al personal administrativo para tareas de análisis financiero.
+* **KPIs clave para el Dashboard:**
+* **Horas-hombre ahorradas al mes:** Tiempo recuperado en digitación y conciliación.
+* **Precisión de extracción (STP - Straight-Through Processing):** % de documentos procesados sin corrección manual.
+* **Tiempo de ciclo de procesamiento:** Reducción del tiempo desde que llega un documento hasta que se contabiliza.
+
+
+
+### 3. Copiloto Interno de Conocimiento y Procesos (RAG Corporativo)
+
+Un buscador conversacional privado alimentado con los manuales operativos, procedimientos, contratos, normativas internas y fichas técnicas de la empresa para que los empleados consulten información en lenguaje natural.
+
+* **Por qué funciona en PYMES:** Reduce drasticamente la curva de aprendizaje de nuevos empleados (*onboarding*) y evita interrupciones constantes a los supervisores.
+* **KPIs clave para el Dashboard:**
+* **Tiempo de *onboarding*:** Reducción en días/semanas para que un nuevo ingreso alcance productividad plena.
+* **Tasa de adopción activa:** % de empleados que realizan consultas semanalmente.
+* **Tiempo ahorrado en búsqueda de información:** Estimación basada en volumen de consultas exitosas.
+
+
+
+### 4. Motor de Cobranza Preventiva y Recuperación de Cartera
+
+Sistema predictivo y automatizado que segmenta clientes según su historial de pago y envía recordatorios personalizados (tono y canal adaptados) antes y después del vencimiento, ofreciendo enlaces de pago directo y negociando compromisos básicos.
+
+* **Por qué funciona en PYMES:** Mejora el flujo de caja inmediato, el recurso más crítico para cualquier pequeña o mediana empresa.
+* **KPIs clave para el Dashboard:**
+* **DSO (Days Sales Outstanding):** Reducción en los días promedio de cobro.
+* **Tasa de recuperación temprana:** % de facturas pagadas dentro de los primeros 7 días de mora.
+* **ROI directo:** Monto recuperado atribuible a la gestión automatizada vs. costo de la herramienta.
+
+
+
+### 5. Generación Automatizada de Contenido y Campañas Hipersegmentadas
+
+Flujo de IA que analiza el historial de compras de los clientes para redactar ofertas personalizadas, descripciones de productos optimizadas para SEO y piezas de *email marketing* o mensajería directa.
+
+* **Por qué funciona en PYMES:** Permite ejecutar estrategias de marketing de nivel corporativo con un equipo de 1 o 2 personas.
+* **KPIs clave para el Dashboard:**
+* **CTR (Click-Through Rate) y Tasa de Apertura:** Comparativa entre campañas generadas por IA vs. genéricas.
+* **CAC (Costo de Adquisición de Cliente):** Reducción por optimización de pauta y contenido.
+* **Ingresos atribuidos a campañas automatizadas:** Ventas directas generadas por el flujo.
+
+
+
+---
+
+### Estructura recomendada para tu Dashboard Ejecutivo
+
+Independientemente de la iniciativa que elijas, el tablero debe organizarse en **3 niveles de lectura rápida** para la gerencia:
+
+| Bloque Visual | Propósito Ejecutivo | Componentes Principales |
+| --- | --- | --- |
+| **1. Resumen Financiero (Top KPIs)** | Responder en 5 segundos si la iniciativa es rentable. | **ROI Neto ($)**, **Horas Ahorradas**, **Reducción de Costo Operativo (%)** y **Tasa de Adopción**. |
+| **2. Evolución Operativa** | Mostrar tendencia y estabilidad del modelo. | Gráfico comparativo **Antes vs. Después de IA** (ej. tiempo de respuesta o volumen procesado) y **Tasa de Precisión / Éxito**. |
+| **3. Narrativa Automática (NLG)** | Traducir los números en decisiones sin que el directivo tenga que interpretar gráficos. | Bloque de texto dinámico generado por un LLM que resume: *qué mejoró esta semana, dónde hubo anomalías y cuál es la recomendación de ajuste*. |
+
+> **Ejemplo de Narrativa Automática en el Dashboard:**
+> *"Durante los últimos 30 días, el asistente de ventas gestionó 1,420 conversaciones con una tasa de resolución autónoma del 68% (+4% respecto al mes anterior), generando un ahorro estimado de 115 horas operativas ($1,380 USD). Se detectó un aumento de consultas no resueltas sobre tiempos de envío; se recomienda actualizar la base de conocimiento logística para elevar la autonomía al 75%."*
+
+Excelente elección. Esta iniciativa tiene la mayor velocidad de retorno de inversión (ROI) para una PYME porque impacta directamente en la **captación de ingresos** y en la **reducción de carga operativa** desde la primera semana.
+
+Para que el **Dashboard Ejecutivo** sea sólido, confiable y no muestre "métricas de vanidad", debemos conectar la arquitectura del agente directamente con las fuentes de datos que alimentarán los KPIs y la narrativa automática.
+
+---
+
+### 1. Arquitectura Técnica y Captura de Telemetría
+
+Para que el tablero se actualice en tiempo real, cada interacción del asistente debe registrar eventos estructurados en una base de datos de analítica (PostgreSQL o Supabase) a través de tu orquestador (como n8n o Make).
+
+```
+[Canales: WhatsApp / Instagram / Web]
+                 │
+                 ▼
+    [Orquestador + Motor LLM + RAG] ──► [Base de Conocimiento (Catálogos/Políticas)]
+                 │
+        ┌────────┴────────┐
+        ▼                 ▼
+ [Acciones CRM]    [Log de Telemetría (DB)]
+ (Leads / Citas)   (Tokens, Latencia, Intención, Resolución)
+                          │
+                          ▼
+            [Dashboard Ejecutivo + Motor NLG]
+
+```
+
+**Eventos críticos que el asistente debe registrar por cada conversación:**
+
+* `session_id` y `channel` (WhatsApp, IG, Web).
+* `timestamp_inicio` y `timestamp_primera_respuesta` (para medir latencia).
+* `intent_detected` (Consulta de precio, Soporte, Agendamiento, Queja, Fuera de alcance).
+* `resolution_status` (`resolved_by_ai`, `escalated_to_human`, `abandoned`).
+* `lead_qualified` (Boolean) y `appointment_booked` (Boolean).
+* `csat_score` (Encuesta rápida de 1 a 5 al cierre, opcional).
+* `token_cost_usd` (Costo exacto de inferencia de la sesión).
+
+---
+
+### 2. Diccionario de KPIs del Dashboard Ejecutivo
+
+Divide el tablero en **4 cuadrantes** para que el dueño o gerente de la PYME entienda el impacto comercial, operativo y financiero en menos de 10 segundos:
+
+| Categoría | KPI | Fórmula / Cálculo | Meta Referencial (PYME) |
+| --- | --- | --- | --- |
+| **Impacto Financiero** | **Ahorro Operativo Neto ($)** | `(Horas Ahorradas × Costo Hora Agente) - Costo Mensual IA` | Positivo desde el Mes 1 |
+| **Impacto Financiero** | **Pipeline Generado por IA ($)** | `N° de Leads Calificados × Ticket Promedio × Tasa Cierre Histórica` | Crecimiento +15% a +30% |
+| **Eficiencia Operativa** | **Tasa de Deflexión (Autonomía)** | `(Conversaciones Resueltas sin Humano / Total Conversaciones) × 100` | **65% – 80%** |
+| **Eficiencia Operativa** | **Tiempo de Primera Respuesta** | `Promedio(timestamp_primera_respuesta - timestamp_inicio)` | **< 5 segundos** |
+| **Conversión Comercial** | **Tasa de Calificación de Leads** | `(Leads registrados en CRM / Total prospectos atendidos) × 100` | **25% – 40%** |
+| **Conversión Comercial** | **Citas Agendadas Efectivas** | `Total de citas confirmadas en calendario vía asistente` | Según capacidad comercial |
+| **Calidad del Modelo** | **Tasa de Escalamiento Crítico** | `(Chats transferidos por baja confianza o frustración / Total) × 100` | **< 15%** |
+| **Calidad del Modelo** | **Índice de Cobertura RAG** | `% de preguntas respondidas usando documentos vs. "No tengo info"` | **> 90%** |
+
+---
+
+### 3. Motor de Narrativa Automática (NLG)
+
+El valor diferencial de este dashboard es que no obliga al empresario a interpretar gráficos. Un flujo programado (semanal o mensual) envía el resumen JSON de las métricas a un LLM con un prompt analítico para redactar el **Reporte Ejecutivo**.
+
+**Estructura de datos (Payload JSON) que alimentará la narrativa:**
+
+```json
+{
+  "periodo": "2026-11-01 al 2026-11-23",
+  "comparativa": "vs_periodo_anterior",
+  "metricas": {
+    "total_conversaciones": 1850,
+    "variacion_volumen_pct": 18.5,
+    "tasa_deflexion_pct": 72.4,
+    "variacion_deflexion_pct": 4.1,
+    "leads_calificados_crm": 310,
+    "citas_agendadas": 64,
+    "ahorro_operativo_usd": 1640.00,
+    "costo_infraestructura_usd": 85.00,
+    "canal_principal": "WhatsApp (68%)",
+    "top_intencion_no_resuelta": "Disponibilidad de inventario en sucursal norte"
+  }
+}
+
+```
+
+**Resultado esperado en el bloque de Narrativa del Dashboard:**
+
+> **Síntesis Ejecutiva (Noviembre 2026):**
+> El asistente gestionó **1,850 conversaciones** (+18.5% vs. mes anterior), concentrándose principalmente en **WhatsApp (68%)**. La autonomía operativa alcanzó el **72.4%**, liberando el equivalente a **136 horas de trabajo humano** y generando un **ahorro neto de $1,555 USD** tras descontar costos de plataforma.
+> **Impacto Comercial:** Se inyectaron **310 prospectos calificados** al CRM y se concretaron **64 citas comerciales** fuera de horario laboral (entre 6:00 PM y 8:00 AM).
+> **Acción Recomendada:** El 11% de los escalamientos a humanos ocurrieron por consultas sobre *disponibilidad de inventario en la sucursal norte*. Se sugiere conectar la tabla de stock en tiempo real al RAG para elevar la autonomía por encima del 78%.
+
+---
+
+### 4. Hoja de Ruta de Implementación (4 Semanas)
+
+1. **Semana 1 — Curaduría de Conocimiento y Reglas CRM:** Limpieza de catálogos, PDFs de políticas y definición de los 4-5 campos obligatorios para calificar un lead (ej. Nombre, Empresa/Necesidad, Presupuesto estimado, Urgencia).
+2. **Semana 2 — Construcción del Agente y Telemetría:** Configuración del flujo RAG, conexión a Meta Cloud API (WhatsApp/IG) y widget web, asegurando que cada interacción escriba su log en la base de datos.
+3. **Semana 3 — Marcha Blanca y Calibración:** Lanzamiento controlado (20% del tráfico o horario nocturno) para detectar alucinaciones, ajustar umbrales de escalamiento a humanos y validar la escritura en el CRM.
+4. **Semana 4 — Despliegue del Dashboard Ejecutivo:** Conexión del tablero visual a la base de datos de logs y activación del módulo de narrativa automática semanal.
+
+Para un comité directivo o dueño de PYME, el mejor conjunto de KPIs es aquel que equilibra **retorno económico, generación de ingresos, eficiencia operativa y confiabilidad del modelo** sin saturar la vista.
+
+De los 8 indicadores propuestos en el punto 2, **estos son los 7 que aportan mayor valor ejecutivo** (dejando fuera *Tiempo de Primera Respuesta* como KPI principal del tablero, ya que en un chatbot automatizado suele ser constante y sub-5s, por lo que conviene monitorearlo como alerta técnica en segundo plano):
+
+---
+
+### Los 7 KPIs de Mayor Valor para el Dashboard Ejecutivo
+
+| # | KPI | Qué responde para la dirección | Fórmula / Cálculo | Meta Referencial |
+| --- | --- | --- | --- | --- |
+| **1** | **Ahorro Operativo Neto ($)** | *¿Cuánto dinero real estamos ahorrando o recuperando al mes?* | `(Horas Ahorradas × Costo Hora Agente) - Costo Mensual IA` | Positivo desde el Mes 1 |
+| **2** | **Pipeline Generado por IA ($)** | *¿Qué volumen de negocio potencial está trayendo el agente?* | `N° de Leads Calificados × Ticket Promedio × Tasa Cierre Histórica` | Crecimiento +15% a +30% |
+| **3** | **Tasa de Deflexión (Autonomía)** | *¿Qué porcentaje de la demanda resuelve la IA sin apoyo humano?* | `(Conversaciones Resueltas sin Humano / Total Conversaciones) × 100` | **65% – 80%** |
+| **4** | **Tasa de Calificación de Leads** | *¿Qué tan bien filtra y captura prospectos útiles?* | `(Leads registrados en CRM / Total prospectos atendidos) × 100` | **25% – 40%** |
+| **5** | **Citas Agendadas Efectivas** | *¿Cuántas oportunidades concretas pasan a la agenda comercial?* | `Total de citas confirmadas en calendario vía asistente` | Según capacidad comercial |
+| **6** | **Tasa de Escalamiento Crítico** | *¿Con qué frecuencia el bot falla, se bloquea o frustra al usuario?* | `(Chats transferidos por baja confianza o frustración / Total) × 100` | **< 15%** |
+| **7** | **Índice de Cobertura RAG** | *¿Qué tan bien respaldada está la IA en nuestra información real?* | `% de preguntas respondidas con documentos vs. "No tengo info"` | **> 90%** |
+
+---
+
+### Por qué este set de 7 funciona mejor en conjunto
+
+* **Finanzas y Negocio (KPIs 1, 2 y 5):** Conectan el asistente con la caja, el embudo de ventas y la agenda del equipo comercial. Si estos bajan o se estancan, el proyecto pierde justificación ejecutiva.
+* **Operación y Escala (KPIs 3 y 4):** Muestran si el sistema absorbe volumen repetitivo y convierte tráfico (de WhatsApp, Instagram o Web) en registros accionables dentro del CRM.
+* **Control de Riesgo y Calidad (KPIs 6 y 7):** Actúan como "semáforo de salud" del modelo. Una caída en la **Cobertura RAG** suele anticipar un repunte en el **Escalamiento Crítico**, señalando que faltan documentos o hay políticas desactualizadas antes de que afecten la experiencia del cliente.
+
+Aquí tienes un conjunto de datos simulados de **6 meses** (junio a noviembre de 2026) para el asistente conversacional de atención al cliente, calificación de leads y agendamiento en WhatsApp, Instagram y Web.
+
+Los valores incluyen una **línea base** (mes 1 o estado previo/inicial controlado), el **avance mensual simulado** y las **metas mensuales** de cada uno de los **7 KPIs** seleccionados.
+
+---
+
+### 1. Tabla de Datos Simulados (6 Meses) vs. Línea Base y Meta
+
+Para facilitar la lectura y el cálculo del **Ahorro Operativo Neto ($)** y el **Pipeline Generado ($)**, los supuestos base de la PYME simulada son:
+
+* **Costo hora promedio de atención/calificación humana:** $8.00 USD/h.
+* **Tiempo promedio ahorrado por conversación resuelta por IA:** 6 minutos (0.10 h).
+* **Costo mensual de plataforma/LLM/CRM:** $75 USD (Mes 1) a $115 USD (Mes 6) según volumen.
+* **Ticket promedio estimado:** $450 USD | **Tasa de cierre histórica:** 12% (valor esperado por lead calificado: $54 USD).
+
+| KPI | Línea Base (Mes 0 / Pre-IA) | Mes 1 (Jun 2026) | Mes 2 (Jul 2026) | Mes 3 (Ago 2026) | Mes 4 (Sep 2026) | Mes 5 (Oct 2026) | Mes 6 (Nov 2026) | Meta Mensual (Mes 6+) |
+| --- | --- | --- | --- | --- | --- | --- | --- | --- |
+| **Conversaciones Totales** *(contexto)* | 800 | 950 | 1,120 | 1,300 | 1,480 | 1,660 | 1,850 | 1,800 |
+| **1. Ahorro Operativo Neto ($)** | $0 | $201 | $477 | $795 | $1,089 | $1,363 | $1,655 | **≥ $1,500** |
+| **2. Pipeline Generado por IA ($)** | $0 | $6,480 | $9,180 | $11,880 | $14,040 | $15,660 | $16,740 | **≥ $15,000** |
+| **3. Tasa de Deflexión (%)** | 0.0% | 46.0% | 55.0% | 62.0% | 67.0% | 70.5% | 72.4% | **70.0% – 80.0%** |
+| **4. Tasa de Calificación de Leads (%)** | 12.0% *(manual)* | 12.6% | 15.2% | 16.9% | 17.6% | 17.5% | 16.8% | **25.0% – 40.0%** *(o 18% en flujo alto)* |
+| **5. Citas Agendadas Efectivas** | 18 *(manual)* | 24 | 33 | 42 | 51 | 58 | 64 | **≥ 60** |
+| **6. Tasa de Escalamiento Crítico (%)** | 28.0% *(colas)* | 24.0% | 19.5% | 16.2% | 13.8% | 12.1% | 11.0% | **< 15.0%** |
+| **7. Índice de Cobertura RAG (%)** | N/A | 78.0% | 83.5% | 87.0% | 89.5% | 91.2% | 92.5% | **> 90.0%** |
+
+> **Nota de análisis sobre el KPI 4 (Tasa de Calificación de Leads):** Observa que el volumen absoluto de leads calificados crece cada mes (`120` en Mes 1 → `170` en Mes 2 → `220` en Mes 3 → `260` en Mes 4 → `290` en Mes 5 → `310` en Mes 6), aunque el porcentaje se estabiliza cerca del `17%` porque el tráfico total crece más rápido. Ese matiz es oro puro para la narrativa automática del dashboard.
+
+---
+
+### 2. Conjunto de Datos Estructurado (JSON)
+
+Puedes usar este bloque directamente para alimentar una maqueta, un gráfico o el motor de narrativa automática:
+
+```json
+{
+  "proyecto": "Asistente Conversacional PYME (WhatsApp, IG, Web)",
+  "moneda": "USD",
+  "linea_base": {
+    "periodo": "Pre-IA / Mes 0",
+    "conversaciones_totales": 800,
+    "ahorro_operativo_neto_usd": 0,
+    "pipeline_generado_usd": 0,
+    "tasa_deflexion_pct": 0.0,
+    "tasa_calificacion_leads_pct": 12.0,
+    "citas_agendadas": 18,
+    "tasa_escalamiento_critico_pct": 28.0,
+    "cobertura_rag_pct": null
+  },
+  "metas_objetivo": {
+    "ahorro_operativo_neto_usd_min": 1500,
+    "pipeline_generado_usd_min": 15000,
+    "tasa_deflexion_pct_min": 70.0,
+    "tasa_calificacion_leads_pct_min": 18.0,
+    "citas_agendadas_min": 60,
+    "tasa_escalamiento_critico_pct_max": 15.0,
+    "cobertura_rag_pct_min": 90.0
+  },
+  "serie_mensual": [
+    {
+      "mes": "2026-06",
+      "etiqueta": "Mes 1",
+      "conversaciones_totales": 950,
+      "ahorro_operativo_neto_usd": 201,
+      "pipeline_generado_usd": 6480,
+      "tasa_deflexion_pct": 46.0,
+      "tasa_calificacion_leads_pct": 12.6,
+      "citas_agendadas": 24,
+      "tasa_escalamiento_critico_pct": 24.0,
+      "cobertura_rag_pct": 78.0
+    },
+    {
+      "mes": "2026-07",
+      "etiqueta": "Mes 2",
+      "conversaciones_totales": 1120,
+      "ahorro_operativo_neto_usd": 477,
+      "pipeline_generado_usd": 9180,
+      "tasa_deflexion_pct": 55.0,
+      "tasa_calificacion_leads_pct": 15.2,
+      "citas_agendadas": 33,
+      "tasa_escalamiento_critico_pct": 19.5,
+      "cobertura_rag_pct": 83.5
+    },
+    {
+      "mes": "2026-08",
+      "etiqueta": "Mes 3",
+      "conversaciones_totales": 1300,
+      "ahorro_operativo_neto_usd": 795,
+      "pipeline_generado_usd": 11880,
+      "tasa_deflexion_pct": 62.0,
+      "tasa_calificacion_leads_pct": 16.9,
+      "citas_agendadas": 42,
+      "tasa_escalamiento_critico_pct": 16.2,
+      "cobertura_rag_pct": 87.0
+    },
+    {
+      "mes": "2026-09",
+      "etiqueta": "Mes 4",
+      "conversaciones_totales": 1480,
+      "ahorro_operativo_neto_usd": 1089,
+      "pipeline_generado_usd": 14040,
+      "tasa_deflexion_pct": 67.0,
+      "tasa_calificacion_leads_pct": 17.6,
+      "citas_agendadas": 51,
+      "tasa_escalamiento_critico_pct": 13.8,
+      "cobertura_rag_pct": 89.5
+    },
+    {
+      "mes": "2026-10",
+      "etiqueta": "Mes 5",
+      "conversaciones_totales": 1660,
+      "ahorro_operativo_neto_usd": 1363,
+      "pipeline_generado_usd": 15660,
+      "tasa_deflexion_pct": 70.5,
+      "tasa_calificacion_leads_pct": 17.5,
+      "citas_agendadas": 58,
+      "tasa_escalamiento_critico_pct": 12.1,
+      "cobertura_rag_pct": 91.2
+    },
+    {
+      "mes": "2026-11",
+      "etiqueta": "Mes 6",
+      "conversaciones_totales": 1850,
+      "ahorro_operativo_neto_usd": 1655,
+      "pipeline_generado_usd": 16740,
+      "tasa_deflexion_pct": 72.4,
+      "tasa_calificacion_leads_pct": 16.8,
+      "citas_agendadas": 64,
+      "tasa_escalamiento_critico_pct": 11.0,
+      "cobertura_rag_pct": 92.5
+    }
+  ]
+}
+
+```
+
+A continuación te presento el **Dashboard Ejecutivo de Impacto de IA** diseñado en un archivo HTML interactivo único, con los 7 KPIs principales, gráficos de tendencia de 6 meses frente a la línea base, matriz de semáforos frente a la meta y narrativa ejecutiva automática dinámica por mes.
+
+He generado el tablero ejecutivo completo listo para previsualizar. Puedes hacer clic en los botones superiores (**Mes 1** a **Mes 6**) para explorar cómo evolucionan las tarjetas de los **7 KPIs**, el cambio en los **semáforos frente a la meta** (con filtros rápidos por estado Verde, Ámbar o Rojo) y la **narrativa ejecutiva automática** de cada periodo.
+
+Voy a actualizar el **Dashboard Ejecutivo de Impacto IA** con la estructura completa solicitada: integración del dataset JSON anexo con carga dinámica (`FileReader`) e inspección de datos, tarjetas bento-grid con *sparklines* SVG y comparación frente a Línea Base, gráficos de tendencia de 6 meses con umbrales de meta, matriz de semáforos filtrable y el motor modular `generarNarrativaEjecutiva()` de tres párrafos (*Qué pasó*, *Por qué pasó* y *Qué decisión se recomienda*).
+
+He actualizado el tablero incorporando:
+
+1. **Fuente de datos JSON embebida y cargable** desde la cabecera (`Cargar otro archivo JSON` mediante `FileReader` y `Ver JSON activo`).
+2. **Selector de periodo (Mes 1 a Mes 6)** con Mes 6 seleccionado por defecto y botón de conmutación rápida **vs. Mes Anterior / vs. Línea Base (Mes 0)**.
+3. **Bento-grid de 7 tarjetas KPI** con *sparklines* SVG de 6 meses, barras de progreso hacia la meta y semáforos individuales.
+4. **3 gráficos de tendencia interactivos** con Chart.js desde Línea Base hasta Mes 6 con líneas punteadas de referencia de meta.
+5. **Matriz de semáforos frente a la meta** con filtros por estado (*Todos*, *En Meta / Verde*, *En Progreso / Ámbar*, *Alerta / Rojo*).
+6. **Motor modular `generarNarrativaEjecutiva()**` que recibe los datos del mes activo y genera dinámicamente los tres párrafos (*Qué pasó*, *Por qué pasó* y *Qué decisión se recomienda*), junto con botones para copiar el reporte e inspeccionar el payload de entrada y salida.
+
+### 1. Matriz de Impacto vs. Esfuerzo (Sección 2.2)
+
+De acuerdo con la sección **2.2** de la guía (*Nivel 12 — Liderazgo en IA y Transformación Digital: Proyecto Final*), la matriz de $2 \times 2$ ordena el portafolio de iniciativas con un criterio compartido evaluando **Impacto (1–5)** —ahorro o ingreso estimado, alcance en personas o procesos, alineación estratégica y reducción de riesgo— frente a **Esfuerzo (1–5)** —complejidad técnica, disponibilidad y calidad de datos, integraciones, cambio organizacional y riesgo regulatorio—. Asimismo, el documento señala que puede ponderarse cada criterio (por ejemplo, impacto 40% ahorro, 30% alcance y 30% estrategia) y añade la variante de incorporar un tercer eje de **riesgo o sensibilidad de los datos**.
+
+A continuación se presenta la priorización del portafolio de iniciativas para PYMES sobre esta matriz:
+
+| Iniciativa de IA | Impacto (1–5) | Esfuerzo (1–5) | Cuadrante en la Matriz $2 \times 2$ | Variante: Riesgo / Sensibilidad de Datos |
+| --- | --- | --- | --- | --- |
+| **Asistente conversacional (WhatsApp, IG, Web) con base de conocimiento, agendamiento y calificación en CRM** *(Seleccionada)* | **4.6** *(Alto)* | **2.2** *(Bajo)* | **Victorias rápidas** *(hacer primero)*
+
+ | **Bajo–Medio** *(catálogos, políticas, FAQ y datos de contacto/citas en CRM; requiere transparencia de interacción con IA)*
+
+ |
+| **Copiloto interno de conocimiento y procesos (RAG corporativo)** | **4.0** *(Alto)* | **2.5** *(Bajo)* | **Victorias rápidas** *(hacer primero)*
+
+ | **Medio** *(manuales, procedimientos, contratos y normativas internas; exige control de acceso y privacidad)*
+
+ |
+| **Motor de cobranza preventiva y recuperación de cartera** | **4.3** *(Alto)* | **3.6** *(Alto)* | **Apuestas estratégicas** *(planificar, financiar por fases)*
+
+ | **Alto** *(historial de pagos, morosidad, comunicación externa sensible y reglas de contacto/reputación)*
+
+ |
+| **Automatización de back-office y procesamiento documental (IDP)** | **4.2** *(Alto)* | **3.8** *(Alto)* | **Apuestas estratégicas** *(planificar, financiar por fases)*
+
+ | **Medio–Alto** *(facturas, órdenes de compra, comprobantes de pago y registro contable/ERP con control de errores)*
+
+ |
+| **Generación automatizada de contenido y campañas hipersegmentadas** | **2.6** *(Bajo)* | **2.1** *(Bajo)* | **Complementos** *(hacer si sobra capacidad)*
+
+ | **Bajo** *(piezas de marketing y catálogos; conviene etiquetar contenido sintético según corresponda)*
+
+ |
+
+```text
+                        ALTO IMPACTO
+                             │
+    VICTORIAS RÁPIDAS        │        APUESTAS ESTRATÉGICAS
+  (Hacer primero)            │  (Planificar, financiar por fases)
+  • Asistente conversacional │  • Cobranza preventiva
+    (WhatsApp/IG/Web/CRM)    │  • IDP / Back-office contable
+  • Copiloto RAG interno     │
+─────────────────────────────┼─────────────────────────────
+  COMPLEMENTOS               │        DESCARTAR O POSPONER
+  (Hacer si sobra capacidad) │
+  • Contenido y campañas      │
+    hipersegmentadas         │
+                             │
+                         BAJO IMPACTO
+         BAJO ESFUERZO       │        ALTO ESFUERZO
+
+```
+
+(Estructura de cuadrantes y criterios basada en la sección 2.2).
+
+---
+
+### 2. Justificación de la Elección
+
+La selección del **asistente conversacional conectado a la base de conocimientos (catálogos, políticas, preguntas frecuentes) e integrado a WhatsApp, Instagram y web, con capacidad de agendar citas o calificar prospectos en el CRM**, se justifica en los lineamientos del documento por las siguientes razones:
+
+1. **Cumple la regla práctica del primer proyecto ("victoria rápida"):** La sección 2.2 establece que el primer proyecto debe ser una victoria rápida con datos disponibles y un dueño de negocio comprometido, ya que su éxito financia la credibilidad de las apuestas mayores. Los catálogos, políticas y preguntas frecuentes suelen existir como documentos o información operativa disponible, y el área comercial/atención tiene un dueño claro interesado en captar prospectos y agendar citas sin saturarse.
+
+
+2. **Combina beneficios duros y blandos medibles con línea base clara:** En las secciones 2.1 y 2.4 se indica que el valor de la IA debe expresarse en dinero, tiempo o riesgo evitado, separando beneficios duros (horas ahorradas, menor costo de atención, ingresos adicionales atribuibles) de beneficios blandos (velocidad de respuesta, mejor experiencia del cliente) y partiendo de una línea base medible. Este asistente permite medir horas liberadas en atención repetitiva, leads calificados y citas agendadas frente al estado previo, además de alimentar el tablero y la narrativa automática de la Práctica 1.
+
+
+3. **Menor complejidad de integración frente a procesos críticos o de alto riesgo:** A diferencia de la cobranza o el registro contable/ERP —que implican mayor fricción de integración, mayor sensibilidad financiera/operativa o exigencias de control sobre datos críticos (secciones 2.2 y 3.1)—, el asistente puede operar sobre una base de conocimiento acotada y escribir citas o prospectos calificados en el CRM manteniendo supervisión humana en los casos de escalamiento o decisiones sensibles.
+
+
+4. **Alineación regulatoria y escalabilidad hacia el proyecto final (Prácticas 1 a 5):** Un chatbot se ubica en una categoría de riesgo limitado frente a marcos como el AI Act de la UE, lo que exige principalmente transparencia al informar que el usuario interactúa con una IA. Además, al ser un caso de uso concreto y de alto impacto visible, sirve como base coherente para desarrollar el tablero (Práctica 1), el *business case* (Práctica 2), la hoja de ruta de madurez (Práctica 3), la demo de 5 minutos (Práctica 4) y el proyecto final con arquitectura, ROI y hoja de ruta de 90 días (Práctica 5).
+
+Para levantar la **línea base** de la iniciativa —un asistente conversacional conectado a la base de conocimientos de la empresa (catálogos, políticas, preguntas frecuentes) e integrado a WhatsApp, Instagram y web, con capacidad de agendar citas o calificar prospectos en el CRM— se combinan los datos del dataset JSON de 6 meses (`linea_base` / `Mes 0`) y los supuestos/criterios establecidos en la conversación y en la guía del *Nivel 12* (`Nivel 12 — Liderazgo en IA y Transformación Digital Proyecto Final.pdf`).
+
+De acuerdo con la guía, medir una línea base antes del lanzamiento es indispensable para que el ROI sea defendible y los KPIs reflejen mejoras reales frente al estado previo. Asimismo, conviene distinguir qué valores provienen directamente de la línea base registrada/simulada y cuáles son supuestos operativos declarados para calcular costos y tiempos.
+
+---
+
+### 1. Resumen de la Línea Base (Estado Pre-IA / Mes 0)
+
+| Dimensión | Métrica / Concepto | Valor en Línea Base | Tipo de Dato | Observación / Fuente |
+| --- | --- | --- | --- | --- |
+| **Volumen** | Conversaciones totales mensuales | **800 / mes** | Registrado / Simulado | Valor `conversaciones_totales` en `linea_base` del dataset JSON.
+
+ |
+| **Volumen** | Leads calificados mensuales | **96 / mes** *(12.0% de 800)* | Derivado de línea base | Calculado a partir de `tasa_calificacion_leads_pct = 12.0%` sobre 800 conversaciones.
+
+ |
+| **Volumen** | Citas agendadas mensuales | **18 / mes** | Registrado / Simulado | Valor `citas_agendadas = 18` en `linea_base` del dataset JSON.
+
+ |
+| **Tiempos** | Tiempo promedio por atención/gestión humana | **6 minutos** *(0.10 h)* | Supuesto operativo | Basado en el supuesto definido en la conversación y en el ejemplo ilustrativo de la guía.
+
+ |
+| **Tiempos** | Tiempo humano mensual absorbido en las 800 conversaciones | **80 horas / mes** | Calculado | `800 conversaciones × 0.10 horas` (6 min c/u). |
+| **Costos** | Costo hora promedio de atención/calificación humana | **$8.00 USD / h** | Supuesto operativo | Basado en el supuesto definido en la conversación y en el ejemplo de la guía.
+
+ |
+| **Costos** | Costo operativo mensual de atención (línea base) | **$640.00 USD / mes** | Calculado | `80 horas/mes × $8.00 USD/h`. |
+| **Costos** | Ahorro operativo neto / Pipeline generado por IA en línea base | **$0 USD** | Registrado / Simulado | Valores `ahorro_operativo_neto_usd = 0` y `pipeline_generado_usd = 0` en `linea_base`.
+
+ |
+| **Errores / Fricción** | Tasa de escalamiento crítico / colas | **28.0%** *(~224 casos)* | Registrado / Simulado | Valor `tasa_escalamiento_critico_pct = 28.0%` ("colas") en `linea_base`.
+
+ |
+| **Errores / Fricción** | Índice de cobertura RAG | **N/A** *(sin asistente IA)* | No aplica en pre-IA | Valor `null` en `linea_base` del dataset JSON.
+
+ |
+
+---
+
+### 2. Detalle por Dimensión
+
+#### A. Volumen Actual
+
+* **Demanda mensual:** Se atienden **800 conversaciones** al mes entre canales/consultas entrantes.
+
+
+* **Conversión y agendamiento manual:** La tasa de calificación de prospectos en el proceso manual es del **12.0%** (unos **96 leads** al mes), y se concretan **18 citas agendadas** mensuales.
+
+
+
+#### B. Tiempos Actuales
+
+* **Tiempo unitario:** Se toma como referencia **6 minutos (0.10 horas)** por interacción/consulta gestionada manualmente.
+
+
+* **Carga horaria mensual:** Procesar las **800 conversaciones** de la línea base equivale a **80 horas-hombre al mes** dedicadas a responder preguntas frecuentes, consultar información de catálogos/políticas, calificar prospectos y coordinar citas.
+* **Disponibilidad y latencia:** En un esquema manual sin asistente 24/7, la atención depende de la disponibilidad del equipo y del horario operativo, lo que genera demoras en primeras respuestas y oportunidades perdidas fuera de horario.
+
+#### C. Costos Actuales
+
+* **Costo directo de operación:** Con un costo de **$8.00 USD/hora** y **80 horas/mes**, el costo laboral directo asociado a ese volumen de atención es de **$640.00 USD/mes**.
+
+
+* **Inversión previa / retorno de IA:** En la línea base (`Mes 0`), el ahorro operativo neto atribuible a IA es **$0 USD** y el pipeline generado por IA es **$0 USD**. Para el *business case* y el cálculo del ROI (secciones 2.1 y 2.5 de la guía), a futuro deberá contrastarse este costo base contra el Costo Total de Propiedad (TCO: licencias/API, implementación amortizada, datos, capacitación y operación/mantenimiento).
+
+
+
+#### D. Errores, Fricción y Riesgos Actuales
+
+* **Escalamiento crítico / colas del 28.0%:** En la línea base, el `tasa_escalamiento_critico_pct` es del **28.0%** (asociado a colas de atención), lo que representa aproximadamente **224 interacciones al mes** con fricción, cuello de botella o derivación crítica.
+
+
+* **Baja tasa de calificación (12.0%):** Casi 9 de cada 10 interacciones no se traducen en un prospecto calificado registrado en el CRM, reflejando pérdida de trazabilidad o falta de captura estructurada de datos comerciales.
+
+
+* **Riesgos operativos y de calidad (secciones 2.1 y 2.4):** En procesos manuales sin estandarización ni registro automático suelen presentarse inconsistencias al buscar políticas o precios vigentes, registro incompleto en el CRM y retrabajo. En la guía se advierte que no basta con medir volumen o tiempo ahorrado: debe vigilarse la calidad, el retrabajo evitado y la trazabilidad de los datos.
+
+
+
+---
+
+### 3. Reglas para Validar Esta Línea Base en la Práctica
+
+1. **Separar datos medidos de supuestos:** En el levantamiento real con el cliente o caso de estudio, marcar explícitamente cuáles cifras salen de reportes históricos (CRM, WhatsApp/IG/Web, agenda) y cuáles son estimaciones iniciales (como los 6 minutos por interacción o los $8.00 USD/hora).
+
+
+2. **Evaluar si las horas liberadas se reasignan a valor:** Como señala la guía en la sección 2.1, contar horas ahorradas que nadie reasigna a trabajo de valor es un error frecuente al defender el ROI; esas horas deben dirigirse a cierre comercial, seguimiento de citas o tareas de mayor impacto.
+
+Para construir el modelo financiero de la iniciativa —un asistente conversacional conectado a la base de conocimientos de la empresa (catálogos, políticas, preguntas frecuentes) e integrado a WhatsApp, Instagram y web, con capacidad de agendar citas o calificar prospectos en el CRM— se aplican los lineamientos de las secciones **2.1**, **2.4**, **2.5** y la **Práctica 2** del documento *Nivel 12 — Liderazgo en IA y Transformación Digital Proyecto Final.pdf*, junto con el dataset de 6 meses (`6 meses datos simulados.json`) y la línea base levantada previamente.
+
+De acuerdo con la guía, es necesario declarar todos los supuestos en una tabla indicando cuáles son medidos/registrados y cuáles son estimados, separar los beneficios duros (medibles en caja) de los beneficios blandos (reportados por separado para no inflar el ROI), y evaluar tres escenarios (**Conservador**, **Esperado** y **Optimista**) evitando presentar una sola cifra sin rango.
+
+---
+
+### 1. Declaración de Supuestos y Parámetros del Modelo (Horizonte de 12 Meses)
+
+#### A. Supuestos de Línea Base y Operación (Derivados del Dataset y Línea Base)
+
+* **Conversaciones mensuales en línea base (`Mes 0`):** **800 / mes**.
+
+
+* **Tasa de calificación de leads en línea base:** **12.0%** (96 leads/mes).
+
+
+* **Citas agendadas en línea base:** **18 citas / mes**.
+
+
+* **Tasa de escalamiento crítico en línea base:** **28.0%**.
+
+
+* **Tiempo humano promedio por interacción / gestión:** **6 minutos (0.10 horas)** *(supuesto estimado de referencia operativa)*.
+* **Costo hora promedio de atención / calificación humana:** **$8.00 USD / hora** *(supuesto estimado de referencia operativa)*.
+* **Valor esperado por lead calificado:** **$54.00 USD** *(supuesto derivado de ticket promedio de $450 USD × 12% de tasa de cierre histórica)*.
+
+#### B. Supuestos de Costo Total de Propiedad (TCO a 12 Meses)
+
+Siguiendo la sección **2.1**, el TCO incluye licencias/créditos de API o infraestructura, desarrollo/integración/pruebas, datos, personas (capacitación/gestión del cambio) y operación/mantenimiento:
+
+| Componente de TCO (Sección 2.1) | Tipo de Dato | Conservador (12 Meses) | Esperado (12 Meses) | Optimista (12 Meses) |
+| --- | --- | --- | --- | --- |
+| **Desarrollo, integración y pruebas** *(inversión inicial / setup)* | Estimado | $1,800 | $1,500 | $1,200 |
+| **Datos** *(curaduría de catálogos, políticas, FAQ y conectores CRM)* | Estimado | $450 | $300 | $200 |
+| **Personas** *(capacitación del equipo y gestión del cambio)* | Estimado | $350 | $250 | $150 |
+| **Licencias, API e infraestructura** *(12 meses)* | Estimado / Dataset | $1,320 *(~$110/mes)* | $1,140 *(~$95/mes)* | $960 *(~$80/mes)* |
+| **Operación y mantenimiento** *(monitoreo, ajustes de prompts y RAG, 12 meses)* | Estimado | $900 *($75/mes)* | $600 *($50/mes)* | $420 *($35/mes)* |
+| **TCO Total Anual (12 Meses)** | **Calculado** | **$4,820** | **$3,790** | **$2,930** |
+| **Inversión Inicial (CapEx / Setup: Desarrollo + Datos + Personas)** | **Calculado** | **$2,600** | **$2,050** | **$1,550** |
+
+#### C. Supuestos de Desempeño y Beneficios Duros a 12 Meses
+
+Para proyectar los 12 meses (6 meses iniciales alineados con la trayectoria del dataset y 6 meses siguientes de consolidación/madurez), se definen los siguientes parámetros por escenario:
+
+| Variable del Escenario (Promedio Mensual Anualizado / Mes 12) | Conservador | Esperado *(Alineado al Dataset)* | Optimista |
+| --- | --- | --- | --- |
+| **Conversaciones mensuales promedio (12m)** | 1,150 | 1,450 *(crece de 950 a 1,850 en 6m)*
+
+ | 1,750 |
+| **Tasa de deflexión / resolución autónoma promedio** | 50.0% | 63.0% *(alcanza 72.4% en Mes 6)*
+
+ | 72.0% |
+| **Horas ahorradas mensuales promedio** *(chats resueltos × 0.10 h)* | 57.5 h | 91.4 h | 126.0 h |
+| **Ahorro laboral bruto anual** *(Horas × $8.00/h × 12)* | **$5,520** | **$8,770** | **$12,096** |
+| **Leads calificados adicionales sobre línea base (96/mes)** | +45 leads/mes | +115 leads/mes *(de 120 a 310/mes en 6m)*
+
+ | +185 leads/mes |
+| **Margen / Ingreso neto atribuible a leads adicionales** *(supuesto margen/contribución del 30% sobre $54/lead = $16.20/lead)* | **$8,748 / año** | **$22,356 / año** | **$35,964 / año** |
+| **Beneficio Duro Total Anual (Ahorro Laboral + Contribución Comercial)** | **$14,268** | **$31,126** | **$48,060** |
+
+> **Nota metodológica:** Para evitar inflar el ROI y mantener coherencia con las advertencias de la guía (sección 2.1), el beneficio comercial se contabiliza aplicando un margen de contribución estimado del 30% sobre el valor esperado del *pipeline* incremental (y no el *pipeline* bruto total). Además, si se evalúa un **ROI estrictamente conservador basado solo en ahorro de horas**, se muestra también su cálculo de referencia más abajo.
+> 
+> 
+
+---
+
+### 2. Comparativa Financiera por Escenario (TCO, ROI y Payback)
+
+Las fórmulas aplicadas corresponden a la sección **2.1** del documento:
+
+* $\text{Beneficio Neto Anual} = \text{Beneficio Duro Total Anual} - \text{TCO Total Anual}$
+* $\text{ROI (\%)} = \left( \frac{\text{Beneficio Neto Anual}}{\text{TCO Total Anual}} \right) \times 100$ *(ajustado a la fórmula base $\frac{\text{Beneficio neto anual} - \text{Costo total}}{\text{Costo total}} \times 100$)*
+
+
+* $\text{Payback (meses)} = \frac{\text{Inversión Inicial (Setup)}}{\text{Beneficio Duro Mensual Promedio} - \text{Costo Operativo Mensual Promedio}}$
+
+
+
+| Indicador Financiero (Horizonte 12 Meses) | Escenario Conservador | Escenario Esperado | Escenario Optimista |
+| --- | --- | --- | --- |
+| **TCO Total (12 Meses)** | **$4,820** | **$3,790** | **$2,930** |
+| **Inversión Inicial (Setup)** | **$2,600** | **$2,050** | **$1,550** |
+| **Beneficio Duro Total (12 Meses)** | **$14,268** | **$31,126** | **$48,060** |
+| **Beneficio Neto Anual (Beneficio Duro − TCO)** | **$9,448** | **$27,336** | **$45,130** |
+| **ROI Anual (%)** | **196.0%** | **721.3%** | **1,540.3%** |
+| **Payback (Período de Recuperación)** | **~3.3 meses** | **~1.1 meses** | **~0.5 meses** |
+| **ROI de referencia (SOLO ahorro laboral vs. TCO)** | **14.5%** *(ahorro $5,520 vs. $4,820)* | **131.4%** *(ahorro $8,770 vs. $3,790)* | **312.8%** *(ahorro $12,096 vs. $2,930)* |
+
+---
+
+### 3. Beneficios Duros vs. Beneficios Blandos (Reportados por Separado)
+
+Siguiendo la sección **2.1**, los beneficios blandos se presentan por separado y nunca se suman a los beneficios duros para inflar el cálculo del ROI:
+
+#### Beneficios Duros (Medibles en Caja)
+
+* **Reducción de costos operativos de atención:** Disminución de horas-hombre dedicadas a consultas repetitivas y reasignación del personal a tareas comerciales o de mayor valor.
+
+
+* **Incremento de ingresos / margen por calificación de prospectos y agendamiento:** Captura estructurada de leads en el CRM y mayor número de citas agendadas (evolucionando de 18 en la línea base hasta 64 en el Mes 6 del dataset).
+
+
+* **Reducción de retrabajo y colas críticas:** Baja en la tasa de escalamiento crítico desde el 28.0% de la línea base hasta el 11.0% en el Mes 6.
+
+
+
+#### Beneficios Blandos (Indirectos / Reportados por Separado)
+
+* **Velocidad de respuesta (24/7):** Atención inmediata en WhatsApp, Instagram y web, incluyendo horarios fuera de oficina.
+* **Experiencia del cliente (CSAT):** Respuestas consistentes basadas en catálogos, políticas y preguntas frecuentes actualizadas.
+* **Satisfacción y menor fricción del equipo (NPS interno):** Menor saturación del personal comercial/soporte con preguntas repetitivas o prospectos no calificados (sección 2.4).
+
+
+* **Riesgo evitado (sección 2.1):** Menor probabilidad de pérdida de oportunidades comerciales por demoras en responder y menor exposición a respuestas inconsistentes sobre políticas de la empresa, incorporando aviso transparente de interacción con IA conforme a los lineamientos de gobernanza (secciones 2.1 y 3.2).
+
+
+
+---
+
+### 4. Buenas Prácticas Aplicadas al Modelo (Sección 2.1)
+
+* **Revisión en hitos:** Tal como recomienda la guía, este modelo proyectado debe contrastarse con el **ROI real a los 3, 6 y 12 meses** usando los datos del tablero.
+
+
+* **Control de errores de estimación:** Se consideran explícitamente los costos de mantenimiento y actualización de la base de conocimiento/prompts, se exige que las horas liberadas se reasignen a actividades de valor y se aísla el aporte de la IA frente a otras campañas o cambios operativos.
+
+A continuación se presentan las **nueve secciones** de la estructura recomendada para el *business case* (sección 2.5 de la guía *Nivel 12 — Liderazgo en IA y Transformación Digital Proyecto Final.pdf*), aplicadas a la iniciativa seleccionada —un asistente conversacional conectado a la base de conocimientos de la empresa (catálogos, políticas, preguntas frecuentes) e integrado a WhatsApp, Instagram y web, con capacidad de agendar citas o calificar prospectos en el CRM— y articuladas con la línea base, el dataset de 6 meses y el modelo financiero desarrollados.
+
+---
+
+### 1. Resumen Ejecutivo
+
+* **Problema y oportunidad:** En la operación actual (línea base), el equipo gestiona **800 conversaciones mensuales** de forma manual, califica solo el **12.0%** de los prospectos (**96 leads/mes**), agenda **18 citas/mes** y registra un **28.0%** de escalamiento crítico o colas, con **80 horas-hombre/mes** dedicadas a atención y gestión rutinaria.
+
+
+* **Solución propuesta:** Implementar un asistente conversacional apoyado en la base de conocimientos de la empresa (catálogos, políticas y preguntas frecuentes) e integrado a WhatsApp, Instagram y web, capaz de calificar prospectos en el CRM, agendar citas y derivar a un humano cuando corresponda.
+
+
+* **Inversión y retorno:** Con un Costo Total de Propiedad (TCO) a 12 meses de **$3,790 USD** en el escenario esperado (rango de **$2,930 USD** optimista a **$4,820 USD** conservador), se proyecta un beneficio duro anual de **$31,126 USD**, un beneficio neto de **$27,336 USD**, un ROI de **721.3%** y un *payback* estimado de **~1.1 meses** (y **131.4%** de ROI anual considerando únicamente el ahorro laboral frente al TCO).
+* **Decisión solicitada:** Aprobar la iniciativa como *victoria rápida* inicial, asignar el presupuesto de la fase de preparación y construcción, confirmar el patrocinador ejecutivo y dar inicio a la hoja de ruta de 90 días.
+
+
+
+### 2. Problema y Oportunidad
+
+* **Situación actual con línea base:** La línea base (`Mes 0`) registra **800 conversaciones al mes**, **12.0%** de calificación de leads (**96 leads/mes**), **18 citas agendadas/mes** y **28.0%** de escalamiento crítico/colas. A un tiempo estimado de **6 minutos (0.10 h)** por interacción y **$8.00 USD/hora**, la atención manual absorbe **80 horas/mes** y **$640 USD/mes** en costo operativo directo.
+
+
+* **Oportunidad y costo de no actuar:** Mantener la atención fragmentada y dependiente de disponibilidad manual limita la capacidad de respuesta oportuna en WhatsApp, Instagram y web, frena la captura estructurada de prospectos en el CRM y perpetúa las colas del 28.0% a medida que crece la demanda (como muestra la trayectoria simulada de 950 a 1,850 conversaciones entre el Mes 1 y el Mes 6).
+
+
+
+### 3. Solución Propuesta
+
+* **Qué hace la IA:** Responde consultas frecuentes usando la base de conocimiento (catálogos, políticas y preguntas frecuentes), califica prospectos según criterios definidos y registra/actualiza la información en el CRM, agenda citas disponibles y opera de forma continua en WhatsApp, Instagram y web.
+* **Qué no hace y dónde interviene el humano:** No toma decisiones comerciales de alto riesgo ni resuelve excepciones complejas o reclamos sensibles sin supervisión. El humano interviene en los casos de escalamiento crítico, negociaciones particulares, validación de citas o ajustes de políticas/catálogos y revisión de la narrativa ejecutiva del tablero.
+
+
+* **Datos e integración:** Utiliza los documentos y datos vigentes de catálogos, políticas y preguntas frecuentes, y se integra con los canales de mensajería/web, el calendario de citas y el CRM, registrando eventos de telemetría para el tablero ejecutivo.
+
+
+
+### 4. Alternativas Consideradas
+
+* **No hacer nada (mantener proceso manual):** Evita inversión inicial, pero mantiene el 28.0% de escalamiento/colas, el 12.0% de calificación y la pérdida de eficiencia ante el crecimiento de consultas.
+
+
+* **Comprar una solución cerrada genérica:** Reduce tiempo de armado inicial, pero puede ofrecer menor flexibilidad para integrar la base de conocimiento específica y las reglas de calificación/agendamiento del CRM.
+* **Construir a medida desde cero sin reutilizar componentes:** Implica mayor esfuerzo técnico, tiempos de entrega más largos y mayor costo de mantenimiento frente a una arquitectura modular apoyada en herramientas existentes y RAG.
+
+
+* **Otro proveedor / enfoque por fases:** Se selecciona una implementación incremental y modular que prioriza una *victoria rápida* con datos disponibles y permite ajustar proveedores o modelos sin rehacer el sistema.
+
+
+
+### 5. Análisis Financiero
+
+* **Costos (TCO a 12 meses):** Incluye desarrollo, integración y pruebas; preparación de datos (catálogos, políticas, FAQ y conectores CRM); capacitación y gestión del cambio; licencias, créditos de API o infraestructura; y operación/mantenimiento continuo. El TCO total a 12 meses es de **$4,820 USD** (conservador), **$3,790 USD** (esperado) y **$2,930 USD** (optimista).
+
+
+* **Beneficios duros vs. blandos:** Los beneficios duros (ahorro de horas reasignadas a tareas de valor y margen/contribución atribuible a leads calificados adicionales) alcanzan **$14,268 USD** (conservador), **$31,126 USD** (esperado) y **$48,060 USD** (optimista) en 12 meses. Los beneficios blandos (velocidad de respuesta, experiencia del cliente, satisfacción del equipo y reducción de fricción) y el riesgo evitado se reportan por separado y no se suman para inflar el ROI.
+
+
+* **ROI, *payback* y seguimiento:** El ROI anual proyectado es de **196.0%** (conservador), **721.3%** (esperado) y **1,540.3%** (optimista), con *payback* estimado de **~3.3 meses**, **~1.1 meses** y **~0.5 meses**, respectivamente. El desempeño real se contrastará frente a la proyección a los **3, 6 y 12 meses**.
+
+
+
+### 6. Riesgos y Mitigación
+
+* **Riesgos técnicos y de calidad:** Respuestas inexactas o desactualizadas si la base de conocimiento no está al día o si faltan documentos. *Mitigación:* curaduría previa de catálogos, políticas y FAQ, monitoreo de la cobertura RAG y escalamiento a humano ante baja confianza.
+
+
+* **Riesgos de datos, privacidad y cumplimiento:** Manejo de datos de contacto y prospectos en canales externos y CRM, además de obligaciones de transparencia por tratarse de un sistema conversacional de IA. *Mitigación:* informar claramente al usuario que interactúa con un asistente de IA, limitar el acceso a datos estrictamente necesarios y aplicar políticas de uso y privacidad.
+
+
+* **Riesgos de adopción:** Resistencia del equipo comercial/soporte o desconfianza inicial hacia los leads calificados o citas agendadas. *Mitigación:* involucrar al dueño del proceso desde el inicio, capacitar al equipo, definir reglas claras de traspaso de leads y mantener revisión humana.
+
+
+
+### 7. Plan de Implementación
+
+Siguiendo la hoja de ruta de 90 días dividida en tres fases con hitos, responsables y puntos de decisión (*continuar / ajustar / detener*):
+
+* **Días 1–30 (Preparar):** Confirmar patrocinador ejecutivo y responsable operativo, consolidar la línea base, depurar catálogos/políticas/FAQ, definir criterios de calificación de leads y reglas de agendamiento, y publicar la política mínima de uso y transparencia.
+
+
+* **Días 31–60 (Construir y pilotar):** Integrar el asistente con WhatsApp, Instagram, web, base de conocimiento y CRM; ejecutar piloto controlado, pruebas de calidad y escalamiento, capacitar al equipo y capturar los primeros KPIs.
+
+
+* **Días 61–90 (Escalar y consolidar):** Evaluar resultados reales frente a la línea base y metas, ajustar prompts/base de conocimiento y flujos de CRM, revisar riesgos y tomar decisión formal de expansión o consolidación.
+
+
+
+### 8. Indicadores de Éxito
+
+El seguimiento se centralizará en el tablero ejecutivo con los **7 KPIs** definidos y la narrativa automática (con revisión humana antes de distribuir):
+
+1. **Ahorro Operativo Neto ($):** Meta de **≥ $1,500 USD/mes** hacia el Mes 6 (desde $0 en línea base).
+
+
+2. **Pipeline Generado por IA ($):** Meta de **≥ $15,000 USD/mes** hacia el Mes 6 (desde $0 en línea base).
+
+
+3. **Tasa de Deflexión (%):** Meta de **70.0% – 80.0%** (desde 0.0% en línea base).
+
+
+4. **Tasa de Calificación de Leads (%):** Meta de **18.0% – 40.0%** según volumen (desde 12.0% en línea base).
+
+
+5. **Citas Agendadas Efectivas:** Meta de **≥ 60 citas/mes** hacia el Mes 6 (desde 18 citas/mes en línea base).
+
+
+6. **Tasa de Escalamiento Crítico (%):** Meta de **< 15.0%** (desde 28.0% en línea base).
+
+
+7. **Índice de Cobertura RAG (%):** Meta de **> 90.0%** (no aplica / sin dato en línea base).
+
+
+
+* **Fechas de revisión:** Revisiones operativas semanales/mensuales en el tablero y cortes formales de ROI y continuidad a los **3, 6 y 12 meses**.
+
+
+
+### 9. Decisión Solicitada
+
+Se solicita al comité o dirección:
+
+* **Aprobar el presupuesto** del escenario esperado (**$3,790 USD** de TCO anualizado, con **$2,050 USD** de inversión inicial estimada) o definir el tope presupuestario por fase bajo los criterios de *continuar / ajustar / detener*.
+
+
+* **Designar un patrocinador ejecutivo** y un responsable operativo del área comercial/atención.
+
+
+* **Autorizar el inicio inmediato (Día 1)** del plan de 90 días para levantar la base de conocimiento final y arrancar el piloto.
+
+A continuación se presenta la **matriz de riesgos** para la iniciativa seleccionada —asistente conversacional conectado a la base de conocimiento (catálogos, políticas, preguntas frecuentes) e integrado a WhatsApp, Instagram y web, con capacidad de agendar citas o calificar prospectos en el CRM—, elaborada según los lineamientos de las secciones **2.1**, **2.4**, **2.5**, **3.1**, **3.2**, **3.3**, **3.5** y el paso 5 de la **Práctica 2** del documento *Nivel 12 — Liderazgo en IA y Transformación Digital Proyecto Final.pdf*.
+
+---
+
+### Matriz de Riesgos de la Iniciativa
+
+| ID | Categoría / Riesgo | Probabilidad | Impacto | Mitigación y Control | Responsable / Seguimiento |
+| --- | --- | --- | --- | --- | --- |
+| **R-01** | **Datos personales y privacidad:** Exposición o registro excesivo de datos de prospectos/clientes (teléfonos, correos, preferencias, citas) en canales externos (WhatsApp/IG/Web), logs de telemetría o CRM.
+
+ | Media | Alto | Recolectar solo los datos estrictamente necesarios para calificar y agendar; definir políticas de acceso, retención y uso de datos; revisar proveedores y normativas aplicables de datos personales (secciones 2.3, 2.4 y 3.2).
+
+ | Líder del proyecto / CoE y dueño de datos.
+
+ |
+| **R-02** | **Cumplimiento normativo y transparencia (AI Act y marcos de gobernanza):** Omisión de informar al usuario que interactúa con un asistente de IA o falta de trazabilidad/documentación de controles, pruebas y supervisión humana (secciones 3.2 y 3.3).
+
+ | Media | Alto | Incluir aviso explícito de interacción con IA en el inicio del chat; inventariar y clasificar el sistema (riesgo limitado para chatbots); mantener registros de pruebas, supervisión humana y alineación con marcos como ISO/IEC 42001, NIST AI RMF y normativa local (sección 3.2).
+
+ | Responsable de gobierno y cumplimiento.
+
+ |
+| **R-03** | **Alucinaciones o respuestas desactualizadas:** El asistente brinda información incorrecta sobre precios, disponibilidad, políticas o preguntas frecuentes por desfase documental o baja cobertura RAG.
+
+ | Media | Alto | Curar y validar catálogos, políticas y FAQ antes del lanzamiento; monitorear el **Índice de Cobertura RAG** y la **Tasa de Escalamiento Crítico**; configurar respuestas de contingencia y derivación a humano ante baja confianza (secciones 2.4, 3.1 y 3.3).
+
+ | Ingeniero/arquitecto de IA y dueño de contenido.
+
+ |
+| **R-04** | **Errores en calificación de leads o agendamiento:** Registro incompleto/erróneo en el CRM o choques/errores al agendar citas, generando retrabajo comercial o mala experiencia del cliente.
+
+ | Media | Medio | Validar campos obligatorios antes de escribir en el CRM y verificar disponibilidad en calendario; auditar muestras de registros y citas; mantener supervisión humana en casos ambiguos o de mayor valor (secciones 2.4 y 3.1).
+
+ | Responsable comercial/CRM y soporte técnico.
+
+ |
+| **R-05** | **Dependencia de proveedor o cambios de API/modelos:** Interrupciones, cambios de precios/límites en APIs o canales de mensajería (WhatsApp/IG) que afecten operación o costos del TCO (secciones 2.1, 3.1 y 3.5).
+
+ | Baja–Media | Medio | Diseñar una arquitectura modular que permita cambiar modelo o proveedor sin reconstruir el sistema; monitorear costos de API/infraestructura frente al presupuesto y actualizar supuestos financieros periódicamente (secciones 2.1, 3.1 y 15).
+
+ | Arquitecto de IA y patrocinador/finanzas.
+
+ |
+| **R-06** | **Resistencia o baja adopción del equipo:** El equipo comercial o de atención desconfía de los leads/citas generados por la IA o no reasigna las horas liberadas a actividades de valor (secciones 2.1, 2.4 y 2.5).
+
+ | Media | Medio | Involucrar al dueño del proceso desde el inicio; capacitar por rol, nombrar campeones y abrir canales de retroalimentación; medir adopción y NPS interno; reasignar explícitamente las horas ahorradas a gestión comercial o de mayor valor (secciones 2.1, 2.3, 2.4 y 3.5).
+
+ | Líder del proyecto y gestor del cambio.
+
+ |
+| **R-07** | **Falla de escalamiento o manejo de casos sensibles:** El bot intenta responder reclamos, objeciones complejas o situaciones sensibles sin transferir a tiempo a una persona (secciones 2.4, 3.1 y 3.4).
+
+ | Baja–Media | Alto | Definir reglas explícitas de escalamiento inmediato ante palabras clave, quejas o decisiones sensibles; mantener siempre un humano disponible para tomar el control de la conversación (secciones 3.1 y 3.4).
+
+ | Supervisor de atención y líder del proyecto.
+
+ |
+
+---
+
+### Criterios de Seguimiento en la Hoja de Ruta (Sección 3.5)
+
+* Cada riesgo debe contar con un **dueño asignado** y un **plan de contingencia** activo desde la Fase 1 (*Preparar*, días 1–30).
+
+
+* El estado de los riesgos y los incidentes o usos fuera de política deben revisarse en la Fase 2 (*Construir y pilotar*, días 31–60) y formalmente antes de escalar en la Fase 3 (*Escalar y consolidar*, días 61–90), integrándolos con los indicadores de gobierno y calidad del tablero (secciones 2.4 y 3.5).
+

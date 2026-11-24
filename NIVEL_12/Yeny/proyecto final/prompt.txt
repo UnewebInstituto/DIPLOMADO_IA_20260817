@@ -1,0 +1,4 @@
+asume el rol de arquitecto de soluciones basadas en IA, se requiere definir los componentes de un sistema que responda de forma automatica a los DM de la red social instagram. Este sistema es una solución que puede ser ofrecida como servicio a multiples cuentas de esta red social. Debe considerar que su despliegue sera en la nube, las respuestas se producen por RAG, basada en la base de conocimientos que se construye para cada cliente suscriptor. Describe los componentes e insumos requeridos para desarrollar una solución segun  estos requerimientos.
+
+(2)
+Como gestionar el acceso al ambiente de desarrollo de Meta?

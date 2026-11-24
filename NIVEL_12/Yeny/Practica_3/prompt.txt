@@ -1,0 +1,17 @@
+Prompt1
+
+Partiendo del hecho que somos una starup, se quiere diagnosticar el nivel de madurez de nuestra organización, y planificar como avanzaremos durante un año.
+Realiza la evaluación de nuestra organización en la escala del 1 (iniCIAL)al 5(optimizada) en 6 dimensiones: estrategia, datos, tecnología, talento y cultura, gobierno y riesgo y valor medido.
+Documenta las evidencias para cada puntuación (no basta con una opinión)
+
+Prompt 3
+Grafica el estado actual frente al estado objetivo en un diagrama de radar
+
+
+
+
+
+
+
+
+

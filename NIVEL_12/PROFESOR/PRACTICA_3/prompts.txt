@@ -1,0 +1,14 @@
+(1)
+
+Partiendo del hecho que somos un startup, se quiere evaluar el nivel de madurez de nuestra organización y planificar como avanzaremos durante un año. 
+Realiza la evaluación de nuestra organización en la escala del 1 (inicial)
+al 5 (optimizada), en seis dimensiones: estrategia, datos, tecnología, talento y cultura, gobierno y riesgo y valor medido. Documenta las evidencias para cada puntuación (no basta con una opinión).
+
+(2)
+Grafica el estado actual frente al estado objetivo en un diagrama de radar.
+
+(3)
+Identificar las tres brechas que más frenan el avance y sus causas.
+
+(4)
+Construir un plan a 12 meses por trimestre, con iniciativas, responsables, presupuesto aproximado e indicadores de avance. Vincular el plan con el CoE: qué funciones debe asumir y en qué momento.
