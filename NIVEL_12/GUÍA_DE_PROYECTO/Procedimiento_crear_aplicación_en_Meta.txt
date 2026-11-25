@@ -1,0 +1,30 @@
+CREACIÓN DE LA APP.
+1) Crear una cuenta en Facebook, sino se posee. Acceder 
+a la misma.
+2) Acceder a la ruta https://developers.facebook.com/
+3) Mis Apps, Empezar, Crear App,
+4) Nombre de la App, por ejemplo "test", dar Siguiente
+5) De las opciones que están a la izquierda, 
+se elige: Todo(20)
+6) De la opciones, sugeridas seleccionar, seleccionar
+check: "Administrar mensajes y contenidos de Instagram",
+dar Siguiente.
+7) Seleccionar "Aún no quiero conectar un portafolio comerial", dar Siguiente.
+8) En Requisitos y Resumen, dar Siguiente. 
+9) Al final, oprimir el botón "Crear app".
+
+CONFIGURACIÓN DE LA APP.
+1) Dar un clic, sobre la app creada.
+2) El perfil de la cuenta de Facebook, debe ser Página comercial/de marca
+3) Acceder a través de la opción "API setup with Unified login". Página comercial/de marca. Vincular a la cuenta de Facebook, ya configurada como 
+comercial.
+4) Se configurará la cuenta de evaluador en la app (se trata de una
+cuenta de Instagram con el perfil profesional)
+    * De las opciones sugeridas, en la opción:
+      2. Generar tokens de Acceso, seleccionar el botón "Agregar Cuenta".
+5) Elegir Evaluador de Instagram. Debe ser la misma cuenta 
+en Facebook como en Instagram (desarrollador)
+
+
+
+
